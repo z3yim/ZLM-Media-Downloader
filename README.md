@@ -1,38 +1,41 @@
-<p align="center">
-  <img src="docs/screenshots/app-icon.png" width="104" alt="ZLM Media Downloader icon">
-</p>
+<div align="center">
 
-<h1 align="center">ZLM Media Downloader</h1>
+<img src="docs/screenshots/app-icon.png" width="112" alt="ZLM Media Downloader icon">
 
-<p align="center">
-  <b>Download videos and audio from YouTube, TikTok, Facebook and Instagram on Windows, in one calm screen.</b><br>
-  Copy a link, see the video, choose video or audio. Free, with no ads, no subscription and no account.
-</p>
+# ZLM Media Downloader
 
-<p align="center">
-  <a href="https://github.com/z3yim/ZLM-Media-Downloader/releases/latest"><img src="https://img.shields.io/badge/Download_for_Windows-1.1.3-0E7C86?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
-</p>
+**Download videos and audio from YouTube, TikTok, Facebook and Instagram on Windows, in one calm screen.**<br>
+Copy a link, see the video, choose video or audio. Free, with no ads, no subscription and no account.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/YouTube-FF0000?style=flat-square&logo=youtube&logoColor=white" alt="YouTube">
-  <img src="https://img.shields.io/badge/TikTok-000000?style=flat-square&logo=tiktok&logoColor=white" alt="TikTok">
-  <img src="https://img.shields.io/badge/Facebook-0866FF?style=flat-square&logo=facebook&logoColor=white" alt="Facebook">
-  <img src="https://img.shields.io/badge/Instagram-E4405F?style=flat-square&logo=instagram&logoColor=white" alt="Instagram">
-  <br>
-  <img src="https://img.shields.io/github/v/release/z3yim/ZLM-Media-Downloader?style=flat-square&label=version" alt="Latest version">
-  <img src="https://img.shields.io/badge/Windows-10_|_11_(64--bit)-0078D4?style=flat-square" alt="Windows 10 and 11, 64-bit">
-  <img src="https://img.shields.io/badge/license-MIT-4c1?style=flat-square" alt="MIT licence">
-</p>
+<p dir="rtl" lang="ar"><b>نزّل الفيديو والصوت من YouTube وTikTok وFacebook وInstagram على Windows في واجهة واحدة هادئة، مجانًا وبلا إعلانات ولا اشتراك ولا حساب.</b></p>
 
-<p align="center">
-  <a href="#english">English</a> · <a href="#العربية">العربية</a> · <a href="#legal-disclaimer">Legal disclaimer</a>
-</p>
+[![Version](https://img.shields.io/github/v/release/z3yim/ZLM-Media-Downloader?style=flat-square&label=version&color=0E7C86)](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-555555?style=flat-square)](LICENSE)
+[![Windows](https://img.shields.io/badge/Windows-10_%7C_11_x64-0078D4?style=flat-square&logo=windows&logoColor=white)](#requirements)
+[![Updates](https://img.shields.io/badge/updates-signed_%2B_SHA--256-2EA44F?style=flat-square)](#security)
+
+<img src="https://img.shields.io/badge/YouTube-FF0000?style=flat-square&logo=youtube&logoColor=white" alt="YouTube">
+<img src="https://img.shields.io/badge/TikTok-000000?style=flat-square&logo=tiktok&logoColor=white" alt="TikTok">
+<img src="https://img.shields.io/badge/Facebook-0866FF?style=flat-square&logo=facebook&logoColor=white" alt="Facebook">
+<img src="https://img.shields.io/badge/Instagram-E4405F?style=flat-square&logo=instagram&logoColor=white" alt="Instagram">
+
+[![Download for Windows](https://img.shields.io/badge/%E2%AC%87_Download_for_Windows-1.1.3-0A5C63?style=for-the-badge&logo=windows&logoColor=white&labelColor=0E7C86)](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.3/ZLM-Media-Downloader-1.1.3-setup.exe)
+
+[English](#english) · [العربية](#arabic) · [Legal disclaimer](#legal-disclaimer) · [Security](#security)
+
+</div>
 
 ![ZLM Media Downloader, Aurora design, dark, with a video ready to download](docs/screenshots/aurora-dark-en.png)
 
 ---
 
+<a id="english"></a>
+
 ## English
+
+> [!IMPORTANT]
+> **1.1.3 is a security update, recommended for all users.** Updates are now installed only if they carry the
+> ZLM Software publisher signature. Screens, designs, engines and settings are unchanged.
 
 ### What it does
 ZLM Media Downloader is a native Windows app (WPF, .NET 10). Paste or copy a link from one of the four supported
@@ -40,25 +43,19 @@ sites and the app reads it at once. It shows the picture, title, channel, length
 approximate size. Then one click downloads the video or the audio, with the progress shown in place.
 
 ### Features
-- **One screen:** the link box, the video's details and two buttons, **Download video** and **Download audio**. Progress
-  and **Cancel** show in place, then **Open file** and **Open folder**.
-- **Four platforms:** YouTube, TikTok, Facebook and Instagram.
-- **Three designs** in light and dark, switched at once in Settings:
-  - **Aurora:** lit by the colours of the video;
-  - **Mica:** the Windows 11 material;
-  - **Studio:** the picture and the details side by side.
-- **Arabic and English**, with a full right-to-left layout in Arabic.
-- **Highest quality or Maximum compatibility:**
-  - Highest quality takes the best video the site offers, 4K and 60 fps included.
-  - Maximum compatibility gives an MP4 with H.264 video and AAC audio that every player opens. It is taken from the site
-    when offered, and converted with FFmpeg only when the site has no H.264.
-- **Detect copied links** (off by default): see [Copied links](#copied-links).
-- **Minimize next to the clock** (off by default): see [Next to the clock](#next-to-the-clock).
-- **Desktop popup:** see [The desktop popup](#the-desktop-popup).
-- **Cleanup when you close the app:** see [Privacy and cleanup](#privacy-and-cleanup).
-- **Updates you can trust:**
-  - The app checks this repository's releases and verifies each installer with SHA-256 before running it.
-  - The download engines can update once a day, never during a download.
+
+| Feature | What it does |
+|---|---|
+| **One screen** | The link box, the video's details and two buttons, **Download video** and **Download audio**. Progress and **Cancel** show in place, then **Open file** and **Open folder**. |
+| **Four platforms** | YouTube, TikTok, Facebook and Instagram. |
+| **Three designs** | In light and dark, switched at once in Settings: **Aurora** is lit by the colours of the video; **Mica** uses the Windows 11 material; **Studio** puts the picture and the details side by side. |
+| **Arabic and English** | With a full right-to-left layout in Arabic. |
+| **Highest quality or Maximum compatibility** | Highest quality takes the best video the site offers, 4K and 60 fps included. Maximum compatibility gives an MP4 with H.264 video and AAC audio that every player opens: taken from the site when offered, and converted with FFmpeg only when the site has no H.264. |
+| **Detect copied links** | Off by default: see [Copied links](#copied-links). |
+| **Minimize next to the clock** | Off by default: see [Next to the clock](#next-to-the-clock). |
+| **Desktop popup** | See [The desktop popup](#the-desktop-popup). |
+| **Cleanup when you close the app** | See [Privacy and cleanup](#privacy-and-cleanup). |
+| **Updates you can trust** | The app checks this repository's releases and installs an update only if its ZLM Software publisher signature and SHA-256 match. The download engines can update once a day, never during a download. |
 
 ### Screenshots
 | Aurora, dark, English | Aurora, light, Arabic |
@@ -85,20 +82,21 @@ approximate size. Then one click downloads the video or the audio, with the prog
 <sub>The video in the screenshots is <i>Big Buck Bunny</i>, © Blender Foundation, licensed under
 <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> (<a href="https://peach.blender.org/">peach.blender.org</a>).</sub>
 
-### Install
-1. Download `ZLM-Media-Downloader-1.1.3-setup.exe` from the [latest release](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
-2. Optional: check it against the `.sha256` file next to it:
-   ```powershell
-   Get-FileHash .\ZLM-Media-Downloader-1.1.3-setup.exe -Algorithm SHA256
-   ```
+### ⬇️ Install (new users)
+1. Download [`ZLM-Media-Downloader-1.1.3-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.3/ZLM-Media-Downloader-1.1.3-setup.exe)
+   with the button above, or from the [latest release](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
+2. Optional: check its SHA-256 (see [Security](#security)).
 3. Run it. It installs for your Windows account only and needs no administrator rights.
 4. On the first start the app downloads its engines (yt-dlp, FFmpeg/FFprobe and Deno) and checks each one with SHA-256.
 
+> [!NOTE]
 > **The installer is not digitally signed yet.** Windows SmartScreen may show "Windows protected your PC". Choose
 > **More info › Run anyway**, after checking the SHA-256 if you like.
 
-**Upgrading:** run the new installer, or use **Settings › Check for updates**. Close the app first. Your settings, engines
-and downloads are kept.
+### 🔄 Update (existing users)
+- Use **Settings › Check for updates**, or run the new installer. The app closes itself to update; if the installer
+  says the app is still running, wait a moment and choose **OK**.
+- Your settings, engines and downloads are kept. No uninstall is needed.
 
 ### How to use
 1. Copy a video link, or press **Paste** (Ctrl+V).
@@ -152,7 +150,10 @@ When you copy a supported link, a small card slides up at the bottom right, abov
 - Settings never hold passwords or cookies.
 - Access to a browser's cookies is used only if you allow it for one download.
 
-### Requirements
+<a id="requirements"></a>
+
+### 📋 Requirements
+
 | | |
 |---|---|
 | **System** | Windows 10 version 1809 or later, or Windows 11, 64-bit |
@@ -188,7 +189,7 @@ When you copy a supported link, a small card slides up at the bottom right, abov
   ISCC installer/ZLM_Media_Downloader.iss
   ```
 
-### Licence and credits
+### ⚖️ Licence and credits
 - **ZLM Media Downloader:** © 2026 ZLM Software, released under the [MIT licence](LICENSE). It is free, with no ads and no
   subscription.
 - **Engines:**
@@ -226,9 +227,14 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 
 ---
 
-<div dir="rtl">
+<div dir="rtl" lang="ar">
+
+<a id="arabic"></a>
 
 ## العربية
+
+> [!IMPORTANT]
+> **الإصدار 1.1.3 تحديث أمني يُنصح به لجميع المستخدمين.** أصبحت التحديثات لا تُثبَّت إلا إذا حملت توقيع ناشر ZLM Software. ولا تتغير الشاشات ولا التصاميم ولا المحركات ولا الإعدادات.
 
 ### ما هو التطبيق
 ZLM Media Downloader تطبيق أصلي لنظام Windows، مبني بتقنيتي WPF و.NET 10. لتنزيل الفيديو أو الصوت من YouTube وTikTok وFacebook وInstagram في واجهة واحدة هادئة:
@@ -239,23 +245,19 @@ ZLM Media Downloader تطبيق أصلي لنظام Windows، مبني بتقن�
 التطبيق مجاني بالكامل، بدون إعلانات ولا اشتراكات ولا حساب.
 
 ### المميزات
-- **واجهة واحدة:**
-  - خانة الرابط وتفاصيل الفيديو وزرّان: **تنزيل فيديو** و**تنزيل صوت**؛
-  - يظهر التقدّم وزر **إلغاء** في المكان نفسه، ثم **فتح الملف** و**فتح المجلد**.
-- **أربع منصات:** YouTube وTikTok وFacebook وInstagram.
-- **ثلاثة تصاميم** بالوضعين الفاتح والداكن، وتتبدّل فورًا من الإعدادات:
-  - **Aurora:** تضيئه ألوان الفيديو؛
-  - **Mica:** بمظهر Windows 11 الأصلي؛
-  - **Studio:** الصورة والتفاصيل جنبًا إلى جنب.
-- **العربية والإنجليزية**، والواجهة العربية كاملة من اليمين إلى اليسار.
-- **أعلى جودة أو أقصى توافق:**
-  - أعلى جودة تأخذ أفضل فيديو يتيحه الموقع، بما في ذلك 4K و60 إطارًا.
-  - أقصى توافق ينتج MP4 بترميز H.264 وصوت AAC يعمل على أي مشغّل. يُؤخذ من الموقع إن كان متاحًا، ولا يُحوَّل بـ FFmpeg إلا إذا لم يوفّر الموقع H.264.
-- **اكتشاف الروابط المنسوخة** (معطّل افتراضيًا)، **والتصغير بجانب الساعة** (معطّل افتراضيًا)، **والنافذة المنبثقة المستقلة**: كلها مشروحة في الأقسام التالية.
-- **تنظيف تلقائي عند الإغلاق:** مشروح في قسم الخصوصية والتنظيف أدناه.
-- **تحديثات موثوقة:**
-  - يتحقق التطبيق من إصدارات هذا المستودع، ويطابق كل مثبت ببصمة SHA-256 قبل تشغيله.
-  - تتحدّث المحركات مرة في اليوم، ولا تتحدّث أبدًا أثناء التنزيل.
+
+| الميزة | ما تقدمه |
+|---|---|
+| **واجهة واحدة** | خانة الرابط وتفاصيل الفيديو وزرّان: **تنزيل فيديو** و**تنزيل صوت**. يظهر التقدّم وزر **إلغاء** في المكان نفسه، ثم **فتح الملف** و**فتح المجلد**. |
+| **أربع منصات** | YouTube وTikTok وFacebook وInstagram. |
+| **ثلاثة تصاميم** | بالوضعين الفاتح والداكن، وتتبدّل فورًا من الإعدادات: **Aurora** تضيئه ألوان الفيديو، و**Mica** بمظهر ويندوز 11 الأصلي، و**Studio** يعرض الصورة والتفاصيل جنبًا إلى جنب. |
+| **العربية والإنجليزية** | والواجهة العربية كاملة من اليمين إلى اليسار. |
+| **أعلى جودة أو أقصى توافق** | أعلى جودة تأخذ أفضل فيديو يتيحه الموقع، بما في ذلك 4K و60 إطارًا. أقصى توافق ينتج ملف MP4 بترميز H.264 وصوت AAC يعمل على أي مشغّل، يُؤخذ من الموقع إن كان متاحًا، ولا يُحوَّل بـ FFmpeg إلا إذا لم يوفّر الموقع H.264. |
+| **اكتشاف الروابط المنسوخة** | معطّل افتراضيًا، ومشروح في قسم «اكتشاف الروابط تلقائيًا». |
+| **التصغير بجانب الساعة** | معطّل افتراضيًا، ومشروح في قسمه أدناه. |
+| **النافذة المنبثقة المستقلة** | مشروحة في قسمها أدناه. |
+| **تنظيف تلقائي عند الإغلاق** | مشروح في قسم الخصوصية والتنظيف. |
+| **تحديثات موثوقة** | يتحقق التطبيق من إصدارات هذا المستودع، ولا يثبّت أي تحديث إلا إذا طابق توقيع ناشر ZLM Software وبصمة SHA-256. تتحدّث المحركات مرة في اليوم، ولا تتحدّث أبدًا أثناء التنزيل. |
 
 ### الصور
 الصور أعلاه، في القسم الإنجليزي، من التطبيق الحقيقي:
@@ -273,15 +275,18 @@ ZLM Media Downloader تطبيق أصلي لنظام Windows، مبني بتقن�
 | **الإعدادات بالعربية** | **النافذة المنبثقة بالعربية** |
 | ![الإعدادات](docs/screenshots/settings-ar.png) | ![النافذة المنبثقة](docs/screenshots/popup-ar.png) |
 
-### التثبيت
-1. نزّل `ZLM-Media-Downloader-1.1.3-setup.exe` من [أحدث إصدار](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
-2. اختياري: طابق بصمته مع ملف `.sha256` المرفق بالأمر `Get-FileHash .\ZLM-Media-Downloader-1.1.3-setup.exe -Algorithm SHA256`.
-3. شغّله. يُثبَّت لحسابك في Windows فقط، ولا يحتاج صلاحيات المسؤول.
+### ⬇️ التثبيت للمستخدم الجديد
+1. نزّل الملف [`ZLM-Media-Downloader-1.1.3-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.3/ZLM-Media-Downloader-1.1.3-setup.exe) من زر التنزيل أعلاه، أو من [أحدث إصدار](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
+2. اختياري: طابق بصمته كما في [قسم الأمان](#security).
+3. شغّله. يُثبَّت لحسابك في ويندوز فقط، ولا يحتاج صلاحيات المسؤول.
 4. عند أول تشغيل ينزّل التطبيق محركاته (yt-dlp وFFmpeg/FFprobe وDeno)، ويتحقق من كل منها ببصمة SHA-256.
 
+> [!NOTE]
 > **المثبت غير موقّع رقميًا حاليًا.** قد تظهر رسالة SmartScreen «Windows protected your PC». اختر **More info › Run anyway**، ويمكنك مطابقة البصمة قبل ذلك.
 
-**الترقية:** شغّل المثبت الجديد، أو اختر **الإعدادات › التحقق من التحديثات**. أغلق التطبيق أولًا. تبقى إعداداتك ومحركاتك وتنزيلاتك كما هي.
+### 🔄 التحديث للمستخدم الحالي
+- اختر **الإعدادات ‹ التحقق من التحديثات**، أو شغّل المثبت الجديد. يُغلق التطبيق نفسه للتحديث، وإذا أخبرك المثبت بأن التطبيق ما زال يعمل فانتظر لحظة ثم اختر **OK**.
+- تبقى إعداداتك ومحركاتك وتنزيلاتك كما هي، ولا حاجة لإلغاء التثبيت.
 
 ### طريقة الاستخدام
 1. انسخ رابط الفيديو أو اضغط **لصق** (Ctrl+V).
@@ -330,7 +335,7 @@ ZLM Media Downloader تطبيق أصلي لنظام Windows، مبني بتقن�
 - لا تحتوي الإعدادات على كلمات مرور أو ملفات تعريف ارتباط.
 - لا يُستخدم ملف تعريف الارتباط من المتصفح إلا إذا سمحت به لتنزيل بعينه.
 
-### متطلبات التشغيل
+### 📋 متطلبات التشغيل
 - Windows 10 إصدار 1809 أو أحدث، أو Windows 11، بنظام 64 بت.
 - نحو 150 ميغابايت للتطبيق، إضافة إلى المحركات التي ينزّلها عند أول تشغيل.
 - اتصال بالإنترنت.
@@ -356,7 +361,7 @@ ZLM Media Downloader تطبيق أصلي لنظام Windows، مبني بتقن�
   - صِف العمل والمادة المعنية، ولا تنشر بياناتك الشخصية علنًا.
   - للمحتوى المستضاف على GitHub نفسه يمكنك أيضًا استخدام [إجراء DMCA الخاص بـ GitHub](https://docs.github.com/site-policy/content-removal-policies/dmca-takedown-policy).
 
-### الحقوق والتراخيص
+### ⚖️ الحقوق والتراخيص
 - **ZLM Media Downloader:** © 2026 ZLM Software، بترخيص [MIT](LICENSE)، مجاني بالكامل بلا إعلانات ولا اشتراكات.
 - **المحركات:**
   - ينزّلها التطبيق عند أول تشغيل من صفحات إصداراتها الرسمية، ويتحقق من كل منها ببصمة SHA-256.
@@ -381,5 +386,29 @@ ZLM Media Downloader تطبيق أصلي لنظام Windows، مبني بتقن�
   - تبقى الشعارات علامات تجارية لأصحابها، وتُستخدم فقط لبيان المواقع المدعومة.
 - **اسم ZLM Software وشعارها:** يدلّان على المشروع الرسمي، فلا تستخدمهما للإيحاء بأن نسخة معدّلة رسمية أو معتمدة.
 - **النصوص الكاملة:** في [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+
+</div>
+
+---
+
+<a id="security"></a>
+
+## 🛡️ Security and verification
+
+- **Signed updates:** each installer has a `.zlmsig` publisher signature (ECDSA P-256, key `zlm-update-2026-01`).
+  From 1.1.3 on, the app installs an update only if the signature and the SHA-256 match.
+- **Engines** (yt-dlp, FFmpeg, Deno) are accepted only from their official GitHub release pages, checked with SHA-256.
+- **Check a download yourself:** compare the result with the `.sha256` file attached to the release.
+  ```powershell
+  Get-FileHash .\ZLM-Media-Downloader-1.1.3-setup.exe -Algorithm SHA256
+  ```
+- **Report a vulnerability privately:** see the [security policy](https://github.com/z3yim/.github/blob/main/SECURITY.md).
+
+<div dir="rtl" lang="ar">
+
+- **تحديثات موقّعة:** لكل مثبت توقيع ناشر `.zlmsig`، وبدءًا من 1.1.3 لا يثبّت التطبيق أي تحديث إلا إذا طابق التوقيع وبصمة SHA-256.
+- **المحركات** لا تُقبل إلا من صفحات إصداراتها الرسمية على GitHub، وتُفحص ببصمة SHA-256.
+- **للتحقق بنفسك:** شغّل الأمر أعلاه في PowerShell، وطابق النتيجة مع ملف `.sha256` المرفق بالإصدار.
+- **للإبلاغ عن ثغرة بشكل خاص:** راجع [سياسة الأمان](https://github.com/z3yim/.github/blob/main/SECURITY.md).
 
 </div>
