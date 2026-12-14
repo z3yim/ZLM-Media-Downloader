@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/z3yim/ZLM-Media-Downloader/releases/latest"><img src="https://img.shields.io/badge/Download_for_Windows-1.1.2-0E7C86?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
+  <a href="https://github.com/z3yim/ZLM-Media-Downloader/releases/latest"><img src="https://img.shields.io/badge/Download_for_Windows-1.1.3-0E7C86?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
 </p>
 
 <p align="center">
@@ -86,10 +86,10 @@ approximate size. Then one click downloads the video or the audio, with the prog
 <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> (<a href="https://peach.blender.org/">peach.blender.org</a>).</sub>
 
 ### Install
-1. Download `ZLM-Media-Downloader-1.1.2-setup.exe` from the [latest release](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
+1. Download `ZLM-Media-Downloader-1.1.3-setup.exe` from the [latest release](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
 2. Optional: check it against the `.sha256` file next to it:
    ```powershell
-   Get-FileHash .\ZLM-Media-Downloader-1.1.2-setup.exe -Algorithm SHA256
+   Get-FileHash .\ZLM-Media-Downloader-1.1.3-setup.exe -Algorithm SHA256
    ```
 3. Run it. It installs for your Windows account only and needs no administrator rights.
 4. On the first start the app downloads its engines (yt-dlp, FFmpeg/FFprobe and Deno) and checks each one with SHA-256.
@@ -274,8 +274,8 @@ ZLM Media Downloader تطبيق أصلي لنظام Windows، مبني بتقن�
 | ![الإعدادات](docs/screenshots/settings-ar.png) | ![النافذة المنبثقة](docs/screenshots/popup-ar.png) |
 
 ### التثبيت
-1. نزّل `ZLM-Media-Downloader-1.1.2-setup.exe` من [أحدث إصدار](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
-2. اختياري: طابق بصمته مع ملف `.sha256` المرفق بالأمر `Get-FileHash .\ZLM-Media-Downloader-1.1.2-setup.exe -Algorithm SHA256`.
+1. نزّل `ZLM-Media-Downloader-1.1.3-setup.exe` من [أحدث إصدار](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
+2. اختياري: طابق بصمته مع ملف `.sha256` المرفق بالأمر `Get-FileHash .\ZLM-Media-Downloader-1.1.3-setup.exe -Algorithm SHA256`.
 3. شغّله. يُثبَّت لحسابك في Windows فقط، ولا يحتاج صلاحيات المسؤول.
 4. عند أول تشغيل ينزّل التطبيق محركاته (yt-dlp وFFmpeg/FFprobe وDeno)، ويتحقق من كل منها ببصمة SHA-256.
 
