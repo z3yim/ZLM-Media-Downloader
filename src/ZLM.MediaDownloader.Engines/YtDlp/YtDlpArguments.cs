@@ -1,0 +1,236 @@
+namespace ZLM.MediaDownloader.Engines.YtDlp;
+
+/// <summary>
+/// Builds yt-dlp argument lists. Arguments are always a list (ProcessStartInfo.ArgumentList), never a shell string,
+/// and the URL goes after "--" so a value starting with "-" can never be read as an option.
+/// </summary>
+public static class YtDlpArguments
+{
+    public const string ProgressTemplate =
+        "download:" + YtDlpProgressParser.Prefix +
+        "%(progress.status)s|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s|%(info.id)s";
+
+    public const string StagePrefix = "ZLMS|";
+    public const string FilePrefix = "ZLMF|";
+    /// <summary>Which format yt-dlp actually picked (shown in the job log; proves the no-watermark choice for TikTok).</summary>
+    public const string FormatPrefix = "ZLMI|";
+    public const string DefaultTemplate = "%(title).150B [%(id)s].%(ext)s";
+
+    /// <summary>Options every run gets: our engines, UTF-8, no user config file, machine-readable progress.</summary>
+    public static List<string> Common(EngineLocations engines) 
+    {
+        var a = new List<string> { "--ignore-config", "--no-colors", "--encoding", "utf-8", "--newline" };
+        if (engines.FfmpegDirectory is { } ff) a.AddRange(["--ffmpeg-location", ff]);
+        if (engines.DenoPath is { } deno) a.AddRange(["--js-runtimes", "deno:" + deno]);
+        if (engines.CacheDirectory is { } cache) a.AddRange(["--cache-dir", cache]);
+        // YouTube: a second client passes the "confirm you're not a bot" check far more often (4/4 vs 2/4 in our tests,
+        // 2026-12-14) and still offers 1080p. Other sites ignore it; the user's own extractor args come later and win.
+        a.AddRange(["--extractor-args", "youtube:player_client=default,tv_simply"]);
+        return a;
+    }
+
+    public static IReadOnlyList<string> ForDownload(DownloadRequest r, EngineLocations engines)
+    {
+        var uri = RequireHttpUrl(r.Url);
+        if (string.IsNullOrWhiteSpace(r.OutputDirectory)) throw new ArgumentException("Output directory is required.", nameof(r));
+
+        var a = Common(engines);
+        a.AddRange([
+            "--windows-filenames", "--continue", "--no-overwrites",
+            "--progress", "--progress-template", ProgressTemplate,
+            "--progress-template", "postprocess:" + StagePrefix + "%(progress.status)s|%(progress.postprocessor)s",
+            "--print", "before_dl:" + FormatPrefix + "%(thumbnail)s|%(title)s", // title last: it may contain |
+            "--print", "after_move:" + FilePrefix + "%(filepath)s", "--no-quiet", "--no-simulate",
+            "--paths", r.OutputDirectory,
+            "--output", string.IsNullOrWhiteSpace(r.OutputTemplate) ? DefaultTemplate : r.OutputTemplate,
+            "--retries", r.Retries.ToString(), "--fragment-retries", r.Retries.ToString(),
+            // yt-dlp applies --limit-rate per fragment thread, so a speed limit only holds with one thread
+            "--concurrent-fragments", (string.IsNullOrWhiteSpace(r.RateLimit) ? Math.Clamp(r.FragmentConcurrency, 1, 16) : 1).ToString(),
+            r.NoPlaylist ? "--no-playlist" : "--yes-playlist",
+        ]);
+        if (engines.TempDirectory is { } temp) a.AddRange(["--paths", "temp:" + temp]);
+
+        var wm = r.PreferNoWatermark ? "[format_note!*=watermark]" : "";
+        var h = r.MaxHeight is { } mh ? $"[height<={mh}]" : "";
+        var lang = string.IsNullOrWhiteSpace(r.AudioLanguage) ? "" : $"[language^={r.AudioLanguage}]";
+        switch (r.Kind)
+        {
+            case DownloadKind.VideoAudio when r.Compatible && r.FormatId is null:
+                // H.264 + AAC straight from the source first; anything else is converted afterwards (YtDlpClient)
+                a.AddRange(["--format", $"bv*{H264}{h}{wm}+ba{Aac}{lang}/bv*{H264}{h}{wm}+ba{Aac}/b{H264}{Aac}{h}{wm}/b{H264}{Aac}{h}"
+                    + $"/bv*{h}{wm}+ba{lang}/bv*{h}{wm}+ba/b{h}{wm}/bv*{h}+ba/b{h}/b"]);
+                a.AddRange(["--merge-output-format", "mp4", "--format-sort", "res,fps,ext:mp4:m4a", "--remux-video", "mp4"]);
+                break;
+            case DownloadKind.VideoAudio:
+                a.AddRange(["--format", r.FormatId is { } id ? $"{id}+ba{lang}/{id}+ba/{id}" : $"bv*{h}{wm}+ba{lang}/bv*{h}{wm}+ba/b{h}{wm}/bv*{h}+ba/b{h}/b"]);
+                AddContainer(a, r.Container);
+                break;
+            case DownloadKind.VideoOnly:
+                a.AddRange(["--format", r.FormatId ?? $"bv{h}{wm}/bv{h}/bv*{h}/bv"]);
+                AddContainer(a, r.Container);
+                break;
+            case DownloadKind.AudioOnly:
+                a.AddRange(["--format", r.FormatId ?? $"ba{lang}/ba/b", "--extract-audio", "--audio-format", r.AudioFormat, "--audio-quality", r.AudioQuality]);
+                break;
+            case DownloadKind.Subtitles:
+                a.AddRange(["--skip-download", "--write-subs", "--sub-langs", r.SubtitleLanguages, "--convert-subs", r.SubtitleFormat]);
+                if (r.AutoSubtitles) a.Add("--write-auto-subs");
+                break;
+            case DownloadKind.Thumbnail:
+                a.AddRange(["--skip-download", "--write-thumbnail", "--convert-thumbnails", "jpg"]);
+                break;
+        }
+
+        if (r.Kind is DownloadKind.VideoAudio or DownloadKind.VideoOnly or DownloadKind.AudioOnly)
+        {
+            if (r.EmbedMetadata) a.Add("--embed-metadata");
+            if (r.EmbedChapters && r.Kind != DownloadKind.AudioOnly) a.Add("--embed-chapters");
+            var thumbOk = r.Kind != DownloadKind.AudioOnly || r.AudioFormat is "mp3" or "m4a" or "flac" or "opus" or "ogg" or "best";
+            if (r.EmbedThumbnail && thumbOk && r.Container != "webm") a.AddRange(["--embed-thumbnail", "--convert-thumbnails", "jpg"]);
+            if (r.WriteSubtitles && r.Kind != DownloadKind.AudioOnly)
+            {
+                a.AddRange(["--write-subs", "--sub-langs", r.SubtitleLanguages, "--convert-subs", r.SubtitleFormat]);
+                if (r.AutoSubtitles) a.Add("--write-auto-subs");
+                if (r.EmbedSubtitles) a.Add("--embed-subs");
+            }
+            if (!string.IsNullOrWhiteSpace(r.Section)) a.AddRange(["--download-sections", r.Section]);
+            if (!string.IsNullOrWhiteSpace(r.DateAfter)) a.AddRange(["--dateafter", r.DateAfter]);
+        }
+
+        AddAdvanced(a, r.Advanced, r.Kind);
+        AddNetwork(a, r.RateLimit, r.Proxy, r.ForceIpVersion, r.CookiesFromBrowser, r.VideoPassword);
+        a.AddRange(["--", uri.AbsoluteUri]);
+        return a;
+    }
+
+    /// <summary>
+    /// Options refused in custom arguments: they run programs, read other config or browser data, update the engine
+    /// outside the Engine Manager, or move output where the app cannot track it.
+    /// </summary>
+    public static readonly IReadOnlySet<string> Blocked = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "--exec", "--exec-before-download", "--no-exec", "--netrc-cmd", "--config-location", "--config-locations", "--ignore-config",
+        "--batch-file", "-a", "--load-info-json", "--cookies-from-browser", "--cookies", "-U", "--update", "--update-to",
+        "-P", "--paths", "-o", "--output", "--print-to-file", "--plugin-dirs", "--",
+    };
+
+    /// <summary>Splits text like a command line (double quotes group, backslash-quote escapes); no shell is involved.</summary>
+    public static List<string> SplitArgs(string? text)
+    {
+        var list = new List<string>();
+        if (string.IsNullOrWhiteSpace(text)) return list;
+        var cur = new System.Text.StringBuilder();
+        bool quoted = false, any = false;
+        for (var i = 0; i < text.Length; i++)
+        {
+            var c = text[i];
+            if (c == '\\' && i + 1 < text.Length && text[i + 1] == '"') { cur.Append('"'); i++; any = true; }
+            else if (c == '"') { quoted = !quoted; any = true; }
+            else if (char.IsWhiteSpace(c) && !quoted) { if (any) { list.Add(cur.ToString()); cur.Clear(); any = false; } }
+            else { cur.Append(c); any = true; }
+        }
+        if (any) list.Add(cur.ToString());
+        return list;
+    }
+
+    /// <summary>The custom arguments, or the first refused option.</summary>
+    public static (List<string> Args, string? Refused) CheckCustom(string? text)
+    {
+        var args = SplitArgs(text);
+        var bad = args.FirstOrDefault(t => Blocked.Contains(t.Split('=')[0]));
+        return (args, bad);
+    }
+
+    private static void AddAdvanced(List<string> a, AdvancedOptions o, DownloadKind kind)
+    {
+        var media = kind is DownloadKind.VideoAudio or DownloadKind.VideoOnly or DownloadKind.AudioOnly;
+        if (media && !string.IsNullOrWhiteSpace(o.SponsorBlockRemove)) a.AddRange(["--sponsorblock-remove", o.SponsorBlockRemove.Trim()]);
+        if (media && !string.IsNullOrWhiteSpace(o.SponsorBlockMark)) a.AddRange(["--sponsorblock-mark", o.SponsorBlockMark.Trim()]);
+        if (o.SleepRequests is > 0) a.AddRange(["--sleep-requests", o.SleepRequests.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)]);
+        if (o.SleepMin is > 0)
+        {
+            a.AddRange(["--sleep-interval", o.SleepMin.Value.ToString()]);
+            if (o.SleepMax > o.SleepMin) a.AddRange(["--max-sleep-interval", o.SleepMax.Value.ToString()]);
+        }
+        foreach (var line in Lines(o.Headers))
+            if (line.IndexOf(':') > 0) a.AddRange(["--add-header", line]);
+        if (o.RestrictFilenames) a.Add("--restrict-filenames");
+        if (o.TrimFilenames is > 10) a.AddRange(["--trim-filenames", o.TrimFilenames.Value.ToString()]);
+        if (o.NoPart) a.Add("--no-part");
+        a.Add(o.UseServerMtime ? "--mtime" : "--no-mtime");
+        if (o.WriteInfoJson) a.Add("--write-info-json");
+        if (o.WriteDescription) a.Add("--write-description");
+        if (o.WriteComments) a.Add("--write-comments");
+        if (o.FixupPolicy is "never" or "warn" or "force" or "detect_or_warn") a.AddRange(["--fixup", o.FixupPolicy]);
+        if (!string.IsNullOrWhiteSpace(o.PostprocessorArgs)) a.AddRange(["--postprocessor-args", o.PostprocessorArgs.Trim()]);
+        if (o.SocketTimeout is > 0) a.AddRange(["--socket-timeout", o.SocketTimeout.Value.ToString()]);
+        if (o.FileAccessRetries is >= 0) a.AddRange(["--file-access-retries", o.FileAccessRetries.Value.ToString()]);
+        if (o.ExtractorRetries is >= 0) a.AddRange(["--extractor-retries", o.ExtractorRetries.Value.ToString()]);
+        if (media && o.SplitChapters) a.Add("--split-chapters");
+        foreach (var line in Lines(o.ExtractorArgs))
+            if (line.IndexOf(':') > 0) a.AddRange(["--extractor-args", line]);
+        if (o.Verbose) a.Add("--verbose");
+        var (custom, refused) = CheckCustom(o.CustomArgs);
+        if (refused is not null) throw new ArgumentException($"This option is not allowed in custom arguments: {refused}");
+        a.AddRange(custom);
+    }
+
+    private static IEnumerable<string> Lines(string? text) =>
+        (text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    public static IReadOnlyList<string> ForAnalyze(string url, EngineLocations engines, string? proxy = null, int? ip = null, string? cookiesFromBrowser = null)
+    {
+        var a = Common(engines);
+        a.AddRange(["--dump-single-json", "--flat-playlist", "--no-warnings"]);
+        AddNetwork(a, null, proxy, ip, cookiesFromBrowser, null);
+        a.AddRange(["--", RequireHttpUrl(url).AbsoluteUri]);
+        return a;
+    }
+
+    private const string H264 = "[vcodec~='^(avc1|h264)']", Aac = "[acodec~='^(mp4a|aac)']";
+
+    private static void AddContainer(List<string> a, string container)
+    {
+        var c = container is "mp4" or "mkv" or "webm" or "mov" ? container : "mp4";
+        a.AddRange(["--merge-output-format", c]);
+        // highest resolution, then frame rate, then HDR; the container only breaks ties (remuxed below, never re-encoded)
+        if (c == "mp4") a.AddRange(["--format-sort", "res,fps,hdr:12,ext:mp4:m4a"]);
+        if (c == "webm") a.AddRange(["--format-sort", "res,fps,hdr:12,ext:webm:webm"]);
+        if (c != "webm") a.AddRange(["--remux-video", c]); // webm cannot hold H.264/AAC; keep the merged file as is
+    }
+
+    private static void AddNetwork(List<string> a, string? rate, string? proxy, int? ip, string? cookiesFromBrowser, string? password)
+    {
+        if (!string.IsNullOrWhiteSpace(rate)) a.AddRange(["--limit-rate", rate.Trim()]);
+        if (!string.IsNullOrWhiteSpace(proxy)) a.AddRange(["--proxy", proxy.Trim()]);
+        if (ip == 4) a.Add("--force-ipv4");
+        if (ip == 6) a.Add("--force-ipv6");
+        if (!string.IsNullOrWhiteSpace(cookiesFromBrowser)) a.AddRange(["--cookies-from-browser", cookiesFromBrowser]);
+        if (!string.IsNullOrWhiteSpace(password)) a.AddRange(["--video-password", password]);
+    }
+
+    public static Uri RequireHttpUrl(string url)
+    {
+        if (!Uri.TryCreate(url?.Trim(), UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            throw new ArgumentException("Only http(s) links are accepted.", nameof(url));
+        return uri;
+    }
+
+    /// <summary>Copy of an argument list safe for logs: secrets replaced.</summary>
+    public static IEnumerable<string> Redact(IReadOnlyList<string> args)
+    {
+        for (var i = 0; i < args.Count; i++)
+        {
+            yield return args[i];
+            if (args[i] is "--video-password" or "--password" or "--cookies" or "--add-header" && i + 1 < args.Count) { yield return "***"; i++; }
+            else if (args[i] == "--proxy" && i + 1 < args.Count) { yield return RedactProxy(args[i + 1]); i++; }
+        }
+    }
+
+    public static string RedactProxy(string proxy) =>
+        Uri.TryCreate(proxy, UriKind.Absolute, out var u) && u.UserInfo.Length > 0 ? proxy.Replace(u.UserInfo + "@", "***@", StringComparison.Ordinal) : proxy;
+}
+
+/// <summary>Where the helper engines are; any can be null (yt-dlp then falls back to PATH / its own defaults).</summary>
+/// <param name="TempDirectory">Where unfinished parts and pre-merge files go, so only finished files reach the download folder.</param>
+public sealed record EngineLocations(string YtDlpPath, string? FfmpegDirectory, string? DenoPath, string? CacheDirectory, string? TempDirectory = null);

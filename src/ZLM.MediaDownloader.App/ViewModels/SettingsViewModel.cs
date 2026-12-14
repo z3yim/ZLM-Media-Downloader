@@ -1,0 +1,127 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using ZLM.MediaDownloader.Core;
+using ZLM.MediaDownloader.Localization;
+
+namespace ZLM.MediaDownloader.App.ViewModels;
+
+public sealed record Choice<TValue>(string LabelKey, TValue Value, string? Text = null)
+{
+    public string Label => Text ?? Loc.T(LabelKey);
+    public override string ToString() => Label;
+}
+
+/// <summary>The settings sheet behind the gear. Every change is saved and applied at once; there is no Save button.</summary>
+public sealed partial class SettingsViewModel : ObservableObject
+{
+    private bool _loading;
+
+    public SettingsViewModel()
+    {
+        Load(Services.S);
+        PropertyChanged += OnChanged;
+        Loc.Changed += () =>
+        {
+            // new choice objects, so the closed combo box shows the label in the new language too
+            _loading = true;
+            var keep = Height.Value;
+            Heights = NewHeights();
+            Height = Heights.First(h => h.Value == keep);
+            _loading = false;
+            OnPropertyChanged(nameof(VersionText));
+        };
+    }
+
+    public static IReadOnlyList<string> Designs { get; } = ["aurora", "mica", "studio"];
+    [ObservableProperty] public partial IReadOnlyList<Choice<int?>> Heights { get; set; } = NewHeights();
+    private static Choice<int?>[] NewHeights() =>
+        [new("ui.q.best", null), new("", 2160, "2160p"), new("", 1440, "1440p"), new("", 1080, "1080p"), new("", 720, "720p"), new("", 480, "480p")];
+    public static IReadOnlyList<string> VideoFormats { get; } = ["mp4", "mkv"];
+    public static IReadOnlyList<string> AudioFormats { get; } = ["mp3", "m4a", "flac", "wav"];
+
+    [ObservableProperty] public partial string Design { get; set; } = "aurora";
+    [ObservableProperty] public partial string Language { get; set; } = "en";
+    [ObservableProperty] public partial string ThemeMode { get; set; } = "system";
+    [ObservableProperty] public partial string Folder { get; set; } = "";
+    [ObservableProperty] public partial Choice<int?> Height { get; set; } = null!;
+    [ObservableProperty] public partial string VideoFormat { get; set; } = "mp4";
+    [ObservableProperty] public partial bool Compatible { get; set; }
+    [ObservableProperty] public partial string AudioFormat { get; set; } = "mp3";
+    [ObservableProperty] public partial bool ShowAdvanced { get; set; }
+    [ObservableProperty] public partial bool Detect { get; set; }
+    [ObservableProperty] public partial bool ToTray { get; set; }
+    [ObservableProperty] public partial bool NotifyFound { get; set; }
+    [ObservableProperty] public partial bool NotifyDone { get; set; }
+    [ObservableProperty] public partial bool NotifyFailed { get; set; }
+    [ObservableProperty] public partial string? Proxy { get; set; }
+    [ObservableProperty] public partial string? RateLimit { get; set; }
+    [ObservableProperty] public partial string Template { get; set; } = "";
+    [ObservableProperty] public partial bool EmbedMetadata { get; set; }
+    [ObservableProperty] public partial bool EmbedThumbnail { get; set; }
+    [ObservableProperty] public partial bool Nightly { get; set; }
+    [ObservableProperty] public partial string? UpdateText { get; set; }
+    [ObservableProperty] public partial bool IsCheckingUpdate { get; set; }
+
+    public string VersionText => Loc.F("set.version", AppInfo.Version.ToString(3));
+
+    private void Load(AppSettings s)
+    {
+        _loading = true;
+        Design = Designs.Contains(s.Design) ? s.Design : "aurora";
+        Language = Loc.Language;
+        ThemeMode = s.Theme;
+        Folder = s.DownloadFolder;
+        Height = Heights.FirstOrDefault(h => h.Value == s.DefaultMaxHeight) ?? Heights[0];
+        VideoFormat = VideoFormats.Contains(s.DefaultContainer) ? s.DefaultContainer : "mp4";
+        Compatible = s.VideoCompatible;
+        AudioFormat = AudioFormats.Contains(s.DefaultAudioFormat) ? s.DefaultAudioFormat : "mp3";
+        Detect = s.ClipboardMonitor; ToTray = s.MinimizeToTray; NotifyFound = s.NotifyFound; NotifyDone = s.NotifyDone; NotifyFailed = s.NotifyFailed;
+        Proxy = s.Proxy; RateLimit = s.RateLimit; Template = s.FileNameTemplate;
+        EmbedMetadata = s.EmbedMetadata; EmbedThumbnail = s.EmbedThumbnail; Nightly = s.YtDlpChannel == "nightly";
+        _loading = false;
+    }
+
+    private void OnChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_loading || e.PropertyName is nameof(UpdateText) or nameof(IsCheckingUpdate) or nameof(ShowAdvanced) or "" or null) return;
+        var proxy = string.IsNullOrWhiteSpace(Proxy) ? null : Proxy.Trim();
+        if (proxy is not null && !Uri.TryCreate(proxy, UriKind.Absolute, out _)) return; // keep typing; saved once it is a valid address
+        Services.Save(s => s with
+        {
+            Design = Design, Language = Language, Theme = ThemeMode, DownloadFolder = Folder, DefaultMaxHeight = Height.Value,
+            DefaultContainer = VideoFormat, VideoCompatible = Compatible, DefaultAudioFormat = AudioFormat, Proxy = proxy,
+            ClipboardMonitor = Detect, MinimizeToTray = ToTray, NotifyFound = NotifyFound, NotifyDone = NotifyDone, NotifyFailed = NotifyFailed,
+            RateLimit = string.IsNullOrWhiteSpace(RateLimit) ? null : RateLimit.Trim(),
+            FileNameTemplate = Template, EmbedMetadata = EmbedMetadata, EmbedThumbnail = EmbedThumbnail, YtDlpChannel = Nightly ? "nightly" : "stable",
+        });
+        if (e.PropertyName == nameof(Language)) Loc.SetLanguage(Language);
+        if (e.PropertyName is nameof(Design) or nameof(ThemeMode)) Theme.Apply();
+    }
+
+    [RelayCommand] private void ChooseFolder() { if (Ui.PickFolder(Folder) is { } f) Folder = f; }
+    [RelayCommand] private void ResetTemplate() => Template = Engines.YtDlp.YtDlpArguments.DefaultTemplate;
+
+    [RelayCommand]
+    private async Task CheckUpdateAsync()
+    {
+        if (!Services.Updates.IsConfigured) { UpdateText = Loc.T("upd.notconfigured"); return; }
+        IsCheckingUpdate = true;
+        try
+        {
+            var rel = await Services.Updates.CheckAsync(AppInfo.Version, CancellationToken.None);
+            if (rel is null) { UpdateText = Loc.T("upd.latest"); return; }
+            if (!Ui.Confirm(Loc.F("upd.available", rel.Tag))) return;
+            UpdateText = Loc.T("upd.downloading");
+            var file = await Services.Updates.DownloadAsync(rel, Path.Combine(Services.Paths.Temp, "updates"), null, CancellationToken.None);
+            Process.Start(new ProcessStartInfo(file) { UseShellExecute = false, ArgumentList = { "/SILENT", "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS" } });
+            ((App)System.Windows.Application.Current).ExitApp(ask: false);
+        }
+        catch (Exception e) when (e is HttpRequestException or InvalidDataException or IOException or TaskCanceledException)
+        {
+            UpdateText = Loc.F("upd.failed", e.Message);
+        }
+        finally { IsCheckingUpdate = false; }
+    }
+}

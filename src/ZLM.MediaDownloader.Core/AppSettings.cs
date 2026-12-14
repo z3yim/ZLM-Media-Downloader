@@ -1,0 +1,174 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using ZLM.MediaDownloader.Engines;
+using ZLM.MediaDownloader.Engines.YtDlp;
+
+namespace ZLM.MediaDownloader.Core;
+
+/// <summary>All user settings. Holds no passwords or cookies, so export is always safe.</summary>
+public sealed record AppSettings
+{
+    public string Language { get; init; } = "auto";         // auto ar en
+    public string Theme { get; init; } = "system";          // system light dark
+    public string Design { get; init; } = "aurora";         // aurora mica studio
+    /// <summary>Settings layout version; 2 = the single-screen app (migration in the app's start-up).</summary>
+    public int UiVersion { get; init; }
+    public string DownloadFolder { get; init; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "ZLM");
+    public int MaxConcurrent { get; init; } = 3;
+    public bool Sequential { get; init; }
+    public int AutoRetries { get; init; } = 3;
+    public DownloadKind DefaultKind { get; init; } = DownloadKind.VideoAudio;
+    /// <summary>null = the highest the source offers (4K, 8K, 60 fps, HDR included).</summary>
+    public int? DefaultMaxHeight { get; init; }
+    /// <summary>false = highest original quality (default); true = MP4 + H.264 + AAC that every player opens.</summary>
+    public bool VideoCompatible { get; init; }
+    public string DefaultContainer { get; init; } = "mp4";
+    public string DefaultAudioFormat { get; init; } = "mp3";
+    public string DefaultAudioQuality { get; init; } = "0";
+    public bool EmbedMetadata { get; init; } = true;
+    public bool EmbedThumbnail { get; init; } = true;
+    public bool WriteSubtitles { get; init; }
+    public bool AutoSubtitles { get; init; }
+    public string SubtitleLanguages { get; init; } = "ar,en";
+    public string SubtitleFormat { get; init; } = "srt";
+    public bool EmbedSubtitles { get; init; } = true;
+    public string FileNameTemplate { get; init; } = YtDlpArguments.DefaultTemplate;
+    public bool FolderPerPlaylist { get; init; } = true;
+    public bool SkipDownloaded { get; init; } = true;
+    public string? RateLimit { get; init; }
+    public int Retries { get; init; } = 10;
+    public int FragmentConcurrency { get; init; } = 4;
+    public string? Proxy { get; init; }
+    public int? ForceIpVersion { get; init; }
+    public bool Notifications { get; init; } = true;
+    public bool PreventSleep { get; init; }
+    /// <summary>Minimizing hides the window to the notification area (off by default).</summary>
+    public bool MinimizeToTray { get; init; }
+    /// <summary>Links to the four sites copied while the app runs are read at once (off by default; nothing copied is kept).</summary>
+    public bool ClipboardMonitor { get; init; }
+    public bool NotifyFound { get; init; } = true;
+    public bool NotifyDone { get; init; } = true;
+    public bool NotifyFailed { get; init; } = true;
+    public bool UseGpu { get; init; } = true;
+    public bool AutoUpdateEngines { get; init; } = true;
+    public string YtDlpChannel { get; init; } = "stable";
+    public bool CheckAppUpdates { get; init; } = true;
+    public bool ClearCacheOnStart { get; init; }
+    public DateTimeOffset? LastEngineCheck { get; init; }
+    public bool FirstRunDone { get; init; }
+    /// <summary>"Pro mode": shows the Advanced settings tab and the yt-dlp console.</summary>
+    public bool ShowAdvanced { get; init; }
+    /// <summary>Downloads page shows one line per download.</summary>
+    public bool CompactList { get; init; }
+    public AdvancedOptions Advanced { get; init; } = new();
+    /// <summary>Accent colour name from <c>Accents</c> in the app; "teal" is the ZLM default.</summary>
+    public string Accent { get; init; } = "teal";
+    /// <summary>Program run before each download, given the link as its only argument (never through a shell).</summary>
+    public string? BeforeProgram { get; init; }
+    /// <summary>Program run after each completed download, given the file path as its only argument.</summary>
+    public string? AfterProgram { get; init; }
+    public IReadOnlyList<Preset> Presets { get; init; } = [];
+    public IReadOnlyList<Subscription> Subscriptions { get; init; } = [];
+    /// <summary>Install exactly this yt-dlp release tag instead of the newest one (blank = newest).</summary>
+    public string? YtDlpPinnedTag { get; init; }
+
+    public DownloadRequest NewRequest(string url) => new()
+    {
+        Url = url, OutputDirectory = DownloadFolder, Kind = DefaultKind, MaxHeight = DefaultMaxHeight, Container = DefaultContainer,
+        AudioFormat = DefaultAudioFormat, AudioQuality = DefaultAudioQuality, EmbedMetadata = EmbedMetadata, EmbedThumbnail = EmbedThumbnail,
+        WriteSubtitles = WriteSubtitles, AutoSubtitles = AutoSubtitles, SubtitleLanguages = SubtitleLanguages, SubtitleFormat = SubtitleFormat,
+        EmbedSubtitles = EmbedSubtitles, OutputTemplate = FileNameTemplate, RateLimit = RateLimit, Retries = Retries,
+        FragmentConcurrency = FragmentConcurrency, Proxy = Proxy, ForceIpVersion = ForceIpVersion,
+        Advanced = ShowAdvanced ? Advanced : new AdvancedOptions(),
+    };
+
+    /// <summary>The preset whose link pattern matches this URL's host, if any (first match wins).</summary>
+    public Preset? PresetFor(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var u)
+            ? Presets.FirstOrDefault(p => !string.IsNullOrWhiteSpace(p.UrlPattern) &&
+                p.UrlPattern.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Any(h => u.Host.Equals(h, StringComparison.OrdinalIgnoreCase) || u.Host.EndsWith("." + h, StringComparison.OrdinalIgnoreCase)))
+            : null;
+}
+
+/// <summary>A named set of download choices. UrlPattern: comma-separated hosts (e.g. "tiktok.com, vm.tiktok.com") to pick it automatically.</summary>
+public sealed record Preset
+{
+    public required string Name { get; init; }
+    public string? UrlPattern { get; init; }
+    public DownloadKind Kind { get; init; } = DownloadKind.VideoAudio;
+    public int? MaxHeight { get; init; }
+    public string Container { get; init; } = "mp4";
+    public string AudioFormat { get; init; } = "mp3";
+    public string AudioQuality { get; init; } = "0";
+    public bool WriteSubtitles { get; init; }
+    public string? Folder { get; init; }
+
+    public DownloadRequest Apply(DownloadRequest r) => r with
+    {
+        Kind = Kind, MaxHeight = MaxHeight, Container = Container, AudioFormat = AudioFormat, AudioQuality = AudioQuality,
+        WriteSubtitles = WriteSubtitles || r.WriteSubtitles, OutputDirectory = string.IsNullOrWhiteSpace(Folder) ? r.OutputDirectory : Folder,
+    };
+}
+
+/// <summary>A channel or playlist checked on a schedule; new items (not yet downloaded) are queued.</summary>
+public sealed record Subscription
+{
+    public required string Url { get; init; }
+    public string? Name { get; init; }
+    public int EveryHours { get; init; } = 24;
+    /// <summary>Only look at the newest N entries each time.</summary>
+    public int Latest { get; init; } = 10;
+    public DownloadKind Kind { get; init; } = DownloadKind.VideoAudio;
+    public int? MaxHeight { get; init; }
+    public bool Enabled { get; init; } = true;
+    public DateTimeOffset? LastChecked { get; init; }
+    /// <summary>Item ids already listed when subscribed or last checked; only items not in here count as new.</summary>
+    public IReadOnlyList<string> Known { get; init; } = [];
+
+    public bool IsDue(DateTimeOffset now) => Enabled && (LastChecked is null || now - LastChecked >= TimeSpan.FromHours(Math.Max(1, EveryHours)));
+}
+
+public sealed class SettingsStore(AppPaths paths)
+{
+    private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
+
+    public AppSettings Current { get; private set; } = new();
+    public event Action<AppSettings>? Changed;
+
+    public AppSettings Load()
+    {
+        try { Current = File.Exists(paths.Settings) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(paths.Settings), Json) ?? new() : new(); }
+        catch (JsonException) { Current = new(); } // a damaged file never blocks start-up; defaults are used
+        return Current;
+    }
+
+    public void Save(AppSettings s)
+    {
+        Current = Validate(s);
+        var tmp = paths.Settings + ".tmp";
+        File.WriteAllText(tmp, JsonSerializer.Serialize(Current, Json));
+        File.Move(tmp, paths.Settings, overwrite: true);
+        Changed?.Invoke(Current);
+    }
+
+    public void Export(string file) => File.WriteAllText(file, JsonSerializer.Serialize(Current with { LastEngineCheck = null, FirstRunDone = true, Advanced = Current.Advanced with { Headers = null }, Proxy = Current.Proxy is null ? null : YtDlpArguments.RedactProxy(Current.Proxy) }, Json));
+
+    public void Import(string file)
+    {
+        var s = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(file), Json) ?? throw new InvalidDataException("Not a settings file.");
+        Save(s with { FirstRunDone = true });
+    }
+
+    public void Reset() => Save(new AppSettings { FirstRunDone = true });
+
+    private static AppSettings Validate(AppSettings s) => s with
+    {
+        MaxConcurrent = Math.Clamp(s.MaxConcurrent, 1, 10),
+        AutoRetries = Math.Clamp(s.AutoRetries, 0, 10),
+        Retries = Math.Clamp(s.Retries, 0, 50),
+        FragmentConcurrency = Math.Clamp(s.FragmentConcurrency, 1, 16),
+        DownloadFolder = string.IsNullOrWhiteSpace(s.DownloadFolder) ? new AppSettings().DownloadFolder : s.DownloadFolder,
+        FileNameTemplate = string.IsNullOrWhiteSpace(s.FileNameTemplate) ? YtDlpArguments.DefaultTemplate : s.FileNameTemplate,
+    };
+}

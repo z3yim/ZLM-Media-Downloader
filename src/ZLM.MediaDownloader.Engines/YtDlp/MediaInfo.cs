@@ -1,0 +1,89 @@
+using System.Text.Json;
+
+namespace ZLM.MediaDownloader.Engines.YtDlp;
+
+public sealed record MediaFormat(string Id, string Ext, int? Width, int? Height, double? Fps, string? VCodec, string? ACodec,
+    long? Size, bool SizeIsEstimate, double? Tbr, string? Note, string? DynamicRange, string? Language)
+{
+    public bool HasVideo => VCodec is not null and not "none";
+    public bool HasAudio => ACodec is not null and not "none";
+    /// <summary>H.264 video, which every player decodes (unlike AV1 and VP9).</summary>
+    public bool IsH264 => VCodec is { } v && (v.StartsWith("avc1", StringComparison.Ordinal) || v.StartsWith("h264", StringComparison.Ordinal));
+    public bool Watermarked => Note?.Contains("watermark", StringComparison.OrdinalIgnoreCase) == true;
+}
+
+public sealed record PlaylistEntry(int Index, string Id, string? Title, string Url, double? Duration, string? Availability);
+
+public sealed record MediaInfo(
+    string Id, string Title, string? Uploader, string? Thumbnail, double? Duration, string WebpageUrl, string Extractor,
+    bool IsPlaylist, IReadOnlyList<MediaFormat> Formats, IReadOnlyList<PlaylistEntry> Entries,
+    IReadOnlyList<string> SubtitleLanguages, IReadOnlyList<string> AutoSubtitleLanguages, string? UploadDate, bool IsLive)
+{
+    public IEnumerable<int> Heights => Formats.Where(f => f.HasVideo && f.Height is > 0).Select(f => f.Height!.Value).Distinct().OrderDescending();
+    public IEnumerable<string> AudioLanguages => Formats.Where(f => f.HasAudio && !string.IsNullOrEmpty(f.Language)).Select(f => f.Language!).Distinct();
+    public bool HasUnwatermarkedVideo => Formats.Any(f => f.HasVideo && !f.Watermarked);
+    public bool HasWatermarkedVariant => Formats.Any(f => f.Watermarked);
+
+    /// <summary>Best size estimate for best video+audio within maxHeight.</summary>
+    public (long? Bytes, bool Estimate) EstimateSize(int? maxHeight, bool audioOnly, Func<MediaFormat, bool>? videoFilter = null)
+    {
+        // streamed formats (HLS) often list no size: then bitrate × length, marked as an estimate
+        (long?, bool) Of(MediaFormat? f) => f is null ? (null, false)
+            : f.Size is not null ? (f.Size, f.SizeIsEstimate)
+            : f.Tbr is > 0 && Duration is > 0 ? ((long)(f.Tbr.Value * 125 * Duration.Value), true) : (null, false);
+        var audio = Formats.Where(f => f.HasAudio && !f.HasVideo).OrderByDescending(f => f.Tbr ?? 0).FirstOrDefault();
+        if (audioOnly) return Of(audio ?? Formats.Where(f => f.HasAudio).OrderByDescending(f => f.Tbr ?? 0).FirstOrDefault());
+        var video = Formats.Where(f => f.HasVideo && !f.Watermarked && (maxHeight is null || f.Height <= maxHeight) && (videoFilter is null || videoFilter(f)))
+            .OrderByDescending(f => f.Height ?? 0).ThenByDescending(f => f.Size is not null).ThenByDescending(f => f.Tbr ?? 0).FirstOrDefault();
+        if (video is null) return (null, false);
+        if (video.HasAudio || audio is null) return Of(video);
+        var (v, ve) = Of(video);
+        var (au, ae) = Of(audio);
+        return v is { } vb && au is { } ab ? (vb + ab, ve || ae) : (null, false);
+    }
+
+    public static MediaInfo Parse(string json)
+    {
+        using var doc = JsonDocument.Parse(json);
+        var r = doc.RootElement;
+        var isPlaylist = Str(r, "_type") is "playlist" or "multi_video";
+        var formats = new List<MediaFormat>();
+        if (r.TryGetProperty("formats", out var fs) && fs.ValueKind == JsonValueKind.Array)
+            foreach (var f in fs.EnumerateArray())
+            {
+                var exact = Long(f, "filesize");
+                var approx = Long(f, "filesize_approx");
+                formats.Add(new MediaFormat(Str(f, "format_id") ?? "", Str(f, "ext") ?? "", Int(f, "width"), Int(f, "height"), Dbl(f, "fps"),
+                    Str(f, "vcodec"), Str(f, "acodec"), exact ?? approx, exact is null && approx is not null, Dbl(f, "tbr"),
+                    Str(f, "format_note") ?? Str(f, "format"), Str(f, "dynamic_range"), Str(f, "language")));
+            }
+        var entries = new List<PlaylistEntry>();
+        if (r.TryGetProperty("entries", out var es) && es.ValueKind == JsonValueKind.Array)
+        {
+            var i = 0;
+            foreach (var e in es.EnumerateArray())
+            {
+                i++;
+                if (e.ValueKind != JsonValueKind.Object) continue;
+                var url = Str(e, "url") ?? Str(e, "webpage_url");
+                if (url is null) continue;
+                entries.Add(new PlaylistEntry(Int(e, "playlist_index") ?? i, Str(e, "id") ?? url, Str(e, "title"), url, Dbl(e, "duration"), Str(e, "availability")));
+            }
+        }
+        return new MediaInfo(Str(r, "id") ?? "", Str(r, "title") ?? Str(r, "id") ?? "", Str(r, "uploader") ?? Str(r, "channel"),
+            Str(r, "thumbnail") ?? BestThumb(r), Dbl(r, "duration"), Str(r, "webpage_url") ?? Str(r, "original_url") ?? "",
+            Str(r, "extractor_key") ?? "", isPlaylist, formats, entries, Keys(r, "subtitles"), Keys(r, "automatic_captions"),
+            Str(r, "upload_date"), r.TryGetProperty("is_live", out var live) && live.ValueKind == JsonValueKind.True);
+    }
+
+    private static string? BestThumb(JsonElement r) =>
+        r.TryGetProperty("thumbnails", out var t) && t.ValueKind == JsonValueKind.Array && t.GetArrayLength() > 0 ? Str(t[t.GetArrayLength() - 1], "url") : null;
+
+    private static IReadOnlyList<string> Keys(JsonElement r, string name) =>
+        r.TryGetProperty(name, out var s) && s.ValueKind == JsonValueKind.Object ? s.EnumerateObject().Select(p => p.Name).Where(n => n != "live_chat").ToList() : [];
+
+    private static string? Str(JsonElement e, string p) => e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+    private static double? Dbl(JsonElement e, string p) => e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : null;
+    private static long? Long(JsonElement e, string p) => Dbl(e, p) is { } d ? (long)d : null;
+    private static int? Int(JsonElement e, string p) => Dbl(e, p) is { } d ? (int)d : null;
+}

@@ -1,0 +1,106 @@
+# Changelog
+
+All notable changes to ZLM Media Downloader. Format: Keep a Changelog; versions: SemVer.
+
+## [1.1.2] - 2026-12-14 (first public release)
+
+Clipboard detection, the tray and a desktop popup; the screen, designs, quality and engines are unchanged.
+
+### Added
+- Settings › Background (all saved at once): Detect copied links (off by default), Minimize to the notification area
+  (off by default), and three popups: link found, download complete, download failed (on).
+- Detect copied links: a Windows clipboard listener (no polling) picks up YouTube, TikTok, Facebook and Instagram
+  links only; plain text, pictures, other sites and the same link twice are ignored, and nothing is kept. With the
+  window open and free the video also shows on the screen, never downloaded; an active download is not interrupted.
+- Minimize to the notification area: the minimize button hides the window next to the clock; double-click or Open
+  brings it back. Menu: Open, Detect copied links (tick), Settings, Exit. The close button still exits the app.
+- Desktop popup (the app's own WPF window, not Windows notifications): when a link is copied, whether the window is
+  open, minimized or hidden next to the clock, a card slides up at the bottom right of the screen under the cursor, above the taskbar, with the
+  picture, title, platform, resolution, frame rate and size, and Download video / Download audio. The download runs
+  in the background with progress and Cancel inside the card, then Open file / Open folder; a failure shows the
+  reason and Try again. Clicking the picture or title opens the app on that video. It follows the current design,
+  theme and language, never takes the focus, hides after 15 s untouched (paused while the mouse is over it, never
+  during a download) and stacks up to four cards, one per link. It does not depend on the Notification Center, so it
+  appears while Windows Do Not Disturb is on; the app reads and changes no Windows setting.
+
+## [1.1.1] - 2026-12-14 (not released separately)
+
+Two changes; nothing else changed.
+
+### Added
+- Settings › Video quality: Highest quality (default, unchanged) or Maximum compatibility, an MP4 with H.264 video and
+  AAC audio that every player opens, Windows Media Player Legacy included. It is taken from the site when offered (no
+  re-encoding); when the site offers H.264 only at a lower resolution, the Download video line says so
+  ("Maximum compatibility, 1080p (highest: 2160p)"; Studio shows it under the details). When the site offers no H.264
+  at all, the file is converted with FFmpeg at the same resolution (H.264 CRF 18, AAC 192 kb/s), copying any stream
+  that already fits. Cause found with FFprobe: YouTube's highest quality is often AV1, which WMP Legacy cannot decode.
+
+### Changed
+- The main content grows with the window in all three designs (one uniform scale from 1× at the normal size up to 3×,
+  in device-independent pixels so any resolution and DPI keep the same proportions) and is centred both ways. Text,
+  icons and logos are vectors; thumbnails are now decoded at up to 1280 px so they stay sharp when enlarged.
+- Studio: the video picture keeps its 16:9 frame for portrait videos (reels, TikTok) instead of growing past the window.
+
+## [1.1.0] - 2026-12-14 (not released separately)
+
+One screen instead of pages, in three designs you can switch between.
+
+### Added
+- Three designs, each in light and dark and in Arabic and English: Aurora (default, lit by the video's colours,
+  Readex Pro), Mica (Windows 11 material, Segoe UI) and Studio (picture and details side by side, IBM Plex Sans Arabic).
+  Settings › Design switches at once, with a small preview of each; the choice is saved. Only the active design is
+  loaded. Switching never stops a running download.
+- Paste a link and it is read automatically (no Analyze button). The card shows the picture, title, channel, site
+  logo, length, highest resolution, frame rate, HDR and approximate size. Two buttons: Download video, Download audio.
+- Video downloads take the highest original quality (4K, 8K, 60 fps, HDR when offered) and merge without re-encoding.
+- Progress in place: percent, size, speed, time left, merging/converting, Cancel; then Open file and Open folder.
+- Engines install and repair themselves; Settings › Download engines › Update and repair.
+- Automatic clean-up on exit and at the next start: cache, temp, partial and cancelled downloads, merge parts,
+  thumbnails, logs, crash dumps in the app folder. Engines, settings and finished files are never touched.
+
+### Changed
+- Closing the window closes the app (asks first while a download runs). No notification-area icon, no clipboard watch.
+- Partial files go to the app's temp folder (`--paths temp:`), so cancelled downloads leave nothing in Downloads.
+- Video format choice prefers higher frame rate and HDR at the same resolution.
+- Size estimate uses bitrate × length when a site lists no size (YouTube streams).
+- Window caption buttons are drawn by the app where a design paints the title area (Windows still handles them, so
+  Snap layouts work); Mica shows the real ones.
+
+### Removed
+- Sidebar and the Home, Downloads, Completed, History, Playlists, Media Tools, Subscriptions, Engine Manager and About
+  pages; the download history database (the old `zlm.db` is deleted at start); sites other than YouTube, TikTok,
+  Facebook and Instagram. The old pages are kept, not compiled, in `archive/ui-v1/`.
+
+## [1.0.0] - 2026-12-14 (not released separately)
+
+### Added
+- Home: paste and analyze a link, real format list, quality/codec/container/audio track, size estimate, per-download
+  folder, presets with URL-pattern auto pick, batch of many links.
+- Downloads: queue with concurrency or sequential mode, stop/resume from `.part`, cancel that ends the whole process
+  tree, auto retry, retry failed, move up, pause/resume/cancel all, clear finished, card and compact views, per-job
+  log with search, verbose restart, copy command line, stream preview, delete file, drag out, taskbar progress.
+- Crash safety: engines run in a Windows Job Object and die with the app; unfinished jobs restore as Interrupted.
+- Completed page and History (search, filters by platform/date/type, re-download, export).
+- Playlists and channels: select items, latest N, uploaded-after date, skip downloaded, oldest first, stop at the first
+  downloaded item, folder per playlist; subscriptions with scheduled checks.
+- Audio extraction (MP3, WAV, FLAC, M4A, AAC, OPUS, OGG), metadata and cover art, subtitles (download, embed, burn-in).
+- Media tools: convert video/audio, trim (multi clip), extract audio, merge, compress, resize, FPS, frames, metadata
+  editor, embed subtitles, thumbnail and subtitle download; NVENC/AMF/QSV with CPU fallback.
+- Engine manager: install/update/repair/rollback yt-dlp, FFmpeg/FFprobe and Deno from official releases with SHA-256;
+  stable/nightly channel, tag pinning, yt-dlp console.
+- Settings: 14 tabs with search, pro mode with an Advanced tab (SponsorBlock, retries, timeouts, sleep, headers,
+  file naming, info.json, fixup, post-processor args, extractor args, checked custom arguments), proxy and IPv4/IPv6,
+  cookies with consent, before/after programs, export/import/reset.
+- Arabic and English with full RTL and live switching; dark, light and system themes with six accent colours.
+- Clipboard monitor (opt-in), tray icon, prevent sleep, completion notifications.
+- Inno Setup installer (per-user, keep-data uninstall option) and SHA-256 checksum file.
+
+### Fixed during testing
+- The downloads list stopped showing new jobs in long sessions (view detached after garbage collection).
+- YouTube's intermittent "confirm you're not a bot" now gets one automatic retry after 8 seconds (analysis and download).
+- Dark theme lost Fluent styling; two navigation items could look selected; empty playlist titles; History actions
+  off-screen; a stale settings copy could overwrite newer changes.
+
+### Security
+- Engine arguments are always a list, the URL goes after `--`, only http(s) links are accepted, and custom options
+  are checked against a denylist. Secret header values are hidden in logs and never stored.

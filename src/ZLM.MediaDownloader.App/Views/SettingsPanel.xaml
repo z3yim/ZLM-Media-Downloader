@@ -1,0 +1,200 @@
+<UserControl x:Class="ZLM.MediaDownloader.App.Views.SettingsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:ZLM.MediaDownloader.App"
+             AutomationProperties.AutomationId="SettingsPanel">
+  <!-- DataContext: MainViewModel. Shared content; each design frames it (dialog, drawer or popover). -->
+  <UserControl.Resources>
+    <Style x:Key="Label" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="Margin" Value="0,16,0,6"/>
+    </Style>
+    <Style x:Key="Name" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Margin" Value="2,6,0,0"/>
+    </Style>
+    <Style x:Key="Line" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="Margin" Value="2,1,0,2"/>
+    </Style>
+  </UserControl.Resources>
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+      <Button DockPanel.Dock="Right" Style="{StaticResource ChromeButton}" Command="{Binding CloseSettingsCommand}" IsCancel="True"
+              ToolTip="{l:T ui.close}" AutomationProperties.Name="{l:T ui.close}" AutomationProperties.AutomationId="SettingsClose">
+        <Viewbox Width="16" Height="16"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.close}" StrokeThickness="2"/></Viewbox>
+      </Button>
+      <TextBlock Text="{l:T ui.settings}" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    </DockPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,6,0">
+      <StackPanel Margin="0,0,0,8">
+        <!-- Design -->
+        <TextBlock Style="{StaticResource Label}" Text="{l:T set.design}" Margin="0,8,0,8"/>
+        <UniformGrid Columns="3">
+          <RadioButton Style="{StaticResource DesignCard}" GroupName="design" Margin="0,0,6,0" AutomationProperties.AutomationId="DesignAurora"
+                       AutomationProperties.Name="{l:T design.aurora}" IsChecked="{Binding Settings.Design, Converter={StaticResource Is}, ConverterParameter=aurora}">
+            <StackPanel>
+              <Border Height="62" CornerRadius="7" ClipToBounds="True" FlowDirection="LeftToRight">
+                <Border.Background>
+                  <RadialGradientBrush Center="0.5,0.35" GradientOrigin="0.5,0.35" RadiusX="0.7" RadiusY="0.9">
+                    <GradientStop Offset="0" Color="#1E8F98"/><GradientStop Offset="1" Color="#061A1D"/>
+                  </RadialGradientBrush>
+                </Border.Background>
+                <Grid Margin="12,8">
+                  <Grid.RowDefinitions><RowDefinition Height="7"/><RowDefinition Height="4"/><RowDefinition Height="20"/><RowDefinition Height="4"/><RowDefinition Height="8"/></Grid.RowDefinitions>
+                  <Border CornerRadius="4" Background="#40FFFFFF"/>
+                  <Border Grid.Row="2" CornerRadius="5" Background="#30FFFFFF"><Border Width="22" HorizontalAlignment="Left" Margin="3" CornerRadius="3" Background="#8C9E6B"/></Border>
+                  <UniformGrid Grid.Row="4" Columns="2"><Border CornerRadius="4" Background="#5FE0EA" Margin="0,0,2,0"/><Border CornerRadius="4" Background="#30FFFFFF" Margin="2,0,0,0"/></UniformGrid>
+                </Grid>
+              </Border>
+              <TextBlock Style="{StaticResource Name}" Text="{l:T design.aurora}"/>
+              <TextBlock Style="{StaticResource Line}" Text="{l:T design.aurora.d}"/>
+            </StackPanel>
+          </RadioButton>
+          <RadioButton Style="{StaticResource DesignCard}" GroupName="design" Margin="3,0" AutomationProperties.AutomationId="DesignMica"
+                       AutomationProperties.Name="{l:T design.mica}" IsChecked="{Binding Settings.Design, Converter={StaticResource Is}, ConverterParameter=mica}">
+            <StackPanel>
+              <Border Height="62" CornerRadius="7" ClipToBounds="True" FlowDirection="LeftToRight">
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#2A3238"/><GradientStop Offset="1" Color="#1C1E24"/></LinearGradientBrush>
+                </Border.Background>
+                <Grid Margin="12,8">
+                  <Grid.RowDefinitions><RowDefinition Height="7"/><RowDefinition Height="4"/><RowDefinition Height="20"/><RowDefinition Height="4"/><RowDefinition Height="8"/></Grid.RowDefinitions>
+                  <Border CornerRadius="2" Background="#2E333A" BorderBrush="#7D8691" BorderThickness="0,0,0,1"/>
+                  <Border Grid.Row="2" CornerRadius="3" Background="#2E333A"><Border Width="22" HorizontalAlignment="Left" Margin="3" CornerRadius="2" Background="#8C9E6B"/></Border>
+                  <UniformGrid Grid.Row="4" Columns="2"><Border CornerRadius="3" Background="#2CC0CC" Margin="0,0,2,0"/><Border CornerRadius="3" Background="#3A3F47" Margin="2,0,0,0"/></UniformGrid>
+                </Grid>
+              </Border>
+              <TextBlock Style="{StaticResource Name}" Text="{l:T design.mica}"/>
+              <TextBlock Style="{StaticResource Line}" Text="{l:T design.mica.d}"/>
+            </StackPanel>
+          </RadioButton>
+          <RadioButton Style="{StaticResource DesignCard}" GroupName="design" Margin="6,0,0,0" AutomationProperties.AutomationId="DesignStudio"
+                       AutomationProperties.Name="{l:T design.studio}" IsChecked="{Binding Settings.Design, Converter={StaticResource Is}, ConverterParameter=studio}">
+            <StackPanel>
+              <Border Height="62" CornerRadius="7" ClipToBounds="True" Background="#F6F7F7" BorderBrush="#E3E6E7" BorderThickness="1" FlowDirection="LeftToRight">
+                <Grid Margin="10,9">
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="6"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <StackPanel VerticalAlignment="Center">
+                    <Border Height="6" CornerRadius="2" Background="White" BorderBrush="#0A6873" BorderThickness="0.6"/>
+                    <Border Height="4" Width="30" HorizontalAlignment="Left" Margin="0,5,0,0" CornerRadius="1" Background="#101416"/>
+                    <Border Height="4" Width="22" HorizontalAlignment="Left" Margin="0,2,0,0" CornerRadius="1" Background="#101416"/>
+                    <Border Height="7" Width="20" HorizontalAlignment="Left" Margin="0,5,0,0" CornerRadius="2" Background="#0A6873"/>
+                  </StackPanel>
+                  <Border Grid.Column="2" CornerRadius="3" Height="24">
+                    <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Offset="0" Color="#7DB0D0"/><GradientStop Offset="1" Color="#8C9E6B"/></LinearGradientBrush></Border.Background>
+                  </Border>
+                </Grid>
+              </Border>
+              <TextBlock Style="{StaticResource Name}" Text="{l:T design.studio}"/>
+              <TextBlock Style="{StaticResource Line}" Text="{l:T design.studio.d}"/>
+            </StackPanel>
+          </RadioButton>
+        </UniformGrid>
+
+        <TextBlock Style="{StaticResource Label}" Text="{l:T set.lang}"/>
+        <Border Style="{StaticResource SegGroup}">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton Style="{StaticResource Seg}" GroupName="lang" Content="العربية" FontFamily="{DynamicResource UiFont}" AutomationProperties.AutomationId="LangAr"
+                         IsChecked="{Binding Settings.Language, Converter={StaticResource Is}, ConverterParameter=ar}"/>
+            <RadioButton Style="{StaticResource Seg}" GroupName="lang" Content="English" AutomationProperties.AutomationId="LangEn"
+                         IsChecked="{Binding Settings.Language, Converter={StaticResource Is}, ConverterParameter=en}"/>
+          </StackPanel>
+        </Border>
+
+        <TextBlock Style="{StaticResource Label}" Text="{l:T set.appearance}"/>
+        <Border Style="{StaticResource SegGroup}">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton Style="{StaticResource Seg}" GroupName="theme" Content="{l:T set.theme.system}" AutomationProperties.AutomationId="ThemeSystem"
+                         IsChecked="{Binding Settings.ThemeMode, Converter={StaticResource Is}, ConverterParameter=system}"/>
+            <RadioButton Style="{StaticResource Seg}" GroupName="theme" Content="{l:T set.theme.light}" AutomationProperties.AutomationId="ThemeLight"
+                         IsChecked="{Binding Settings.ThemeMode, Converter={StaticResource Is}, ConverterParameter=light}"/>
+            <RadioButton Style="{StaticResource Seg}" GroupName="theme" Content="{l:T set.theme.dark}" AutomationProperties.AutomationId="ThemeDark"
+                         IsChecked="{Binding Settings.ThemeMode, Converter={StaticResource Is}, ConverterParameter=dark}"/>
+          </StackPanel>
+        </Border>
+
+        <TextBlock Style="{StaticResource Label}" Text="{l:T set.folder}"/>
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="{l:T set.change}" Command="{Binding Settings.ChooseFolderCommand}" AutomationProperties.AutomationId="ChooseFolder"/>
+          <TextBlock Text="{Binding Settings.Folder}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FlowDirection="LeftToRight" HorizontalAlignment="Left" ToolTip="{Binding Settings.Folder}"/>
+        </DockPanel>
+
+        <TextBlock Style="{StaticResource Label}" Text="{l:T set.vquality}"/>
+        <ComboBox ItemsSource="{Binding Settings.Heights}" SelectedItem="{Binding Settings.Height}" DisplayMemberPath="Label" MinWidth="200" HorizontalAlignment="Left" AutomationProperties.AutomationId="QualityBox"
+                  AutomationProperties.Name="{l:T set.vquality}"/>
+        <Border Style="{StaticResource SegGroup}" Margin="0,8,0,0">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton Style="{StaticResource Seg}" GroupName="vmode" Content="{l:T set.vmode.best}" AutomationProperties.AutomationId="ModeBest"
+                         IsChecked="{Binding Settings.Compatible, Converter={StaticResource Not}}"/>
+            <RadioButton Style="{StaticResource Seg}" GroupName="vmode" Content="{l:T set.vmode.compat}" AutomationProperties.AutomationId="ModeCompat"
+                         IsChecked="{Binding Settings.Compatible}"/>
+          </StackPanel>
+        </Border>
+        <TextBlock Style="{StaticResource MutedText}" Text="{l:T set.vmode.note}" Margin="0,6,0,0" Visibility="{Binding Settings.Compatible, Converter={StaticResource Vis}}"/>
+
+        <TextBlock Style="{StaticResource Label}" Text="{l:T set.vformat}"/>
+        <Border Style="{StaticResource SegGroup}">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton Style="{StaticResource Seg}" GroupName="vf" Content="MP4" IsChecked="{Binding Settings.VideoFormat, Converter={StaticResource Is}, ConverterParameter=mp4}" AutomationProperties.AutomationId="VfMp4"/>
+            <RadioButton Style="{StaticResource Seg}" GroupName="vf" Content="MKV" IsChecked="{Binding Settings.VideoFormat, Converter={StaticResource Is}, ConverterParameter=mkv}" AutomationProperties.AutomationId="VfMkv"/>
+          </StackPanel>
+        </Border>
+
+        <TextBlock Style="{StaticResource Label}" Text="{l:T set.aformat}"/>
+        <Border Style="{StaticResource SegGroup}">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton Style="{StaticResource Seg}" GroupName="af" Content="MP3" IsChecked="{Binding Settings.AudioFormat, Converter={StaticResource Is}, ConverterParameter=mp3}" AutomationProperties.AutomationId="AfMp3"/>
+            <RadioButton Style="{StaticResource Seg}" GroupName="af" Content="M4A" IsChecked="{Binding Settings.AudioFormat, Converter={StaticResource Is}, ConverterParameter=m4a}" AutomationProperties.AutomationId="AfM4a"/>
+            <RadioButton Style="{StaticResource Seg}" GroupName="af" Content="FLAC" IsChecked="{Binding Settings.AudioFormat, Converter={StaticResource Is}, ConverterParameter=flac}" AutomationProperties.AutomationId="AfFlac"/>
+            <RadioButton Style="{StaticResource Seg}" GroupName="af" Content="WAV" IsChecked="{Binding Settings.AudioFormat, Converter={StaticResource Is}, ConverterParameter=wav}" AutomationProperties.AutomationId="AfWav"/>
+          </StackPanel>
+        </Border>
+
+        <TextBlock Style="{StaticResource Label}" Text="{l:T set.background}"/>
+        <CheckBox Content="{l:T set.detect}" IsChecked="{Binding Settings.Detect}" AutomationProperties.AutomationId="Detect"/>
+        <CheckBox Margin="0,6,0,0" Content="{l:T set.totray}" IsChecked="{Binding Settings.ToTray}" AutomationProperties.AutomationId="ToTray"/>
+        <CheckBox Margin="0,6,0,0" Content="{l:T set.n.found}" IsChecked="{Binding Settings.NotifyFound}" AutomationProperties.AutomationId="NotifyFound"/>
+        <CheckBox Margin="0,6,0,0" Content="{l:T set.n.done}" IsChecked="{Binding Settings.NotifyDone}" AutomationProperties.AutomationId="NotifyDone"/>
+        <CheckBox Margin="0,6,0,0" Content="{l:T set.n.failed}" IsChecked="{Binding Settings.NotifyFailed}" AutomationProperties.AutomationId="NotifyFailed"/>
+
+        <TextBlock Style="{StaticResource Label}" Text="{l:T set.engines}"/>
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="{l:T eng.repair}" Command="{Binding Engines.RepairCommand}"
+                  IsEnabled="{Binding Engines.Busy, Converter={StaticResource Not}}" AutomationProperties.AutomationId="RepairEngines"/>
+          <TextBlock Text="{Binding Engines.Status}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.AutomationId="EngineStatus"/>
+        </DockPanel>
+        <ProgressBar Height="3" Margin="0,6,0,0" Value="{Binding Engines.Progress}" Visibility="{Binding Engines.Busy, Converter={StaticResource Vis}}"/>
+
+        <TextBlock Style="{StaticResource Label}" Text="{l:T set.app}"/>
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="{l:T set.checkupd}" Command="{Binding Settings.CheckUpdateCommand}"
+                  IsEnabled="{Binding Settings.IsCheckingUpdate, Converter={StaticResource Not}}" AutomationProperties.AutomationId="CheckUpdate"/>
+          <TextBlock Text="{Binding Settings.VersionText}" VerticalAlignment="Center"/>
+        </DockPanel>
+        <TextBlock Style="{StaticResource MutedText}" Text="{Binding Settings.UpdateText}" Margin="0,4,0,0" Visibility="{Binding Settings.UpdateText, Converter={StaticResource Vis}}"/>
+
+        <Expander Margin="0,16,0,0" Header="{l:T set.advanced}" IsExpanded="{Binding Settings.ShowAdvanced}" AutomationProperties.AutomationId="Advanced">
+          <StackPanel Margin="0,4,0,0">
+            <TextBlock Style="{StaticResource Label}" Text="{l:T adv.name}" Margin="0,6,0,6"/>
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="↺" Command="{Binding Settings.ResetTemplateCommand}" ToolTip="Reset" AutomationProperties.Name="Reset"/>
+              <TextBox Text="{Binding Settings.Template, UpdateSourceTrigger=LostFocus}" FlowDirection="LeftToRight" AutomationProperties.Name="{l:T adv.name}"/>
+            </DockPanel>
+            <TextBlock Style="{StaticResource Label}" Text="{l:T adv.rate}"/>
+            <TextBox Text="{Binding Settings.RateLimit, UpdateSourceTrigger=LostFocus}" FlowDirection="LeftToRight" AutomationProperties.Name="{l:T adv.rate}"/>
+            <TextBlock Style="{StaticResource Label}" Text="{l:T adv.proxy2}"/>
+            <TextBox Text="{Binding Settings.Proxy, UpdateSourceTrigger=LostFocus}" FlowDirection="LeftToRight" AutomationProperties.Name="{l:T adv.proxy2}"/>
+            <CheckBox Margin="0,14,0,0" Content="{l:T adv.meta}" IsChecked="{Binding Settings.EmbedMetadata}"/>
+            <CheckBox Margin="0,6,0,0" Content="{l:T adv.cover}" IsChecked="{Binding Settings.EmbedThumbnail}"/>
+            <CheckBox Margin="0,6,0,0" Content="{l:T adv.nightly}" IsChecked="{Binding Settings.Nightly}"/>
+          </StackPanel>
+        </Expander>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

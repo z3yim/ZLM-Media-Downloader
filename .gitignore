@@ -1,0 +1,25 @@
+# Publish only what builds the app; everything else in this folder stays local.
+/*
+!/.gitignore
+!/src/
+!/tests/
+!/installer/
+!/assets/
+!/docs/
+/docs/*
+!/docs/screenshots/
+!/tools/
+/tools/*
+!/tools/strings.py
+!/Directory.Build.props
+!/ZLM.MediaDownloader.sln
+!/LICENSE
+!/THIRD-PARTY-NOTICES.txt
+!/README.md
+!/CHANGELOG.md
+
+bin/
+obj/
+*.user
+.vs/
+TestResults/

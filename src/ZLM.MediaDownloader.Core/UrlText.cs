@@ -1,0 +1,29 @@
+using System.Text.RegularExpressions;
+
+namespace ZLM.MediaDownloader.Core;
+
+public static partial class UrlText
+{
+    [GeneratedRegex(@"https?://[^\s<>""'`]+", RegexOptions.IgnoreCase)]
+    private static partial Regex UrlRegex();
+
+    /// <summary>
+    /// The link when copied text is exactly one link to a supported site (spaces around it allowed); null for plain text,
+    /// several links, other sites or anything too long to be a link.
+    /// </summary>
+    public static string? Copied(string? text)
+    {
+        var t = text?.Trim();
+        if (string.IsNullOrEmpty(t) || t.Length > 2048 || t.Any(char.IsWhiteSpace)) return null;
+        var links = Extract(t);
+        return links.Count == 1 && t.StartsWith(links[0], StringComparison.Ordinal) && t.Length - links[0].Length <= 1 ? links[0] : null;
+    }
+
+    /// <summary>Every distinct link to a supported platform in a block of text, in order (paste, batch add, the clipboard).</summary>
+    public static IReadOnlyList<string> Extract(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return [];
+        return UrlRegex().Matches(text).Select(m => m.Value.TrimEnd('.', ',', ')', ']', ';', '!', '?', '،'))
+            .Where(s => Uri.TryCreate(s, UriKind.Absolute, out _) && Platform.Detect(s) != Platform.Other).Distinct(StringComparer.Ordinal).ToList();
+    }
+}

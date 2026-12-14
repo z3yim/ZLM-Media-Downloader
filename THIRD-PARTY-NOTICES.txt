@@ -1,0 +1,49 @@
+ZLM Media Downloader - third-party notices
+==========================================
+
+ZLM Media Downloader is free software under the MIT License (see LICENSE).
+It includes the components below. Their licences apply to those components.
+
+Included in the installer
+-------------------------
+.NET runtime and WPF (including the Fluent theme)
+  Copyright (c) .NET Foundation and Contributors. MIT License.
+  https://github.com/dotnet/runtime  https://github.com/dotnet/wpf
+
+CommunityToolkit.Mvvm 8.4.2
+  Copyright (c) .NET Foundation and Contributors. MIT License.
+  https://github.com/CommunityToolkit/dotnet
+
+Readex Pro (Aurora design)
+  Copyright 2018 The Readex Pro Project Authors. SIL Open Font License 1.1 (licenses\OFL-ReadexPro.txt).
+  https://github.com/ThomasJockin/readexpro
+  Static weights were generated from the variable font; the family name is unchanged.
+
+IBM Plex Sans Arabic (Studio design)
+  Copyright 2017 IBM Corp. SIL Open Font License 1.1 (licenses\OFL-IBMPlexSansArabic.txt).
+  https://github.com/IBM/plex
+
+YouTube, TikTok, Facebook and Instagram marks
+  Drawn from Simple Icons (CC0 1.0, https://simpleicons.org). The marks are trademarks of
+  their owners and are shown only to say which sites the app works with.
+
+Downloaded on first use, not included in the installer
+------------------------------------------------------
+ZLM installs these from their official release pages, verifies the published
+SHA-256 checksums, and keeps them in its own data folder. You can update,
+and repair them in Settings (Download engines).
+
+yt-dlp
+  The Unlicense (public domain). https://github.com/yt-dlp/yt-dlp
+
+FFmpeg and FFprobe (builds from https://github.com/yt-dlp/FFmpeg-Builds)
+  GNU General Public License v3 (GPL build). FFmpeg is a trademark of Fabrice Bellard.
+  Source code: https://ffmpeg.org/download.html  https://github.com/FFmpeg/FFmpeg
+
+Deno
+  Copyright (c) the Deno authors. MIT License. https://github.com/denoland/deno
+
+Fonts and icons
+---------------
+The Mica design uses Segoe UI and the window buttons use Segoe Fluent Icons, which ship with
+Windows and are not included in this package. The other fonts are listed above.

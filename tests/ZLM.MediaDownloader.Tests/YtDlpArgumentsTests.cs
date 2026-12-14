@@ -1,0 +1,121 @@
+using ZLM.MediaDownloader.Engines.YtDlp;
+
+namespace ZLM.MediaDownloader.Tests;
+
+public class YtDlpArgumentsTests
+{
+    private static readonly EngineLocations Eng = new(@"C:\e\yt-dlp.exe", @"C:\e\ffmpeg", @"C:\e\deno.exe", @"C:\e\cache");
+    private static DownloadRequest Req(string url = "https://example.com/v?id=1&x=y") => new() { Url = url, OutputDirectory = @"D:\تحميلات\مجلد" };
+    private static string After(IReadOnlyList<string> a, string opt) => a[a.ToList().IndexOf(opt) + 1];
+
+    [Fact]
+    public void Url_is_last_after_double_dash()
+    {
+        var a = YtDlpArguments.ForDownload(Req(), Eng);
+        Assert.Equal("--", a[^2]);
+        Assert.Equal("https://example.com/v?id=1&x=y", a[^1]);
+        Assert.Equal(@"D:\تحميلات\مجلد", After(a, "--paths"));
+        Assert.Contains("--ignore-config", a);
+        Assert.Equal(@"deno:C:\e\deno.exe", After(a, "--js-runtimes"));
+    }
+
+    [Theory]
+    [InlineData("-o C:\\evil")]
+    [InlineData("--exec calc")]
+    [InlineData("file:///C:/Windows/win.ini")]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("")]
+    public void Rejects_non_http_input(string url) =>
+        Assert.Throws<ArgumentException>(() => YtDlpArguments.ForDownload(Req(url), Eng));
+
+    [Fact]
+    public void Shell_metacharacters_stay_inside_one_argument()
+    {
+        var a = YtDlpArguments.ForAnalyze("https://example.com/a&calc.exe|whoami", Eng);
+        Assert.Single(a, s => s.Contains("whoami"));
+        Assert.DoesNotContain("--exec", a);
+    }
+
+    [Fact]
+    public void Compatible_mode_asks_for_h264_and_aac_first_and_never_reencodes_in_yt_dlp()
+    {
+        var a = YtDlpArguments.ForDownload(Req() with { Compatible = true, MaxHeight = 1080 }, Eng);
+        var f = After(a, "--format");
+        Assert.StartsWith("bv*[vcodec~='^(avc1|h264)'][height<=1080]", f);
+        Assert.Contains("+ba[acodec~='^(mp4a|aac)']", f);
+        Assert.EndsWith("/b", f); // still downloads when the site offers no H.264; the file is converted afterwards
+        Assert.Equal("mp4", After(a, "--merge-output-format"));
+        Assert.DoesNotContain("--recode-video", a);
+        Assert.DoesNotContain("hdr:12", string.Join(' ', a));
+
+        var best = YtDlpArguments.ForDownload(Req(), Eng);
+        Assert.DoesNotContain("avc1", After(best, "--format")); // highest quality stays the default
+    }
+
+    [Fact]
+    public void Compatibility_converts_only_what_does_not_play_everywhere()
+    {
+        const string av1 = """
+            {"streams":[{"codec_name":"av1","codec_type":"video","pix_fmt":"yuv420p","disposition":{"attached_pic":0}},
+              {"codec_name":"aac","codec_type":"audio","disposition":{"attached_pic":0}},
+              {"codec_name":"mjpeg","codec_type":"video","pix_fmt":"yuvj420p","disposition":{"attached_pic":1}}]}
+            """;
+        var s = ZLM.MediaDownloader.Engines.FFmpeg.Compatibility.Parse(av1);
+        Assert.Equal(("av1", "aac"), (s.Video, s.Audio));
+        Assert.False(s.VideoOk);
+        Assert.True(s.AudioOk);
+        var args = ZLM.MediaDownloader.Engines.FFmpeg.Compatibility.FixArguments("in.mp4", "out.mp4", s);
+        Assert.Equal("libx264", After(args, "-c:v"));
+        Assert.Equal("copy", After(args, "-c:a"));
+        Assert.Equal("0:V:0?", After(args, "-map")); // the real video, not the cover picture
+        Assert.DoesNotContain("-vf", args);          // same resolution
+
+        var ok = ZLM.MediaDownloader.Engines.FFmpeg.Compatibility.Parse(
+            """{"streams":[{"codec_name":"h264","codec_type":"video","pix_fmt":"yuv420p"},{"codec_name":"aac","codec_type":"audio"}]}""");
+        Assert.True(ok.VideoOk && ok.AudioOk);
+        Assert.False(ZLM.MediaDownloader.Engines.FFmpeg.Compatibility.Parse(
+            """{"streams":[{"codec_name":"h264","codec_type":"video","pix_fmt":"yuv420p10le"},{"codec_name":"opus","codec_type":"audio"}]}""") is { VideoOk: true } or { AudioOk: true });
+    }
+
+    [Fact]
+    public void Tiktok_prefers_unwatermarked_with_fallback()
+    {
+        var f = After(YtDlpArguments.ForDownload(Req() with { MaxHeight = 1080 }, Eng), "--format");
+        Assert.StartsWith("bv*[height<=1080][format_note!*=watermark]+ba", f);
+        Assert.EndsWith("/b", f); // still downloads when only the watermarked copy exists
+    }
+
+    [Fact]
+    public void Audio_only_extracts_with_chosen_format()
+    {
+        var a = YtDlpArguments.ForDownload(Req() with { Kind = DownloadKind.AudioOnly, AudioFormat = "flac" }, Eng);
+        Assert.Contains("--extract-audio", a);
+        Assert.Equal("flac", After(a, "--audio-format"));
+    }
+
+    [Fact]
+    public void Cookies_only_when_set_and_password_never_in_redacted_log()
+    {
+        Assert.DoesNotContain("--cookies-from-browser", YtDlpArguments.ForDownload(Req(), Eng));
+        var a = YtDlpArguments.ForDownload(Req() with { CookiesFromBrowser = "firefox", VideoPassword = "hunter2" }, Eng);
+        Assert.Equal("firefox", After(a, "--cookies-from-browser"));
+        Assert.DoesNotContain("hunter2", YtDlpArguments.Redact(a));
+    }
+
+    [Fact]
+    public void Section_and_date_filter_are_passed()
+    {
+        var a = YtDlpArguments.ForDownload(Req() with { Section = "*00:01:00-00:02:30", DateAfter = "20250101" }, Eng);
+        Assert.Equal("*00:01:00-00:02:30", After(a, "--download-sections"));
+        Assert.Equal("20250101", After(a, "--dateafter"));
+    }
+
+    [Fact]
+    public void Speed_limit_forces_one_fragment_thread()
+    {
+        Assert.Equal("4", After(YtDlpArguments.ForDownload(Req(), Eng), "--concurrent-fragments"));
+        var a = YtDlpArguments.ForDownload(Req() with { RateLimit = "2M" }, Eng);
+        Assert.Equal("1", After(a, "--concurrent-fragments"));
+        Assert.Equal("2M", After(a, "--limit-rate"));
+    }
+}

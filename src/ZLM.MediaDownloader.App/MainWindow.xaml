@@ -1,0 +1,33 @@
+<Window x:Class="ZLM.MediaDownloader.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:ZLM.MediaDownloader.App"
+        xmlns:v="clr-namespace:ZLM.MediaDownloader.App.Views"
+        Title="ZLM Media Downloader" Width="1040" Height="700" MinWidth="780" MinHeight="560"
+        Icon="zlm.ico" Background="Transparent" FontSize="14" WindowStartupLocation="CenterScreen"
+        AutomationProperties.AutomationId="MainWindow">
+  <!-- Windows draws the frame, the caption buttons and Snap layouts; the active design draws everything else. -->
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="48" GlassFrameThickness="-1" UseAeroCaptionButtons="True" ResizeBorderThickness="6" CornerRadius="0"/>
+  </WindowChrome.WindowChrome>
+  <Grid x:Name="Root">
+    <ContentControl x:Name="Host" Focusable="False" IsTabStop="False"
+                    FlowDirection="{Binding FlowDirection, Source={x:Static l:LocSource.Instance}}"/>
+    <v:TitleBar VerticalAlignment="Top"/>
+
+    <!-- First start, or an engine went missing: the screen waits until they are installed -->
+    <Grid Margin="0,48,0,0" Visibility="{Binding ShowSetup, Converter={StaticResource Vis}}" FlowDirection="{Binding FlowDirection, Source={x:Static l:LocSource.Instance}}"
+          TextElement.FontFamily="{DynamicResource UiFont}" TextElement.Foreground="{DynamicResource Text}" AutomationProperties.AutomationId="SetupPanel">
+      <Rectangle Fill="{DynamicResource Bg}"/>
+      <StackPanel MaxWidth="440" VerticalAlignment="Center" Margin="32">
+        <Image Source="{StaticResource Logo.zlm}" Width="56" Height="56"/>
+        <TextBlock Text="{l:T first.welcome}" FontSize="22" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" Margin="0,18,0,8"/>
+        <TextBlock Text="{l:T first.note}" Style="{StaticResource MutedText}" FontSize="13" TextAlignment="Center"/>
+        <ProgressBar Height="4" Margin="0,22,0,10" Value="{Binding Engines.Progress}" IsIndeterminate="{Binding Engines.Busy, Converter={StaticResource Not}}"/>
+        <TextBlock Text="{Binding Engines.Status}" TextAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="SetupStatus"/>
+        <Button Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" Margin="0,16,0,0" Content="{l:T ui.retry}" Command="{Binding Engines.RepairCommand}"
+                Visibility="{Binding Engines.Busy, Converter={StaticResource VisNot}}" AutomationProperties.AutomationId="SetupRetry"/>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>
