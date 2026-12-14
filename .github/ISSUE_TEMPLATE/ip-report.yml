@@ -1,0 +1,41 @@
+name: Intellectual property report / بلاغ ملكية فكرية
+description: Report material in this project (code, documentation, images) that you believe infringes your rights. / أبلغ عن مادة في هذا المشروع ترى أنها تنتهك حقوقك.
+title: "[IP report] "
+labels: ["intellectual property"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. Do not post private personal details (address, phone, ID).
+        هذا النموذج علني، فلا تكتب بيانات شخصية خاصة (العنوان أو الهاتف أو الهوية).
+
+        For content hosted on GitHub itself you can also use GitHub's DMCA process:
+        https://docs.github.com/site-policy/content-removal-policies/dmca-takedown-policy
+  - type: input
+    id: work
+    attributes:
+      label: Your work / عملك المحمي
+      description: The work you hold rights to, with a link if possible. / العمل الذي تملك حقوقه مع رابط إن أمكن.
+    validations:
+      required: true
+  - type: textarea
+    id: material
+    attributes:
+      label: Material in this project / المادة في هذا المشروع
+      description: The file, image or text concerned, with links to it in this repository. / الملف أو الصورة أو النص المعني مع رابطه في المستودع.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details / التفاصيل
+      description: Why you believe it infringes your rights, and what you are asking for. / لماذا ترى أنها تنتهك حقوقك، وما الذي تطلبه.
+    validations:
+      required: true
+  - type: checkboxes
+    id: holder
+    attributes:
+      label: Confirmation / تأكيد
+      options:
+        - label: I hold the rights to this work or am authorised to act for the rights holder. / أملك حقوق هذا العمل أو مفوّض من صاحبها.
+          required: true

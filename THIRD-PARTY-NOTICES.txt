@@ -24,24 +24,38 @@ IBM Plex Sans Arabic (Studio design)
   https://github.com/IBM/plex
 
 YouTube, TikTok, Facebook and Instagram marks
-  Drawn from Simple Icons (CC0 1.0, https://simpleicons.org). The marks are trademarks of
-  their owners and are shown only to say which sites the app works with.
+  Drawn from Simple Icons (CC0 1.0 for the drawings, https://simpleicons.org). The marks are
+  trademarks of their owners and are shown only to say which sites the app works with.
+  ZLM Media Downloader is not affiliated with, endorsed or sponsored by them.
 
 Downloaded on first use, not included in the installer
 ------------------------------------------------------
 ZLM installs these from their official release pages, verifies the published
-SHA-256 checksums, and keeps them in its own data folder. You can update,
-and repair them in Settings (Download engines).
+SHA-256 checksums, and keeps them in its own data folder. You can update
+and repair them in Settings (Download engines). They run as separate programs;
+ZLM does not include them in its installer or its source repository.
 
-yt-dlp
-  The Unlicense (public domain). https://github.com/yt-dlp/yt-dlp
+yt-dlp (yt-dlp.exe, Windows release)
+  Source code: The Unlicense (public domain). https://github.com/yt-dlp/yt-dlp
+  The Windows yt-dlp.exe is a PyInstaller bundle that includes GPLv3+ code, so that
+  executable as a combined work is licensed under the GNU GPL v3 or later.
+  See https://github.com/yt-dlp/yt-dlp#license and THIRD_PARTY_LICENSES.txt there.
 
-FFmpeg and FFprobe (builds from https://github.com/yt-dlp/FFmpeg-Builds)
-  GNU General Public License v3 (GPL build). FFmpeg is a trademark of Fabrice Bellard.
+FFmpeg and FFprobe ("gpl" builds from https://github.com/yt-dlp/FFmpeg-Builds)
+  Built with --enable-gpl --enable-version3 (including libx264 and libx265), so these
+  builds are licensed under the GNU General Public License version 3 or later
+  ("ffmpeg -L" prints the licence). FFmpeg is a trademark of Fabrice Bellard.
   Source code: https://ffmpeg.org/download.html  https://github.com/FFmpeg/FFmpeg
 
 Deno
   Copyright (c) the Deno authors. MIT License. https://github.com/denoland/deno
+  Deno is built on other open-source projects (such as V8 and Rust crates) under
+  their own licences.
+
+Source code only (not in the installer)
+---------------------------------------
+Microsoft.Data.Sqlite (storage project and tests)
+  Copyright (c) .NET Foundation and Contributors. MIT License. https://github.com/dotnet/efcore
 
 Fonts and icons
 ---------------

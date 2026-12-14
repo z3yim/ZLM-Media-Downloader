@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <a href="#english">English</a> · <a href="#العربية">العربية</a>
+  <a href="#english">English</a> · <a href="#العربية">العربية</a> · <a href="#legal-disclaimer">Legal disclaimer</a>
 </p>
 
 ![ZLM Media Downloader, Aurora design, dark, with a video ready to download](docs/screenshots/aurora-dark-en.png)
@@ -159,9 +159,25 @@ When you copy a supported link, a small card slides up at the bottom right, abov
 | **Disk** | about 150 MB for the app, plus the engines it downloads on first start |
 | **Network** | an internet connection for reading links, downloading and updates |
 
-### Use it responsibly
-Download only content you own or have permission to save, and follow each site's terms. The app does not get past DRM
-or private-content restrictions.
+### Legal disclaimer
+- **What it is for:** ZLM Media Downloader is meant for downloading content that you own, or that you have the rights
+  holder's permission to download (for example your own uploads, or videos published under a licence that allows it).
+- **Your responsibility:** you are responsible for how you use the app. That includes respecting copyright and other
+  rights, each platform's terms of service, and the laws that apply where you live. Some platforms' terms do not allow
+  downloading, even for personal use.
+- **What the app does not do:**
+  - It does not get past DRM, paywalls, passwords or private-content restrictions.
+  - It uses only the access your own account already has, and only when you allow it for a download.
+- **Independent software:** ZLM Media Downloader is an independent project by ZLM Software. It is not affiliated with,
+  endorsed by or sponsored by YouTube, Google, TikTok, ByteDance, Facebook, Instagram or Meta.
+- **No hosting:** the app does not host, store, mirror or redistribute any platform's content. It downloads what you
+  ask for straight from the platform to your own PC. This repository and its releases contain no downloaded media.
+- **Limits of this notice:** this disclaimer explains the intended use and the user's part. It does not remove any
+  responsibility that the law places on the developer or on anyone else, and it is not legal advice.
+- **Intellectual property reports:** if you believe this project, its code, its documentation or its images infringe
+  your rights, [open an intellectual property report](https://github.com/z3yim/ZLM-Media-Downloader/issues/new?template=ip-report.yml). Describe the work and the material concerned, and don't
+  post personal details publicly. For content hosted on GitHub itself, you can also use
+  [GitHub's DMCA process](https://docs.github.com/site-policy/content-removal-policies/dmca-takedown-policy).
 
 ### Build from source
 - **You need:** the .NET 10 SDK; Inno Setup 6 for the installer.
@@ -175,15 +191,36 @@ or private-content restrictions.
 ### Licence and credits
 - **ZLM Media Downloader:** © 2026 ZLM Software, released under the [MIT licence](LICENSE). It is free, with no ads and no
   subscription.
-- **Engines,** downloaded on first start and not part of this repository:
-  - [yt-dlp](https://github.com/yt-dlp/yt-dlp): The Unlicense;
-  - [FFmpeg and FFprobe](https://ffmpeg.org/): GPL v3 build from [yt-dlp/FFmpeg-Builds](https://github.com/yt-dlp/FFmpeg-Builds);
-  - [Deno](https://github.com/denoland/deno): MIT.
-- **Libraries and fonts:** [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) (MIT), Readex Pro and
-  IBM Plex Sans Arabic (SIL Open Font License 1.1).
+- **Engines:**
+  - The app downloads them on first start from their official release pages and checks each one with SHA-256.
+  - They run as separate programs.
+  - They are not part of this repository or of the ZLM installer, and their own licences apply to them.
+  - [yt-dlp](https://github.com/yt-dlp/yt-dlp): the yt-dlp **source code** is released under
+    [The Unlicense](https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE). The Windows **`yt-dlp.exe`** that the app
+    downloads is a PyInstaller bundle that includes GPLv3+ code, so that executable as a combined work is licensed under
+    the **GPLv3 or later** (see yt-dlp's
+    [licensing notes](https://github.com/yt-dlp/yt-dlp#license) and THIRD_PARTY_LICENSES.txt).
+  - [FFmpeg and FFprobe](https://ffmpeg.org/legal.html): the "gpl" Windows builds from
+    [yt-dlp/FFmpeg-Builds](https://github.com/yt-dlp/FFmpeg-Builds). They are built with `--enable-gpl --enable-version3`
+    (including x264 and x265), so they are licensed under the **GPL version 3 or later**; `ffmpeg -L` prints this.
+    Source code: [ffmpeg.org](https://ffmpeg.org/download.html). FFmpeg is a trademark of Fabrice Bellard.
+  - [Deno](https://github.com/denoland/deno): **MIT**. Deno is built on other open-source projects, such as V8 and Rust
+    libraries, under their own licences.
+- **Inside the installer:**
+  - the .NET runtime and WPF, and [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet): MIT;
+  - the fonts Readex Pro and IBM Plex Sans Arabic: SIL Open Font License 1.1. Their licence texts are installed in the
+    app's `licenses` folder.
+  - Segoe UI and Segoe Fluent Icons come with Windows and are not included.
+- **Source code only:** the test and storage project uses
+  [Microsoft.Data.Sqlite](https://github.com/dotnet/efcore) (MIT), which is not part of the installer.
+- **Platform logos:**
+  - The YouTube, TikTok, Facebook and Instagram marks in the app are drawn from
+    [Simple Icons](https://simpleicons.org) (CC0 1.0 for the drawings).
+  - The README badges are served by [shields.io](https://shields.io).
+  - The marks themselves remain trademarks of their owners and are used only to say which sites the app works with.
+- **ZLM Software name and logo:** they identify the official project. Please don't use them to suggest that a modified
+  version is official or endorsed.
 - **Full texts:** [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
-- **Trademarks:** YouTube, TikTok, Facebook and Instagram belong to their owners. They are named only to say which sites
-  the app works with; ZLM Software is not affiliated with them.
 
 See [CHANGELOG.md](CHANGELOG.md) for the full history.
 
@@ -298,17 +335,51 @@ ZLM Media Downloader تطبيق أصلي لنظام Windows، مبني بتقن�
 - نحو 150 ميغابايت للتطبيق، إضافة إلى المحركات التي ينزّلها عند أول تشغيل.
 - اتصال بالإنترنت.
 
-### الاستخدام المسؤول
-نزّل فقط المحتوى الذي تملكه أو لديك إذن بحفظه، والتزم بشروط كل موقع. لا يتجاوز التطبيق DRM ولا قيود المحتوى الخاص.
+### إخلاء المسؤولية القانونية
+- **الغرض من التطبيق:** ZLM Media Downloader مخصص لتنزيل المحتوى الذي تملكه، أو الذي لديك تصريح من صاحب حقوقه بتنزيله، مثل مقاطعك أنت أو المقاطع المنشورة بترخيص يسمح بذلك.
+- **مسؤولية المستخدم:** أنت مسؤول عن طريقة استخدامك للتطبيق، ويشمل ذلك:
+  - احترام حقوق النشر وسائر الحقوق؛
+  - الالتزام بشروط استخدام كل منصة؛
+  - الالتزام بالقوانين المعمول بها في بلدك.
+
+  بعض المنصات لا تسمح شروطها بالتنزيل حتى للاستخدام الشخصي.
+- **ما لا يفعله التطبيق:**
+  - لا يتجاوز DRM ولا الاشتراكات المدفوعة ولا كلمات المرور ولا قيود المحتوى الخاص.
+  - لا يستخدم إلا الصلاحيات المتاحة لحسابك أنت، وبإذنك لتنزيل بعينه.
+- **تطبيق مستقل:** ZLM Media Downloader مشروع مستقل من ZLM Software، ولا يتبع YouTube أو Google أو TikTok أو ByteDance أو Facebook أو Instagram أو Meta، ولا تعتمده هذه الجهات ولا ترعاه.
+- **لا استضافة للمحتوى:**
+  - لا يستضيف التطبيق محتوى المنصات، ولا يخزّنه على خوادم، ولا يعيد توزيعه.
+  - ينزّل ما تطلبه مباشرة من المنصة إلى جهازك.
+  - لا يحتوي هذا المستودع ولا إصداراته على أي محتوى منزَّل.
+- **حدود هذا الإشعار:** يوضح هذا الإشعار الغرض من التطبيق ودور المستخدم. لا يُسقط أي مسؤولية يفرضها القانون على المطوّر أو على غيره، وليس استشارة قانونية.
+- **الإبلاغ عن انتهاك الملكية الفكرية:** إن رأيت أن هذا المشروع أو كوده أو توثيقه أو صوره ينتهك حقوقك، [افتح بلاغ ملكية فكرية](https://github.com/z3yim/ZLM-Media-Downloader/issues/new?template=ip-report.yml).
+  - صِف العمل والمادة المعنية، ولا تنشر بياناتك الشخصية علنًا.
+  - للمحتوى المستضاف على GitHub نفسه يمكنك أيضًا استخدام [إجراء DMCA الخاص بـ GitHub](https://docs.github.com/site-policy/content-removal-policies/dmca-takedown-policy).
 
 ### الحقوق والتراخيص
 - **ZLM Media Downloader:** © 2026 ZLM Software، بترخيص [MIT](LICENSE)، مجاني بالكامل بلا إعلانات ولا اشتراكات.
-- **المحركات:** تُنزَّل عند أول تشغيل وليست جزءًا من هذا المستودع:
-  - yt-dlp: The Unlicense؛
-  - FFmpeg وFFprobe: نسخة GPL v3؛
-  - Deno: MIT.
-- **المكتبات والخطوط:** CommunityToolkit.Mvvm بترخيص MIT، وخطّا Readex Pro وIBM Plex Sans Arabic بترخيص SIL OFL 1.1.
+- **المحركات:**
+  - ينزّلها التطبيق عند أول تشغيل من صفحات إصداراتها الرسمية، ويتحقق من كل منها ببصمة SHA-256.
+  - تعمل كبرامج منفصلة، وليست جزءًا من هذا المستودع ولا من مثبت ZLM، وتسري عليها تراخيصها الخاصة.
+  - **yt-dlp:**
+    - **الكود المصدري** منشور بترخيص The Unlicense.
+    - ملف **`yt-dlp.exe`** الذي ينزّله التطبيق لنظام Windows حزمة PyInstaller تتضمن كودًا مرخّصًا بـ GPLv3+، لذلك يخضع هذا الملف التنفيذي، بوصفه عملًا مجمّعًا، لترخيص **GPLv3 أو أحدث**.
+    - التفاصيل في [ملاحظات الترخيص لدى yt-dlp](https://github.com/yt-dlp/yt-dlp#license) وفي ملف THIRD_PARTY_LICENSES.txt.
+  - **FFmpeg وFFprobe:**
+    - نسخ «gpl» لنظام Windows من [yt-dlp/FFmpeg-Builds](https://github.com/yt-dlp/FFmpeg-Builds).
+    - مبنية بالخيارين `--enable-gpl --enable-version3` (وتشمل x264 وx265)، لذلك ترخيصها **GPL الإصدار 3 أو أحدث**، ويعرض ذلك الأمر `ffmpeg -L`.
+    - الكود المصدري على [ffmpeg.org](https://ffmpeg.org/download.html). FFmpeg علامة تجارية لـ Fabrice Bellard.
+  - **Deno:** ترخيص **MIT**، وهو مبني على مشاريع مفتوحة أخرى مثل V8 ومكتبات Rust، ولكلٍّ منها ترخيصه.
+- **داخل المثبت:**
+  - بيئة .NET وWPF ومكتبة CommunityToolkit.Mvvm، بترخيص MIT.
+  - خطّا Readex Pro وIBM Plex Sans Arabic بترخيص SIL OFL 1.1، ونصوص ترخيصهما في مجلد `licenses` داخل التطبيق.
+  - خطّا Segoe UI وSegoe Fluent Icons من Windows نفسه، ولا يتضمنهما المثبت.
+- **في الكود المصدري فقط:** مشروع التخزين والاختبارات يستخدم Microsoft.Data.Sqlite بترخيص MIT، ولا يدخل في المثبت.
+- **شعارات المنصات:**
+  - رموز YouTube وTikTok وFacebook وInstagram داخل التطبيق مأخوذة من [Simple Icons](https://simpleicons.org)، والرسوم نفسها بترخيص CC0 1.0.
+  - شارات README تُعرض من خدمة shields.io.
+  - تبقى الشعارات علامات تجارية لأصحابها، وتُستخدم فقط لبيان المواقع المدعومة.
+- **اسم ZLM Software وشعارها:** يدلّان على المشروع الرسمي، فلا تستخدمهما للإيحاء بأن نسخة معدّلة رسمية أو معتمدة.
 - **النصوص الكاملة:** في [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
-- **العلامات التجارية:** YouTube وTikTok وFacebook وInstagram علامات لأصحابها، وذُكرت فقط لبيان المواقع المدعومة، ولا ترتبط بها ZLM Software.
 
 </div>
