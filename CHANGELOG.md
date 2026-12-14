@@ -2,6 +2,17 @@
 
 All notable changes to ZLM Media Downloader. Format: Keep a Changelog; versions: SemVer.
 
+## [1.1.3] - 2026-12-14 (security update)
+
+The screen, designs, quality options, engines and settings are unchanged.
+
+### Security
+- Updates are installed only with a valid ZLM publisher signature (`.zlmsig`, ECDSA P-256) from this repository's releases, on top of the SHA-256 check.
+- Engine downloads must come from the official GitHub release pages of yt-dlp / FFmpeg builds.
+- Advanced yt-dlp options: more options that run programs or read local files are blocked, including unique-prefix abbreviations and combined short flags; `--print` and `--netrc` still work.
+- Output paths reported by yt-dlp must be inside the chosen output folder (no UNC paths).
+- Explorer is started by its full Windows path.
+
 ## [1.1.2] - 2026-12-14 (first public release)
 
 Clipboard detection, the tray and a desktop popup; the screen, designs, quality and engines are unchanged.

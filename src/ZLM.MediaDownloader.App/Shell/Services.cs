@@ -99,7 +99,7 @@ public static class Ui
     public static void ShowInFolder(string? file)
     {
         if (file is null) return;
-        if (File.Exists(file)) Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{file}\"") { UseShellExecute = false });
+        if (File.Exists(file)) Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), $"/select,\"{file}\"") { UseShellExecute = false });
         else if (Directory.Exists(file)) Open(file);
         else if (Path.GetDirectoryName(file) is { } d && Directory.Exists(d)) Open(d);
     }

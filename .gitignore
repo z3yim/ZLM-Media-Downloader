@@ -24,3 +24,12 @@ obj/
 *.user
 .vs/
 TestResults/
+# signing material must never be committed
+*.pfx
+*.p12
+*.snk
+*.pvk
+*.key
+*.pem
+*.dpapi
+.env*

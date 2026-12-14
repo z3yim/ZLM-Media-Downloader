@@ -29,6 +29,12 @@ public class AdvancedTests
     [InlineData("--update-to nightly")]
     [InlineData("--config-locations evil.conf")]
     [InlineData("--netrc-cmd whoami")]
+    [InlineData("-oC:\\x.exe")]
+    [InlineData("-wP C:\\Windows")]
+    [InlineData("--exe calc.exe")]
+    [InlineData("--alias x --exec")]
+    [InlineData("--downloader C:\\evil.exe")]
+    [InlineData("--ffmpeg-location C:\\evil")]
     public void Dangerous_custom_options_are_refused(string text)
     {
         Assert.NotNull(YtDlpArguments.CheckCustom(text).Refused);

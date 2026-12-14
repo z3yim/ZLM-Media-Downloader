@@ -113,7 +113,13 @@ public sealed class YtDlpClient(EngineManager engines, AppPaths paths, HttpClien
                 if (f.Length == 2) stage?.Invoke(new StageInfo(InfoStatus, f[0] == "NA" ? "" : f[0]) { Title = f[1] == "NA" ? null : f[1] });
                 return;
             }
-            if (line.StartsWith(YtDlpArguments.FilePrefix, StringComparison.Ordinal)) { files.Add(line[YtDlpArguments.FilePrefix.Length..].Trim()); return; }
+            if (line.StartsWith(YtDlpArguments.FilePrefix, StringComparison.Ordinal))
+            {
+                // the path is reported by yt-dlp from site-controlled data: accept only files inside the chosen output folder, never UNC
+                var fp = line[YtDlpArguments.FilePrefix.Length..].Trim();
+                if (!fp.StartsWith(@"\\", StringComparison.Ordinal) && Path.IsPathRooted(fp) && AppPaths.IsInside(fp, request.OutputDirectory)) files.Add(fp);
+                return;
+            }
             // subtitle / thumbnail-only runs skip the video, so after_move never prints: take the paths yt-dlp reports writing
             if (request.Kind is DownloadKind.Subtitles or DownloadKind.Thumbnail && WrittenFile(line) is { } w) written.Add(Path.IsPathRooted(w) ? w : Path.Combine(request.OutputDirectory, w));
             if (line.Contains("has already been downloaded", StringComparison.Ordinal) || line.Contains("is not in range", StringComparison.Ordinal)

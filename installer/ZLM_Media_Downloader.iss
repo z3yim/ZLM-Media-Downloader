@@ -6,7 +6,7 @@
 #define AppName "ZLM Media Downloader"
 ; AppVersion and Publish can be overridden: ISCC /DAppVersion=1.0.1 /DPublish=... (used for the upgrade test)
 #ifndef AppVersion
-  #define AppVersion "1.1.2"
+  #define AppVersion "1.1.3"
 #endif
 #define AppExe "ZLMMediaDownloader.exe"
 #ifndef Publish

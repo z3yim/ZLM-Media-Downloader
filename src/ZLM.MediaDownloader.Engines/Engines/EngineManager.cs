@@ -99,7 +99,10 @@ public sealed class EngineManager(AppPaths paths, HttpClient http)
             var digest = a.TryGetProperty("digest", out var d) ? d.GetString() : null;
             if (digest is null || !digest.StartsWith("sha256:", StringComparison.Ordinal))
                 throw new InvalidOperationException($"The release of {want} has no published SHA-256; refusing to install it.");
-            return new ReleaseInfo(root.GetProperty("tag_name").GetString()!, want, a.GetProperty("browser_download_url").GetString()!,
+            var url = a.GetProperty("browser_download_url").GetString() ?? "";
+            if (!url.StartsWith($"https://github.com/{Repo(id)}/releases/download/", StringComparison.Ordinal))
+                throw new InvalidOperationException($"{want} points outside the official {Repo(id)} releases; refusing to install it.");
+            return new ReleaseInfo(root.GetProperty("tag_name").GetString()!, want, url,
                 a.GetProperty("size").GetInt64(), digest["sha256:".Length..], a.GetProperty("updated_at").GetDateTimeOffset());
         }
         throw new InvalidOperationException($"{want} not found in the latest {Repo(id)} release.");

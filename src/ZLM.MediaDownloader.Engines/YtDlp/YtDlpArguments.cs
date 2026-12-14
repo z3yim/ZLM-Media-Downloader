@@ -112,6 +112,8 @@ public static class YtDlpArguments
         "--exec", "--exec-before-download", "--no-exec", "--netrc-cmd", "--config-location", "--config-locations", "--ignore-config",
         "--batch-file", "-a", "--load-info-json", "--cookies-from-browser", "--cookies", "-U", "--update", "--update-to",
         "-P", "--paths", "-o", "--output", "--print-to-file", "--plugin-dirs", "--",
+        "--alias", "--downloader", "--external-downloader", "--downloader-args", "--external-downloader-args",
+        "--ffmpeg-location", "--js-runtimes", "--use-postprocessor", "--netrc-location", "--postprocessor-args", "--ppa",
     };
 
     /// <summary>Splits text like a command line (double quotes group, backslash-quote escapes); no shell is involved.</summary>
@@ -137,8 +139,22 @@ public static class YtDlpArguments
     public static (List<string> Args, string? Refused) CheckCustom(string? text)
     {
         var args = SplitArgs(text);
-        var bad = args.FirstOrDefault(t => Blocked.Contains(t.Split('=')[0]));
+        var bad = args.FirstOrDefault(IsRefused);
         return (args, bad);
+    }
+
+    // Real options that merely share a prefix with a refused one.
+    private static readonly HashSet<string> ExactAllowed = new(StringComparer.Ordinal) { "--print", "--netrc" };
+
+    // Long options by name or unique prefix (yt-dlp accepts "--exe" for "--exec"); short options also when attached or combined ("-o<path>", "-wo").
+    private static bool IsRefused(string t)
+    {
+        if (t.StartsWith("--", StringComparison.Ordinal))
+        {
+            var name = t.Split('=')[0];
+            return name == "--" || Blocked.Contains(name) || (!ExactAllowed.Contains(name) && Blocked.Any(b => b.StartsWith("--", StringComparison.Ordinal) && name.Length > 3 && b.StartsWith(name, StringComparison.Ordinal)));
+        }
+        return t.Length > 1 && t[0] == '-' && t.Skip(1).Any(c => Blocked.Contains("-" + c));
     }
 
     private static void AddAdvanced(List<string> a, AdvancedOptions o, DownloadKind kind)
