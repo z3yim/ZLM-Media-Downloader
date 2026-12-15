@@ -2,6 +2,19 @@
 
 All notable changes to ZLM Media Downloader. Format: Keep a Changelog; versions: SemVer.
 
+## [1.1.4] - 2026-12-15
+
+Two fixes; the screen, designs, popup, engines and quality are unchanged.
+
+### Fixed
+- Minimize next to the clock: with the option on, the close button (X) now hides the window next to the clock like the
+  minimize button, instead of quitting. Clipboard detection, the popup and downloads keep running; double-click the
+  icon to bring the window back. The app quits, and cleans up, only from Exit in the icon's menu. With the option off,
+  both buttons work as before.
+- Updates: builds made before the public release existed (an unpublished 1.1.2 test build) had no release channel and
+  said so. The published 1.1.2, 1.1.3 and later find this release; an older test build needs 1.1.4 installed once by
+  hand. Updates stay signed (`.zlmsig`) and checked with SHA-256; settings and engines are kept.
+
 ## [1.1.3] - 2026-12-14 (security update)
 
 The screen, designs, quality options, engines and settings are unchanged.

@@ -19,7 +19,7 @@ Copy a link, see the video, choose video or audio. Free, with no ads, no subscri
 <img src="https://img.shields.io/badge/Facebook-0866FF?style=flat-square" alt="Facebook">
 <img src="https://img.shields.io/badge/Instagram-E4405F?style=flat-square" alt="Instagram">
 
-[![Download for Windows](https://img.shields.io/badge/%E2%AC%87_Download_for_Windows-1.1.3-0A5C63?style=for-the-badge&logo=windows&logoColor=white&labelColor=0E7C86)](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.3/ZLM-Media-Downloader-1.1.3-setup.exe)
+[![Download for Windows](https://img.shields.io/badge/%E2%AC%87_Download_for_Windows-1.1.4-0A5C63?style=for-the-badge&logo=windows&logoColor=white&labelColor=0E7C86)](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.4/ZLM-Media-Downloader-1.1.4-setup.exe)
 
 [English](#english) · [العربية](#arabic) · [Legal disclaimer](#legal-disclaimer) · [Security](#security)
 
@@ -34,8 +34,9 @@ Copy a link, see the video, choose video or audio. Free, with no ads, no subscri
 ## English
 
 > [!IMPORTANT]
-> **1.1.3 is a security update, recommended for all users.** Updates are now installed only if they carry the
-> ZLM Software publisher signature. Screens, designs, engines and settings are unchanged.
+> **1.1.4 is recommended for all users.** With **Minimize next to the clock** on, the close button now keeps the app
+> working next to the clock. If your copy says the public release channel is not set up, install 1.1.4 once from the
+> button above; later updates then install from inside the app. Updates stay signed and checked with SHA-256.
 
 ### What it does
 ZLM Media Downloader is a native Windows app (WPF, .NET 10). Paste or copy a link from one of the four supported
@@ -83,7 +84,7 @@ approximate size. Then one click downloads the video or the audio, with the prog
 <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> (<a href="https://peach.blender.org/">peach.blender.org</a>).</sub>
 
 ### ⬇️ Install (new users)
-1. Download [`ZLM-Media-Downloader-1.1.3-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.3/ZLM-Media-Downloader-1.1.3-setup.exe)
+1. Download [`ZLM-Media-Downloader-1.1.4-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.4/ZLM-Media-Downloader-1.1.4-setup.exe)
    with the button above, or from the [latest release](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
 2. Optional: check its SHA-256 (see [Security](#security)).
 3. Run it. It installs for your Windows account only and needs no administrator rights.
@@ -119,7 +120,9 @@ Turn on **Settings › Minimize next to the clock**.
 - The minimize button then hides the window next to the clock, where the app keeps working.
 - Double-click the icon to bring the window back.
 - The icon's menu has **Open ZLM Media Downloader**, **Detect copied links**, **Settings** and **Exit**.
-- The close button still exits the app.
+- While this option is on, the close button also hides the window next to the clock. Copied links, the popup and
+  downloads keep working. To quit, choose **Exit** in the icon's menu; the cleanup runs then.
+- While it is off, the close and minimize buttons work as usual.
 
 ### The desktop popup
 When you copy a supported link, a small card slides up at the bottom right, above the taskbar.
@@ -235,7 +238,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 ## العربية
 
 > [!IMPORTANT]
-> **الإصدار 1.1.3 تحديث أمني يُنصح به لجميع المستخدمين.** أصبحت التحديثات لا تُثبَّت إلا إذا حملت توقيع ناشر ZLM Software. ولا تتغير الشاشات ولا التصاميم ولا المحركات ولا الإعدادات.
+> **الإصدار 1.1.4 يُنصح به لجميع المستخدمين.** عند تفعيل **التصغير بجانب الساعة** أصبح زر الإغلاق يُبقي التطبيق يعمل بجانب الساعة. إذا ظهرت في نسختك رسالة أن قناة الإصدارات العامة غير معدّة، فثبّت 1.1.4 مرة واحدة من الزر أعلاه، وبعدها تصل التحديثات من داخل التطبيق. تبقى التحديثات موقّعة ومُتحقَّقًا منها ببصمة SHA-256.
 
 <div dir="rtl" lang="ar">
 
@@ -279,7 +282,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 | ![الإعدادات](docs/screenshots/settings-ar.png) | ![النافذة المنبثقة](docs/screenshots/popup-ar.png) |
 
 ### ⬇️ التثبيت للمستخدم الجديد
-1. نزّل الملف [`ZLM-Media-Downloader-1.1.3-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.3/ZLM-Media-Downloader-1.1.3-setup.exe) من زر التنزيل أعلاه، أو من [أحدث إصدار](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
+1. نزّل الملف [`ZLM-Media-Downloader-1.1.4-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.4/ZLM-Media-Downloader-1.1.4-setup.exe) من زر التنزيل أعلاه، أو من [أحدث إصدار](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
 2. اختياري: طابق بصمته كما في [قسم الأمان](#security).
 3. شغّله. يُثبَّت لحسابك في ويندوز فقط، ولا يحتاج صلاحيات المسؤول.
 4. عند أول تشغيل ينزّل التطبيق محركاته (yt-dlp وFFmpeg/FFprobe وDeno)، ويتحقق من كل منها ببصمة SHA-256.
@@ -315,7 +318,8 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 - يصبح زر التصغير يخفي النافذة بجانب الساعة، ويستمر التطبيق في العمل.
 - انقر الأيقونة نقرًا مزدوجًا لإعادة النافذة.
 - في قائمة الأيقونة: **فتح ZLM Media Downloader** و**اكتشاف الروابط** و**الإعدادات** و**خروج**.
-- زر الإغلاق يُنهي التطبيق كما هو.
+- ما دام الخيار مفعّلًا، يخفي زر الإغلاق أيضًا النافذة بجانب الساعة، وتستمر مراقبة الروابط والنافذة المنبثقة والتنزيلات. للخروج اختر **خروج** من قائمة الأيقونة، وعندها يتم التنظيف.
+- عند تعطيله يعمل زرّا الإغلاق والتصغير كالمعتاد.
 
 ### النافذة المنبثقة المستقلة
 عند نسخ رابط مدعوم تظهر بطاقة صغيرة أسفل يمين الشاشة، فوق شريط المهام:
@@ -410,7 +414,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 - **Engines** (yt-dlp, FFmpeg, Deno) are accepted only from their official GitHub release pages, checked with SHA-256.
 - **Check a download yourself:** compare the result with the `.sha256` file attached to the release.
   ```powershell
-  Get-FileHash .\ZLM-Media-Downloader-1.1.3-setup.exe -Algorithm SHA256
+  Get-FileHash .\ZLM-Media-Downloader-1.1.4-setup.exe -Algorithm SHA256
   ```
 - **Report a vulnerability privately:** see the [security policy](https://github.com/z3yim/.github/blob/main/SECURITY.md).
 

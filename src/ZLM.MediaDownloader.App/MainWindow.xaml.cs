@@ -79,7 +79,13 @@ public partial class MainWindow : Window
 
     protected override void OnClosing(CancelEventArgs e)
     {
-        if (!App.Exiting) { e.Cancel = true; ((App)Application.Current).ExitApp(); } // closing the window closes the app: nothing stays in the background
+        if (!App.Exiting)
+        {
+            e.Cancel = true;
+            // next to the clock, X hides like minimize and the app keeps working; Exit in the icon's menu ends it (and cleans up)
+            if (Services.S.MinimizeToTray) ToTray();
+            else ((App)Application.Current).ExitApp(); // otherwise closing the window closes the app: nothing stays in the background
+        }
         base.OnClosing(e);
     }
 
