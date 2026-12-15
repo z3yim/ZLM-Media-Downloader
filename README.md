@@ -14,10 +14,10 @@ Copy a link, see the video, choose video or audio. Free, with no ads, no subscri
 [![Windows](https://img.shields.io/badge/Windows-10_%7C_11_x64-0078D4?style=flat-square&logo=windows&logoColor=white)](#requirements)
 [![Updates](https://img.shields.io/badge/updates-signed_%2B_SHA--256-2EA44F?style=flat-square)](#security)
 
-<img src="https://img.shields.io/badge/YouTube-FF0000?style=flat-square&logo=youtube&logoColor=white" alt="YouTube">
-<img src="https://img.shields.io/badge/TikTok-000000?style=flat-square&logo=tiktok&logoColor=white" alt="TikTok">
-<img src="https://img.shields.io/badge/Facebook-0866FF?style=flat-square&logo=facebook&logoColor=white" alt="Facebook">
-<img src="https://img.shields.io/badge/Instagram-E4405F?style=flat-square&logo=instagram&logoColor=white" alt="Instagram">
+<img src="https://img.shields.io/badge/YouTube-FF0000?style=flat-square" alt="YouTube">
+<img src="https://img.shields.io/badge/TikTok-000000?style=flat-square" alt="TikTok">
+<img src="https://img.shields.io/badge/Facebook-0866FF?style=flat-square" alt="Facebook">
+<img src="https://img.shields.io/badge/Instagram-E4405F?style=flat-square" alt="Instagram">
 
 [![Download for Windows](https://img.shields.io/badge/%E2%AC%87_Download_for_Windows-1.1.3-0A5C63?style=for-the-badge&logo=windows&logoColor=white&labelColor=0E7C86)](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.3/ZLM-Media-Downloader-1.1.3-setup.exe)
 
@@ -208,17 +208,20 @@ When you copy a supported link, a small card slides up at the bottom right, abov
   - [Deno](https://github.com/denoland/deno): **MIT**. Deno is built on other open-source projects, such as V8 and Rust
     libraries, under their own licences.
 - **Inside the installer:**
-  - the .NET runtime and WPF, and [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet): MIT;
+  - the .NET runtime and WPF: MIT, except coreclr.dll and four other native files (Microsoft .NET Library licence) and
+    D3DCompiler_47_cor3.dll (Windows SDK licence), as listed in Microsoft's
+    [licence information](https://github.com/dotnet/core/blob/main/license-information-windows.md);
+  - [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet): MIT;
+  - the [Inno Setup](https://jrsoftware.org/) setup and uninstall program: Inno Setup License;
   - the fonts Readex Pro and IBM Plex Sans Arabic: SIL Open Font License 1.1. Their licence texts are installed in the
     app's `licenses` folder.
   - Segoe UI and Segoe Fluent Icons come with Windows and are not included.
 - **Source code only:** the test and storage project uses
   [Microsoft.Data.Sqlite](https://github.com/dotnet/efcore) (MIT), which is not part of the installer.
-- **Platform logos:**
-  - The YouTube, TikTok, Facebook and Instagram marks in the app are drawn from
-    [Simple Icons](https://simpleicons.org) (CC0 1.0 for the drawings).
-  - The README badges are served by [shields.io](https://shields.io).
-  - The marks themselves remain trademarks of their owners and are used only to say which sites the app works with.
+- **Site names:**
+  - The app and this README name YouTube, TikTok, Facebook and Instagram in plain text only, to say which sites the app
+    works with. They do not show those sites' logos. The README badges are served by [shields.io](https://shields.io).
+  - The names remain trademarks of their owners.
 - **ZLM Software name and logo:** they identify the official project. Please don't use them to suggest that a modified
   version is official or endorsed.
 - **Full texts:** [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
@@ -382,14 +385,15 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
     - الكود المصدري على [ffmpeg.org](https://ffmpeg.org/download.html). FFmpeg علامة تجارية لـ Fabrice Bellard.
   - **Deno:** ترخيص **MIT**، وهو مبني على مشاريع مفتوحة أخرى مثل V8 ومكتبات Rust، ولكلٍّ منها ترخيصه.
 - **داخل المثبت:**
-  - بيئة .NET وWPF ومكتبة CommunityToolkit.Mvvm، بترخيص MIT.
+  - بيئة .NET وWPF بترخيص MIT، عدا coreclr.dll وأربعة ملفات أصلية أخرى (ترخيص مكتبة Microsoft .NET) والملف D3DCompiler_47_cor3.dll (ترخيص Windows SDK)، حسب [قائمة Microsoft](https://github.com/dotnet/core/blob/main/license-information-windows.md).
+  - مكتبة CommunityToolkit.Mvvm بترخيص MIT.
+  - برنامج التثبيت والإزالة [Inno Setup](https://jrsoftware.org/) بترخيص Inno Setup License.
   - خطّا Readex Pro وIBM Plex Sans Arabic بترخيص SIL OFL 1.1، ونصوص ترخيصهما في مجلد `licenses` داخل التطبيق.
   - خطّا Segoe UI وSegoe Fluent Icons من Windows نفسه، ولا يتضمنهما المثبت.
 - **في الكود المصدري فقط:** مشروع التخزين والاختبارات يستخدم Microsoft.Data.Sqlite بترخيص MIT، ولا يدخل في المثبت.
-- **شعارات المنصات:**
-  - رموز YouTube وTikTok وFacebook وInstagram داخل التطبيق مأخوذة من [Simple Icons](https://simpleicons.org)، والرسوم نفسها بترخيص CC0 1.0.
-  - شارات README تُعرض من خدمة shields.io.
-  - تبقى الشعارات علامات تجارية لأصحابها، وتُستخدم فقط لبيان المواقع المدعومة.
+- **أسماء المواقع:**
+  - يذكر التطبيق وهذا الملف أسماء YouTube وTikTok وFacebook وInstagram نصًا عاديًا فقط، لبيان المواقع المدعومة، ولا يعرضان شعاراتها. وشارات README تُعرض من خدمة shields.io.
+  - تبقى هذه الأسماء علامات تجارية لأصحابها.
 - **اسم ZLM Software وشعارها:** يدلّان على المشروع الرسمي، فلا تستخدمهما للإيحاء بأن نسخة معدّلة رسمية أو معتمدة.
 - **النصوص الكاملة:** في [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
 

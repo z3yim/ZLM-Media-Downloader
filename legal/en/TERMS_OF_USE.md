@@ -9,7 +9,7 @@ These Terms apply to your use of ZLM Media Downloader ("the app") for Windows, p
 
 - The app is a desktop front end for the open-source programs yt-dlp, FFmpeg and Deno. When you paste a link and choose a format, these programs fetch the media from the website that published it and save it on your PC.
 - The app does not host, store, mirror, sell or provide any video, music, channel or other content. ZLM Software has no control over what websites publish.
-- The app is an independent project. It is not affiliated with, endorsed or sponsored by YouTube, Google, TikTok, ByteDance, Facebook, Instagram, Meta or any other platform. Their names and marks belong to their owners and are shown only to say which sites the app works with.
+- The app is an independent project. It is not affiliated with, endorsed or sponsored by YouTube, Google, TikTok, ByteDance, Facebook, Instagram, Meta or any other platform. Their names and marks belong to their owners. The app shows only their names, as plain text, to say which sites it works with, and does not show their logos.
 
 ## 2. Licence
 

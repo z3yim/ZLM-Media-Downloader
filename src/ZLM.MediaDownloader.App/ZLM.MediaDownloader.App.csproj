@@ -26,6 +26,8 @@
     <Resource Include="zlm-256.png" />
     <Resource Include="Fonts\*.ttf" />
     <None Include="Fonts\OFL-*.txt" CopyToOutputDirectory="PreserveNewest" Link="licenses\%(Filename)%(Extension)" />
+    <!-- .NET runtime pack 10.0.16 LICENSE.TXT and THIRD-PARTY-NOTICES.TXT, unchanged (the self-contained runtime ships with the app) -->
+    <None Include="Licenses\*.txt" CopyToOutputDirectory="PreserveNewest" Link="licenses\%(Filename)%(Extension)" />
     <None Include="..\..\LICENSE" CopyToOutputDirectory="PreserveNewest" Link="LICENSE" />
     <None Include="..\..\THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" Link="THIRD-PARTY-NOTICES.txt" />
     <!-- ZLM-LEGAL-1: legal\ ships next to the exe (and so in the installer) and is read offline by the app -->

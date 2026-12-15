@@ -6,27 +6,44 @@ It includes the components below. Their licences apply to those components.
 
 Included in the installer
 -------------------------
-.NET runtime and WPF (including the Fluent theme)
-  Copyright (c) .NET Foundation and Contributors. MIT License.
-  https://github.com/dotnet/runtime  https://github.com/dotnet/wpf
+.NET runtime 10.0.16 and WPF (including the Fluent theme), self-contained
+  Licences per Microsoft's list for .NET on Windows:
+  https://github.com/dotnet/core/blob/main/license-information-windows.md
+  - Most files: Copyright (c) .NET Foundation and Contributors. MIT License
+    (licenses\DOTNET-LICENSE.txt). Notices for the open-source code inside the
+    runtime: licenses\DOTNET-THIRD-PARTY-NOTICES.txt.
+    https://github.com/dotnet/runtime  https://github.com/dotnet/wpf
+  - coreclr.dll, Microsoft.DiaSymReader.Native.amd64.dll, PresentationNative_cor3.dll,
+    vcruntime140_cor3.dll, wpfgfx_cor3.dll: Microsoft Software License Terms for the
+    Microsoft .NET Library. https://dotnet.microsoft.com/dotnet_library_license.htm
+  - D3DCompiler_47_cor3.dll: Microsoft Windows SDK License Terms (distributable code).
+    https://learn.microsoft.com/legal/windows-sdk/license
+  These Microsoft files are included unmodified and only as part of this app, with
+  Microsoft's notices kept. Microsoft does not make, endorse or support this app.
 
 CommunityToolkit.Mvvm 8.4.2
   Copyright (c) .NET Foundation and Contributors. MIT License.
   https://github.com/CommunityToolkit/dotnet
 
 Readex Pro (Aurora design)
-  Copyright 2018 The Readex Pro Project Authors. SIL Open Font License 1.1 (licenses\OFL-ReadexPro.txt).
-  https://github.com/ThomasJockin/readexpro
-  Static weights were generated from the variable font; the family name is unchanged.
+  Copyright 2018 The Readex Pro Project Authors. SIL Open Font License 1.1 (licenses\OFL-ReadexPro.txt),
+  Reserved Font Name "RevReading Lexend". https://github.com/ThomasJockin/readexpro
+  Static weights were generated from the variable font; they stay under the OFL and the
+  family name is unchanged (only "RevReading Lexend" is reserved).
 
 IBM Plex Sans Arabic (Studio design)
-  Copyright 2017 IBM Corp. SIL Open Font License 1.1 (licenses\OFL-IBMPlexSansArabic.txt).
-  https://github.com/IBM/plex
+  Copyright 2017 IBM Corp. SIL Open Font License 1.1 (licenses\OFL-IBMPlexSansArabic.txt),
+  Reserved Font Name "Plex". https://github.com/IBM/plex
 
-YouTube, TikTok, Facebook and Instagram marks
-  Drawn from Simple Icons (CC0 1.0 for the drawings, https://simpleicons.org). The marks are
-  trademarks of their owners and are shown only to say which sites the app works with.
-  ZLM Media Downloader is not affiliated with, endorsed or sponsored by them.
+Inno Setup 6.7.3 (setup and uninstall program)
+  Copyright (C) 1997-2026 Jordan Russell. All rights reserved.
+  Portions Copyright (C) 2000-2026 Martijn Laan. All rights reserved.
+  Inno Setup License. https://jrsoftware.org/  https://jrsoftware.org/files/is/license.txt
+
+Site names
+  The app names YouTube, TikTok, Facebook and Instagram in plain text, only to say which
+  sites it works with. It does not include or show their logos. The names are trademarks
+  of their owners. ZLM Media Downloader is not affiliated with, endorsed or sponsored by them.
 
 Downloaded on first use, not included in the installer
 ------------------------------------------------------
@@ -39,6 +56,7 @@ yt-dlp (yt-dlp.exe, Windows release)
   Source code: The Unlicense (public domain). https://github.com/yt-dlp/yt-dlp
   The Windows yt-dlp.exe is a PyInstaller bundle that includes GPLv3+ code, so that
   executable as a combined work is licensed under the GNU GPL v3 or later.
+  It also contains Python, mutagen (GPL-2.0-or-later) and other components.
   See https://github.com/yt-dlp/yt-dlp#license and THIRD_PARTY_LICENSES.txt there.
 
 FFmpeg and FFprobe ("gpl" builds from https://github.com/yt-dlp/FFmpeg-Builds)

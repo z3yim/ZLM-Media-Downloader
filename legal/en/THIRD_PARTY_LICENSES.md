@@ -7,17 +7,24 @@ ZLM Media Downloader is free software under the MIT License (the LICENSE file in
 
 ## Included in the app
 
-- **.NET runtime and WPF, including the Fluent theme** — Copyright (c) .NET Foundation and Contributors. MIT License. https://github.com/dotnet/runtime and https://github.com/dotnet/wpf
+- **.NET runtime 10.0.16 and WPF, including the Fluent theme** (included because the app is self-contained) — Most files: Copyright (c) .NET Foundation and Contributors. MIT License (licenses\DOTNET-LICENSE.txt). The notices for the open-source code inside the runtime are in licenses\DOTNET-THIRD-PARTY-NOTICES.txt. https://github.com/dotnet/runtime and https://github.com/dotnet/wpf
+- **.NET files under the Microsoft .NET Library licence** — coreclr.dll, Microsoft.DiaSymReader.Native.amd64.dll, PresentationNative_cor3.dll, vcruntime140_cor3.dll and wpfgfx_cor3.dll. Microsoft Software License Terms for the Microsoft .NET Library. https://dotnet.microsoft.com/dotnet_library_license.htm
+- **D3DCompiler_47_cor3.dll** (part of WPF) — Microsoft Windows SDK License Terms (distributable code). https://learn.microsoft.com/legal/windows-sdk/license
+- **About the Microsoft files** — Which .NET file has which licence comes from Microsoft's own list: https://github.com/dotnet/core/blob/main/license-information-windows.md. ZLM Software includes these files unmodified and only as part of the app, and keeps Microsoft's notices in them. Microsoft does not make, endorse or support ZLM Media Downloader.
 - **CommunityToolkit.Mvvm 8.4.2** — Copyright (c) .NET Foundation and Contributors. MIT License. https://github.com/CommunityToolkit/dotnet
-- **Readex Pro** (font of the Aurora design) — Copyright 2018 The Readex Pro Project Authors. SIL Open Font License 1.1 (licenses\OFL-ReadexPro.txt). https://github.com/ThomasJockin/readexpro
-- **IBM Plex Sans Arabic** (font of the Studio design) — Copyright 2017 IBM Corp. SIL Open Font License 1.1 (licenses\OFL-IBMPlexSansArabic.txt). https://github.com/IBM/plex
-- **Site marks for YouTube, TikTok, Facebook and Instagram** — drawings from Simple Icons, CC0 1.0. https://simpleicons.org. The marks are trademarks of their owners and are shown only to say which sites the app works with.
+- **Readex Pro** (font of the Aurora design) — Copyright 2018 The Readex Pro Project Authors. SIL Open Font License 1.1, Reserved Font Name "RevReading Lexend" (licenses\OFL-ReadexPro.txt). The static weights were generated from the variable font and stay under the same licence. https://github.com/ThomasJockin/readexpro
+- **IBM Plex Sans Arabic** (font of the Studio design) — Copyright 2017 IBM Corp. SIL Open Font License 1.1, Reserved Font Name "Plex" (licenses\OFL-IBMPlexSansArabic.txt). https://github.com/IBM/plex
+- **Inno Setup 6.7.3** (the setup and uninstall program) — Copyright (C) 1997-2026 Jordan Russell. Portions Copyright (C) 2000-2026 Martijn Laan. Inno Setup License. https://jrsoftware.org/files/is/license.txt
+
+## Site names
+
+The app names YouTube, TikTok, Facebook and Instagram in plain text, only to say which sites it works with. It does not include or show their logos. These names are trademarks of their owners.
 
 ## Downloaded by the app on first use (not in the installer)
 
 The app downloads these programs directly from their official GitHub releases, checks the published SHA-256 checksum, and keeps them in its own data folder. They run as separate programs. ZLM Software does not include them in its installer or its source code. Their source code is available from their projects at the links below.
 
-- **yt-dlp** (yt-dlp.exe, Windows release) — source from github.com/yt-dlp/yt-dlp (stable) or github.com/yt-dlp/yt-dlp-nightly-builds (nightly, if you turn it on). The source code is under The Unlicense (public domain). The Windows yt-dlp.exe is a PyInstaller bundle that includes GPLv3+ code, so that executable as a combined work is licensed under the GNU General Public License version 3 or later. https://github.com/yt-dlp/yt-dlp#license
+- **yt-dlp** (yt-dlp.exe, Windows release) — source from github.com/yt-dlp/yt-dlp (stable) or github.com/yt-dlp/yt-dlp-nightly-builds (nightly, if you turn it on). The source code is under The Unlicense (public domain). The Windows yt-dlp.exe is a PyInstaller bundle that includes GPLv3+ code, so that executable as a combined work is licensed under the GNU General Public License version 3 or later. It also contains Python, mutagen (GPL-2.0-or-later) and other components, listed in THIRD_PARTY_LICENSES.txt in the yt-dlp source. https://github.com/yt-dlp/yt-dlp#license
 - **FFmpeg and FFprobe** ("gpl" builds) — from github.com/yt-dlp/FFmpeg-Builds. Built with --enable-gpl --enable-version3 (including libx264 and libx265), so these builds are licensed under the GNU General Public License version 3 or later ("ffmpeg -L" prints the licence). Source code: https://ffmpeg.org/download.html and https://github.com/FFmpeg/FFmpeg. FFmpeg is a trademark of Fabrice Bellard.
 - **Deno** — from github.com/denoland/deno. Copyright (c) the Deno authors. MIT License. Deno is built on other open-source projects, such as V8 and Rust crates, under their own licences. https://github.com/denoland/deno
 
