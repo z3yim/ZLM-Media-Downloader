@@ -45,11 +45,11 @@ public sealed class Fraction : IValueConverter
     public object ConvertBack(object? v, Type t, object? p, CultureInfo c) => throw new NotSupportedException();
 }
 
-/// <summary>"youtube" → the YouTube mark from Themes/Brand.xaml.</summary>
-public sealed class PlatformLogo : IValueConverter
+/// <summary>"youtube" → "YouTube". Sites are named in text, not by their logos (their brand terms do not grant logo use, 2026-12-15).</summary>
+public sealed class PlatformName : IValueConverter
 {
     public object? Convert(object? value, Type t, object? p, CultureInfo c) =>
-        value is string id ? Application.Current.TryFindResource("Logo." + id) : null;
+        Core.Platform.ById(value as string) is var pl && pl != Core.Platform.Other ? pl.Name : null;
     public object ConvertBack(object? v, Type t, object? p, CultureInfo c) => throw new NotSupportedException();
 }
 

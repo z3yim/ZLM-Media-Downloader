@@ -6,7 +6,7 @@
   <local:Not x:Key="Not"/>
   <local:Is x:Key="Is"/>
   <local:Fraction x:Key="Fraction"/>
-  <local:PlatformLogo x:Key="PlatformLogo"/>
+  <local:PlatformName x:Key="PlatformName"/>
   <local:TextDir x:Key="TextDir"/>
   <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
   <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>

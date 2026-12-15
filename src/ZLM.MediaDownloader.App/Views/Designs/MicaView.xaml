@@ -71,7 +71,7 @@
                 <TextBlock Text="{l:T ui.paste}" Margin="8,0,0,0" FontWeight="SemiBold"/>
               </StackPanel>
             </Button>
-            <Image DockPanel.Dock="Left" Width="20" Height="20" Margin="0,0,12,0" Source="{Binding PlatformId, Converter={StaticResource PlatformLogo}}"
+            <TextBlock DockPanel.Dock="Left" Margin="0,0,12,0" FontWeight="SemiBold" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Text="{Binding PlatformId, Converter={StaticResource PlatformName}}"
                    Visibility="{Binding HasMedia, Converter={StaticResource Vis}}"/>
             <Grid Margin="0,0,12,0">
               <TextBlock Text="{l:T ui.placeholder}" Foreground="{DynamicResource Muted}" FontSize="15" VerticalAlignment="Center" IsHitTestVisible="False"
@@ -84,10 +84,10 @@
         <Border Height="2" Margin="8,-2,8,0" CornerRadius="1" Background="{DynamicResource Accent}" Visibility="{Binding IsAnalyzing, Converter={StaticResource Vis}}"/>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0" FlowDirection="LeftToRight" Visibility="{Binding IsStart, Converter={StaticResource Vis}}">
-          <Image Source="{StaticResource Logo.youtube}" Width="20" Height="20"/><TextBlock Text="YouTube" Margin="7,0,20,0" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
-          <Image Source="{StaticResource Logo.tiktok}" Width="20" Height="20"/><TextBlock Text="TikTok" Margin="7,0,20,0" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
-          <Image Source="{StaticResource Logo.facebook}" Width="20" Height="20"/><TextBlock Text="Facebook" Margin="7,0,20,0" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
-          <Image Source="{StaticResource Logo.instagram}" Width="20" Height="20"/><TextBlock Text="Instagram" Margin="7,0,0,0" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+          <TextBlock Text="YouTube" Margin="0,0,20,0" FontWeight="SemiBold" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+          <TextBlock Text="TikTok" Margin="0,0,20,0" FontWeight="SemiBold" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+          <TextBlock Text="Facebook" Margin="0,0,20,0" FontWeight="SemiBold" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+          <TextBlock Text="Instagram" Margin="0,0,0,0" FontWeight="SemiBold" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
         </StackPanel>
 
         <StackPanel Margin="0,20,0,0" Visibility="{Binding IsAnalyzing, Converter={StaticResource Vis}}">
@@ -120,7 +120,7 @@
               <Border CornerRadius="6" Height="140" Background="{DynamicResource Surface2}">
                 <Border.Clip><RectangleGeometry Rect="0,0,248,140" RadiusX="6" RadiusY="6"/></Border.Clip>
                 <Grid>
-                  <Image Width="40" Height="40" Opacity="0.55" HorizontalAlignment="Center" VerticalAlignment="Center" Source="{Binding PlatformId, Converter={StaticResource PlatformLogo}}"/>
+                  <TextBlock FontSize="18" FontWeight="SemiBold" Opacity="0.55" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding PlatformId, Converter={StaticResource PlatformName}}"/>
                   <Image Stretch="UniformToFill" l:ThumbLoader.DecodeWidth="1280" l:ThumbLoader.Url="{Binding ThumbnailUrl}"/>
                   <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="7" Padding="6,1" CornerRadius="4" Background="#CC000000" FlowDirection="LeftToRight"
                           Visibility="{Binding DurationText, Converter={StaticResource Vis}}">
@@ -132,7 +132,7 @@
                 <TextBlock Text="{Binding Title}" FlowDirection="{Binding Title, Converter={StaticResource TextDir}}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"
                            MaxHeight="48" TextTrimming="CharacterEllipsis" LineHeight="24" AutomationProperties.AutomationId="MediaTitle"/>
                 <StackPanel Orientation="Horizontal" Margin="0,8,0,12">
-                  <Image Source="{Binding PlatformId, Converter={StaticResource PlatformLogo}}" Width="16" Height="16"/>
+                  <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding PlatformId, Converter={StaticResource PlatformName}}"/>
                   <TextBlock Text="{Binding Uploader}" Foreground="{DynamicResource Muted}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                 </StackPanel>
                 <WrapPanel>

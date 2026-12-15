@@ -59,9 +59,10 @@
         </Setter.Value>
       </Setter>
     </Style>
-    <Style x:Key="Logo" TargetType="Image">
-      <Setter Property="Width" Value="22"/>
-      <Setter Property="Height" Value="22"/>
+    <Style x:Key="SiteName" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
       <Setter Property="Margin" Value="9,0"/>
     </Style>
   </UserControl.Resources>
@@ -89,10 +90,10 @@
       <StackPanel MaxWidth="700" Margin="28,18,28,28" MinHeight="400" VerticalAlignment="Center" DataContext="{Binding Screen}">
         <!-- The four sites it works with -->
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,18" FlowDirection="LeftToRight">
-          <Image Style="{StaticResource Logo}" Source="{StaticResource Logo.youtube}" ToolTip="YouTube" AutomationProperties.Name="YouTube"/>
-          <Image Style="{StaticResource Logo}" Source="{StaticResource Logo.tiktok}" ToolTip="TikTok" AutomationProperties.Name="TikTok"/>
-          <Image Style="{StaticResource Logo}" Source="{StaticResource Logo.facebook}" ToolTip="Facebook" AutomationProperties.Name="Facebook"/>
-          <Image Style="{StaticResource Logo}" Source="{StaticResource Logo.instagram}" ToolTip="Instagram" AutomationProperties.Name="Instagram"/>
+          <TextBlock Style="{StaticResource SiteName}" Text="YouTube"/>
+          <TextBlock Style="{StaticResource SiteName}" Text="TikTok"/>
+          <TextBlock Style="{StaticResource SiteName}" Text="Facebook"/>
+          <TextBlock Style="{StaticResource SiteName}" Text="Instagram"/>
         </StackPanel>
 
         <!-- The link -->
@@ -147,7 +148,7 @@
               <Border CornerRadius="12" ClipToBounds="True" Height="140" Background="{DynamicResource Shade}" VerticalAlignment="Top">
                 <Border.Clip><RectangleGeometry Rect="0,0,248,140" RadiusX="12" RadiusY="12"/></Border.Clip>
                 <Grid>
-                  <Image Width="40" Height="40" Opacity="0.55" HorizontalAlignment="Center" VerticalAlignment="Center" Source="{Binding PlatformId, Converter={StaticResource PlatformLogo}}"/>
+                  <TextBlock FontSize="18" FontWeight="SemiBold" Opacity="0.55" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding PlatformId, Converter={StaticResource PlatformName}}"/>
                   <Image Stretch="UniformToFill" l:ThumbLoader.DecodeWidth="1280" l:ThumbLoader.Url="{Binding ThumbnailUrl}"/>
                   <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8" Padding="7,2" CornerRadius="6" Background="#B3000000" FlowDirection="LeftToRight"
                           Visibility="{Binding DurationText, Converter={StaticResource Vis}}">
@@ -157,7 +158,7 @@
               </Border>
               <StackPanel Grid.Column="1" Margin="18,4,6,0">
                 <StackPanel Orientation="Horizontal">
-                  <Image Source="{Binding PlatformId, Converter={StaticResource PlatformLogo}}" Width="17" Height="17"/>
+                  <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding PlatformId, Converter={StaticResource PlatformName}}"/>
                   <TextBlock Text="{Binding Uploader}" Foreground="{DynamicResource Muted}" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                 </StackPanel>
                 <TextBlock Text="{Binding Title}" FlowDirection="{Binding Title, Converter={StaticResource TextDir}}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"

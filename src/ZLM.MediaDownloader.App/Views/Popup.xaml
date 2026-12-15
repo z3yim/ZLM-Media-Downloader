@@ -113,8 +113,8 @@
             <Image Stretch="UniformToFill" l:ThumbLoader.DecodeWidth="320" l:ThumbLoader.Url="{Binding ThumbnailUrl}">
               <Image.Clip><RectangleGeometry Rect="0,0,128,72" RadiusX="8" RadiusY="8"/></Image.Clip>
             </Image>
-            <Border Width="22" Height="22" CornerRadius="6" Background="{DynamicResource Surface}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="5" Padding="3">
-              <Image Source="{Binding PlatformId, Converter={StaticResource PlatformLogo}}"/>
+            <Border Height="22" CornerRadius="6" Background="{DynamicResource Surface}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="5" Padding="6,0">
+              <TextBlock FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding PlatformId, Converter={StaticResource PlatformName}}"/>
             </Border>
           </Grid>
         </Button>
