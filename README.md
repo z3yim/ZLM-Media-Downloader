@@ -19,7 +19,7 @@ Copy a link, see the video, choose video or audio. Free, with no ads, no subscri
 <img src="https://img.shields.io/badge/Facebook-0866FF?style=flat-square" alt="Facebook">
 <img src="https://img.shields.io/badge/Instagram-E4405F?style=flat-square" alt="Instagram">
 
-[![Download for Windows](https://img.shields.io/badge/%E2%AC%87_Download_for_Windows-1.1.4-0A5C63?style=for-the-badge&logo=windows&logoColor=white&labelColor=0E7C86)](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.4/ZLM-Media-Downloader-1.1.4-setup.exe)
+[![Download for Windows](https://img.shields.io/badge/%E2%AC%87_Download_for_Windows-1.1.5-0A5C63?style=for-the-badge&logo=windows&logoColor=white&labelColor=0E7C86)](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.5/ZLM-Media-Downloader-1.1.5-setup.exe)
 
 [English](#english) · [العربية](#arabic) · [Legal disclaimer](#legal-disclaimer) · [Security](#security)
 
@@ -34,9 +34,9 @@ Copy a link, see the video, choose video or audio. Free, with no ads, no subscri
 ## English
 
 > [!IMPORTANT]
-> **1.1.4 is recommended for all users.** With **Minimize next to the clock** on, the close button now keeps the app
-> working next to the clock. If your copy says the public release channel is not set up, install 1.1.4 once from the
-> button above; later updates then install from inside the app. Updates stay signed and checked with SHA-256.
+> **1.1.5 is recommended for all users.** Each supported site now has its own ZLM icon and colour in all three designs.
+> If your copy says the public release channel is not set up, install 1.1.5 once from the button above; later updates
+> then install from inside the app. Updates stay signed and checked with SHA-256.
 
 ### What it does
 ZLM Media Downloader is a native Windows app (WPF, .NET 10). Paste or copy a link from one of the four supported
@@ -84,7 +84,7 @@ approximate size. Then one click downloads the video or the audio, with the prog
 <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> (<a href="https://peach.blender.org/">peach.blender.org</a>).</sub>
 
 ### ⬇️ Install (new users)
-1. Download [`ZLM-Media-Downloader-1.1.4-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.4/ZLM-Media-Downloader-1.1.4-setup.exe)
+1. Download [`ZLM-Media-Downloader-1.1.5-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.5/ZLM-Media-Downloader-1.1.5-setup.exe)
    with the button above, or from the [latest release](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
 2. Optional: check its SHA-256 (see [Security](#security)).
 3. Run it. It installs for your Windows account only and needs no administrator rights.
@@ -222,8 +222,9 @@ When you copy a supported link, a small card slides up at the bottom right, abov
 - **Source code only:** the test and storage project uses
   [Microsoft.Data.Sqlite](https://github.com/dotnet/efcore) (MIT), which is not part of the installer.
 - **Site names:**
-  - The app and this README name YouTube, TikTok, Facebook and Instagram in plain text only, to say which sites the app
-    works with. They do not show those sites' logos. The README badges are served by [shields.io](https://shields.io).
+  - The app and this README name YouTube, TikTok, Facebook and Instagram to say which sites the app works with. They do
+    not show those sites' logos: next to each name the app draws its own ZLM icon (a screen, a phone, people, a photo) in
+    ZLM colours. The README badges are served by [shields.io](https://shields.io).
   - The names remain trademarks of their owners.
 - **ZLM Software name and logo:** they identify the official project. Please don't use them to suggest that a modified
   version is official or endorsed.
@@ -238,7 +239,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 ## العربية
 
 > [!IMPORTANT]
-> **الإصدار 1.1.4 يُنصح به لجميع المستخدمين.** عند تفعيل **التصغير بجانب الساعة** أصبح زر الإغلاق يُبقي التطبيق يعمل بجانب الساعة. إذا ظهرت في نسختك رسالة أن قناة الإصدارات العامة غير معدّة، فثبّت 1.1.4 مرة واحدة من الزر أعلاه، وبعدها تصل التحديثات من داخل التطبيق. تبقى التحديثات موقّعة ومُتحقَّقًا منها ببصمة SHA-256.
+> **الإصدار 1.1.5 يُنصح به لجميع المستخدمين.** أصبح لكل موقع مدعوم أيقونة ولون خاصان بهوية ZLM في التصاميم الثلاثة. إذا ظهرت في نسختك رسالة أن قناة الإصدارات العامة غير معدّة، فثبّت 1.1.5 مرة واحدة من الزر أعلاه، وبعدها تصل التحديثات من داخل التطبيق. تبقى التحديثات موقّعة ومُتحقَّقًا منها ببصمة SHA-256.
 
 <div dir="rtl" lang="ar">
 
@@ -282,7 +283,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 | ![الإعدادات](docs/screenshots/settings-ar.png) | ![النافذة المنبثقة](docs/screenshots/popup-ar.png) |
 
 ### ⬇️ التثبيت للمستخدم الجديد
-1. نزّل الملف [`ZLM-Media-Downloader-1.1.4-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.4/ZLM-Media-Downloader-1.1.4-setup.exe) من زر التنزيل أعلاه، أو من [أحدث إصدار](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
+1. نزّل الملف [`ZLM-Media-Downloader-1.1.5-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.5/ZLM-Media-Downloader-1.1.5-setup.exe) من زر التنزيل أعلاه، أو من [أحدث إصدار](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
 2. اختياري: طابق بصمته كما في [قسم الأمان](#security).
 3. شغّله. يُثبَّت لحسابك في ويندوز فقط، ولا يحتاج صلاحيات المسؤول.
 4. عند أول تشغيل ينزّل التطبيق محركاته (yt-dlp وFFmpeg/FFprobe وDeno)، ويتحقق من كل منها ببصمة SHA-256.
@@ -396,7 +397,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
   - خطّا Segoe UI وSegoe Fluent Icons من Windows نفسه، ولا يتضمنهما المثبت.
 - **في الكود المصدري فقط:** مشروع التخزين والاختبارات يستخدم Microsoft.Data.Sqlite بترخيص MIT، ولا يدخل في المثبت.
 - **أسماء المواقع:**
-  - يذكر التطبيق وهذا الملف أسماء YouTube وTikTok وFacebook وInstagram نصًا عاديًا فقط، لبيان المواقع المدعومة، ولا يعرضان شعاراتها. وشارات README تُعرض من خدمة shields.io.
+  - يذكر التطبيق وهذا الملف أسماء YouTube وTikTok وFacebook وInstagram لبيان المواقع المدعومة، ولا يعرضان شعاراتها: يرسم التطبيق بجانب كل اسم أيقونة خاصة بـ ZLM (شاشة، هاتف، أشخاص، صورة) بألوان ZLM. وشارات README تُعرض من خدمة shields.io.
   - تبقى هذه الأسماء علامات تجارية لأصحابها.
 - **اسم ZLM Software وشعارها:** يدلّان على المشروع الرسمي، فلا تستخدمهما للإيحاء بأن نسخة معدّلة رسمية أو معتمدة.
 - **النصوص الكاملة:** في [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
@@ -414,7 +415,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 - **Engines** (yt-dlp, FFmpeg, Deno) are accepted only from their official GitHub release pages, checked with SHA-256.
 - **Check a download yourself:** compare the result with the `.sha256` file attached to the release.
   ```powershell
-  Get-FileHash .\ZLM-Media-Downloader-1.1.4-setup.exe -Algorithm SHA256
+  Get-FileHash .\ZLM-Media-Downloader-1.1.5-setup.exe -Algorithm SHA256
   ```
 - **Report a vulnerability privately:** see the [security policy](https://github.com/z3yim/.github/blob/main/SECURITY.md).
 

@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media;
 using Microsoft.Win32;
@@ -46,6 +46,13 @@ public static class Theme
         for (var i = 0; i < Keys.Length; i++) r[Keys[i]] = Frozen(C(p[i]));
         r["ShadeColor"] = C(p[15]);
         r["Warning"] = Frozen(C(IsDark ? "#F2BE55" : "#8A5A00"));
+        // ZLM site pictograms (Shell/SiteIcon.cs): own colours, not the sites' brand colours; 4.4:1 or better on every surface (docs/design/icons)
+        foreach (var (site, light, dark) in new[] { ("youtube", "#1F68A8", "#82BDF2"), ("tiktok", "#6446C8", "#B9A6FF"), ("facebook", "#1B7350", "#72D7A9"), ("instagram", "#8F5300", "#F2BF63") })
+        {
+            var ink = C(IsDark ? dark : light);
+            r[$"Site.{site}.Ink"] = Frozen(ink);
+            r[$"Site.{site}.Tile"] = Frozen(Color.FromArgb((byte)(IsDark ? 43 : 28), ink.R, ink.G, ink.B));
+        }
         r["Glow"] = IsDark ? 0.6 : 0.42; // Aurora: how strongly the video's colours light the window
         // the window itself: Mica shows through only in the Mica design
         r["WindowFill"] = Design == "mica" && MicaSupported ? Brushes.Transparent : r["Bg"];

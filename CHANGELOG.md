@@ -2,6 +2,16 @@
 
 All notable changes to ZLM Media Downloader. Format: Keep a Changelog; versions: SemVer.
 
+## [1.1.5] - 2026-12-15
+
+Visual update only; downloads, engines, quality, updates, the popup and Minimize next to the clock are unchanged.
+
+### Changed
+- Each supported site has its own original ZLM icon and colour next to its name: a screen (YouTube), a phone with a swipe
+  (TikTok), people (Facebook) and a photo (Instagram). They are not the sites' logos or brand colours. Shown in the four
+  home tiles of Studio, the site rows of Mica and Aurora, the link box, the video card and the picture placeholder, in
+  light and dark, Arabic and English. Every icon colour has 4.4:1 contrast or more on its background.
+
 ## [1.1.4] - 2026-12-15
 
 The three designs, popup, engines and quality are unchanged.
