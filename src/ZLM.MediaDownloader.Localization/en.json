@@ -260,6 +260,7 @@
  "kind.VideoAudio": "Video + audio",
  "kind.VideoOnly": "Video only",
  "lang.original": "Original",
+ "legal.credits": "Credits & Acknowledgments",
  "legal.disclaimer": "Disclaimer",
  "legal.licenses": "Third-Party Licenses",
  "legal.missing": "The legal texts were not found. Reinstall the app to restore them.",

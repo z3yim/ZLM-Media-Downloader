@@ -7,7 +7,7 @@ public sealed record LegalInfo(string TermsVersion, string EffectiveDate, bool C
 
 public static class Legal
 {
-    public static readonly string[] Documents = ["TERMS_OF_USE", "PRIVACY_POLICY", "DISCLAIMER", "THIRD_PARTY_LICENSES"];
+    public static readonly string[] Documents = ["TERMS_OF_USE", "PRIVACY_POLICY", "DISCLAIMER", "THIRD_PARTY_LICENSES", "CREDITS"];
 
     public static string Folder => Path.Combine(AppContext.BaseDirectory, "legal");
 

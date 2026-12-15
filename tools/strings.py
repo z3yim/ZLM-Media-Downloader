@@ -344,6 +344,7 @@ S = {
 "adv.cover": ("Add the cover picture to the file", "إضافة صورة الغلاف إلى الملف"), "adv.nightly": ("Use the newest yt-dlp builds (nightly)", "استخدام أحدث إصدارات yt-dlp (nightly)"),
 "set.legal": ("Legal", "المعلومات القانونية"), "legal.terms": ("Terms of Use", "شروط الاستخدام"), "legal.privacy": ("Privacy Policy", "سياسة الخصوصية"),
 "legal.disclaimer": ("Disclaimer", "إخلاء المسؤولية"), "legal.licenses": ("Third-Party Licenses", "تراخيص الأطراف الثالثة"),
+"legal.credits": ("Credits & Acknowledgments", "الشكر والتقدير"),
 "legal.version": ("Terms version {0} · effective {1}", "إصدار الشروط {0} · سارية من {1}"),
 "legal.missing": ("The legal texts were not found. Reinstall the app to restore them.", "لم يُعثر على النصوص القانونية. أعد تثبيت التطبيق لاستعادتها."),
 "consent.title": ("Before you start", "قبل أن تبدأ"),

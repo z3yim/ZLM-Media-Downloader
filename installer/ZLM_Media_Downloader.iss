@@ -71,7 +71,7 @@ english.DeleteData=Also delete ZLM Media Downloader's settings and downloaded en
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-; includes legal\ (Terms, Privacy, Disclaimer, Third-party licences; en + ar), copied there by the app build (ZLM-LEGAL-1)
+; includes legal\ (Terms, Privacy, Disclaimer, Third-party licences, Credits; en + ar), copied there by the app build (ZLM-LEGAL-1)
 Source: "{#Publish}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [InstallDelete]

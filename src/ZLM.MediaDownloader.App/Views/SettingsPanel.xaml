@@ -186,6 +186,7 @@
           <Button Style="{StaticResource LinkButton}" Content="{l:T legal.privacy}" Command="{Binding Settings.OpenLegalCommand}" CommandParameter="PRIVACY_POLICY" Margin="0,0,8,2" AutomationProperties.AutomationId="LegalPrivacy"/>
           <Button Style="{StaticResource LinkButton}" Content="{l:T legal.disclaimer}" Command="{Binding Settings.OpenLegalCommand}" CommandParameter="DISCLAIMER" Margin="0,0,8,2" AutomationProperties.AutomationId="LegalDisclaimer"/>
           <Button Style="{StaticResource LinkButton}" Content="{l:T legal.licenses}" Command="{Binding Settings.OpenLegalCommand}" CommandParameter="THIRD_PARTY_LICENSES" Margin="0,0,8,2" AutomationProperties.AutomationId="LegalLicenses"/>
+          <Button Style="{StaticResource LinkButton}" Content="{l:T legal.credits}" Command="{Binding Settings.OpenLegalCommand}" CommandParameter="CREDITS" Margin="0,0,8,2" AutomationProperties.AutomationId="LegalCredits"/>
         </WrapPanel>
         <TextBlock Style="{StaticResource MutedText}" Text="Copyright © 2026 ZLM Software" Margin="0,4,0,0" AutomationProperties.AutomationId="LegalCopyright"/>
         <TextBlock Style="{StaticResource MutedText}" Text="{Binding Settings.LegalText}" Margin="0,2,0,0" AutomationProperties.AutomationId="LegalVersion"/>

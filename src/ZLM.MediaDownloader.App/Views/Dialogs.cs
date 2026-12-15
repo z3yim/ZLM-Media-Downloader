@@ -79,6 +79,7 @@ public static class LegalDialogs
     private static readonly Dictionary<string, string> Keys = new()
     {
         ["TERMS_OF_USE"] = "legal.terms", ["PRIVACY_POLICY"] = "legal.privacy", ["DISCLAIMER"] = "legal.disclaimer", ["THIRD_PARTY_LICENSES"] = "legal.licenses",
+        ["CREDITS"] = "legal.credits",
     };
 
     /// <summary>true = accepted. Declining, Esc and closing the window all mean "I do not agree".</summary>
@@ -103,11 +104,11 @@ public static class LegalDialogs
         return w.ShowDialog() == true;
     }
 
-    /// <summary>The four documents as link buttons (consent dialog and Settings use the same names).</summary>
+    /// <summary>The documents to accept as link buttons (consent dialog and Settings use the same names); Credits is informational, so only Settings lists it.</summary>
     private static WrapPanel Links(Window owner)
     {
         var p = new WrapPanel { Margin = new Thickness(-6, 0, 0, 12) };
-        foreach (var (doc, key) in Keys)
+        foreach (var (doc, key) in Keys.Where(k => k.Key != "CREDITS"))
         {
             var b = new Button { Content = Loc.T(key), Style = (Style)Application.Current.FindResource("LinkButton"), Margin = new Thickness(0, 0, 8, 4) };
             System.Windows.Automation.AutomationProperties.SetAutomationId(b, "Legal_" + doc);
@@ -143,7 +144,7 @@ public static class LegalDialogs
     }
 
     /// <summary>
-    /// The small Markdown subset the legal files use: # and ## headings, "- " bullets, **bold** and plain lines.
+    /// The small Markdown subset the legal files use: #, ## and ### headings, "- " bullets, **bold**, &lt;https://...&gt; and plain lines.
     /// shortcut: no tables, links or nesting; keep the legal files to that subset (the gate test checks no table rows).
     /// </summary>
     public static StackPanel Render(string markdown)
@@ -153,15 +154,16 @@ public static class LegalDialogs
         {
             var line = raw.TrimEnd();
             if (line.Length == 0) continue;
-            var level = line.StartsWith("## ", StringComparison.Ordinal) ? 2 : line.StartsWith("# ", StringComparison.Ordinal) ? 1 : 0;
+            var level = line.StartsWith("### ", StringComparison.Ordinal) ? 3 : line.StartsWith("## ", StringComparison.Ordinal) ? 2 : line.StartsWith("# ", StringComparison.Ordinal) ? 1 : 0;
             var bullet = level == 0 && line.StartsWith("- ", StringComparison.Ordinal);
             var text = level > 0 ? line[(level + 1)..] : bullet ? line[2..] : line;
+            text = System.Text.RegularExpressions.Regex.Replace(text, @"<(https?://[^\s>]+)>", "$1"); // CREDITS.md writes URLs as <https://...>; shown as plain text
             var t = new TextBlock
             {
                 TextWrapping = TextWrapping.Wrap,
                 FontSize = level switch { 1 => 20, 2 => 16, _ => 14 },
                 FontWeight = level > 0 ? FontWeights.SemiBold : FontWeights.Normal,
-                Margin = level switch { 1 => new Thickness(0, 0, 0, 8), 2 => new Thickness(0, 14, 0, 6), _ => bullet ? new Thickness(14, 0, 0, 6) : new Thickness(0, 0, 0, 8) },
+                Margin = level switch { 1 => new Thickness(0, 0, 0, 8), 2 => new Thickness(0, 14, 0, 6), 3 => new Thickness(0, 10, 0, 4), _ => bullet ? new Thickness(14, 0, 0, 6) : new Thickness(0, 0, 0, 8) },
             };
             if (bullet) t.Inlines.Add(new System.Windows.Documents.Run("•  "));
             var parts = text.Split("**");
