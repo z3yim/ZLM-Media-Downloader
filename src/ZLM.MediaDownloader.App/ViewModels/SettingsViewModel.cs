@@ -31,6 +31,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             Height = Heights.First(h => h.Value == keep);
             _loading = false;
             OnPropertyChanged(nameof(VersionText));
+            OnPropertyChanged(nameof(LegalText));
         };
     }
 
@@ -65,6 +66,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] public partial bool IsCheckingUpdate { get; set; }
 
     public string VersionText => Loc.F("set.version", AppInfo.Version.ToString(3));
+
+    private static readonly LegalInfo? LegalInfo = Legal.Load(Legal.Folder);
+    public string LegalText => LegalInfo is { } l ? Loc.F("legal.version", l.TermsVersion, l.EffectiveDate) : Loc.T("legal.missing");
+    [RelayCommand] private void OpenLegal(string doc) => Views.LegalDialogs.Show(doc);
 
     private void Load(AppSettings s)
     {

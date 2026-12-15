@@ -71,6 +71,9 @@ public sealed record AppSettings
     public IReadOnlyList<Subscription> Subscriptions { get; init; } = [];
     /// <summary>Install exactly this yt-dlp release tag instead of the newest one (blank = newest).</summary>
     public string? YtDlpPinnedTag { get; init; }
+    /// <summary>terms_version of legal/legal.json the user accepted at first run (null = not yet). Names per ZLM-LEGAL-1 §5.</summary>
+    [JsonPropertyName("legal_accepted_version")] public string? LegalAcceptedVersion { get; init; }
+    [JsonPropertyName("legal_accepted_at")] public DateTimeOffset? LegalAcceptedAt { get; init; }
 
     public DownloadRequest NewRequest(string url) => new()
     {
@@ -136,11 +139,13 @@ public sealed class SettingsStore(AppPaths paths)
     public AppSettings Current { get; private set; } = new();
     public event Action<AppSettings>? Changed;
 
-    public AppSettings Load()
+    public AppSettings Load() => Current = Read(paths.Settings);
+
+    /// <summary>Reads a settings file without creating or changing anything; missing or damaged gives the defaults.</summary>
+    public static AppSettings Read(string file)
     {
-        try { Current = File.Exists(paths.Settings) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(paths.Settings), Json) ?? new() : new(); }
-        catch (JsonException) { Current = new(); } // a damaged file never blocks start-up; defaults are used
-        return Current;
+        try { return File.Exists(file) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(file), Json) ?? new() : new(); }
+        catch (JsonException) { return new(); } // a damaged file never blocks start-up; defaults are used
     }
 
     public void Save(AppSettings s)
@@ -157,10 +162,11 @@ public sealed class SettingsStore(AppPaths paths)
     public void Import(string file)
     {
         var s = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(file), Json) ?? throw new InvalidDataException("Not a settings file.");
-        Save(s with { FirstRunDone = true });
+        Save(s with { FirstRunDone = true, LegalAcceptedVersion = Current.LegalAcceptedVersion, LegalAcceptedAt = Current.LegalAcceptedAt });
     }
 
-    public void Reset() => Save(new AppSettings { FirstRunDone = true });
+    // the terms acceptance is this user's answer, not a setting: reset and import keep it
+    public void Reset() => Save(new AppSettings { FirstRunDone = true, LegalAcceptedVersion = Current.LegalAcceptedVersion, LegalAcceptedAt = Current.LegalAcceptedAt });
 
     private static AppSettings Validate(AppSettings s) => s with
     {

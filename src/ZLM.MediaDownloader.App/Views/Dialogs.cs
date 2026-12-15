@@ -72,3 +72,103 @@ public static class CookiesDialog
 
     private static void AutomationProperties(FrameworkElement e, string id) => System.Windows.Automation.AutomationProperties.SetAutomationId(e, id);
 }
+
+/// <summary>ZLM-LEGAL-1: the first-run consent and an offline viewer for the files in legal\ next to the app.</summary>
+public static class LegalDialogs
+{
+    private static readonly Dictionary<string, string> Keys = new()
+    {
+        ["TERMS_OF_USE"] = "legal.terms", ["PRIVACY_POLICY"] = "legal.privacy", ["DISCLAIMER"] = "legal.disclaimer", ["THIRD_PARTY_LICENSES"] = "legal.licenses",
+    };
+
+    /// <summary>true = accepted. Declining, Esc and closing the window all mean "I do not agree".</summary>
+    public static bool AskConsent(Core.LegalInfo info)
+    {
+        var w = DialogKit.Make(Core.AppInfo.Name, 520);
+        w.ShowInTaskbar = true; // the first window of the app: it must be findable
+        var yes = DialogKit.Button(Loc.T("consent.accept"), primary: true);
+        var no = DialogKit.Button(Loc.T("consent.decline"));
+        yes.Click += (_, _) => w.DialogResult = true;
+        no.Click += (_, _) => w.DialogResult = false;
+        no.IsCancel = true;
+        System.Windows.Automation.AutomationProperties.SetAutomationId(yes, "ConsentAccept");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(no, "ConsentDecline");
+        var title = DialogKit.Text(Loc.T("consent.title"));
+        title.FontSize = 19; title.FontWeight = FontWeights.SemiBold;
+        w.Content = new StackPanel
+        {
+            Margin = new Thickness(20),
+            Children = { title, DialogKit.Text(Loc.T("consent.body")), Links(w), DialogKit.Text(Loc.F("consent.note", info.TermsVersion, info.EffectiveDate), true), DialogKit.Buttons(no, yes) },
+        };
+        return w.ShowDialog() == true;
+    }
+
+    /// <summary>The four documents as link buttons (consent dialog and Settings use the same names).</summary>
+    private static WrapPanel Links(Window owner)
+    {
+        var p = new WrapPanel { Margin = new Thickness(-6, 0, 0, 12) };
+        foreach (var (doc, key) in Keys)
+        {
+            var b = new Button { Content = Loc.T(key), Style = (Style)Application.Current.FindResource("LinkButton"), Margin = new Thickness(0, 0, 8, 4) };
+            System.Windows.Automation.AutomationProperties.SetAutomationId(b, "Legal_" + doc);
+            b.Click += (_, _) => Show(doc, owner);
+            p.Children.Add(b);
+        }
+        return p;
+    }
+
+    public static void Show(string doc, Window? owner = null)
+    {
+        var w = DialogKit.Make(Loc.T(Keys[doc]), 720);
+        if (owner is not null) w.Owner = owner;
+        w.SizeToContent = SizeToContent.Manual;
+        w.Height = Math.Min(680, SystemParameters.WorkArea.Height - 40);
+        w.ResizeMode = ResizeMode.CanResize;
+        w.MinWidth = 360; w.MinHeight = 300;
+        var close = DialogKit.Button(Loc.T("ui.close"), primary: true);
+        close.IsCancel = close.IsDefault = true;
+        close.Click += (_, _) => w.Close();
+        System.Windows.Automation.AutomationProperties.SetAutomationId(close, "LegalClose");
+        var buttons = DialogKit.Buttons(close);
+        buttons.Margin = new Thickness(20, 8, 20, 16);
+        DockPanel.SetDock(buttons, Dock.Bottom);
+        var file = Core.Legal.DocumentPath(Core.Legal.Folder, Loc.Language, doc);
+        string text;
+        try { text = File.ReadAllText(file); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { text = Loc.T("legal.missing"); }
+        var body = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Padding = new Thickness(20, 16, 20, 0), Content = Render(text), Focusable = true };
+        System.Windows.Automation.AutomationProperties.SetAutomationId(body, "LegalText");
+        w.Content = new DockPanel { Children = { buttons, body } };
+        w.ShowDialog();
+    }
+
+    /// <summary>
+    /// The small Markdown subset the legal files use: # and ## headings, "- " bullets, **bold** and plain lines.
+    /// shortcut: no tables, links or nesting; keep the legal files to that subset (the gate test checks no table rows).
+    /// </summary>
+    public static StackPanel Render(string markdown)
+    {
+        var panel = new StackPanel();
+        foreach (var raw in markdown.Replace("\r", "").Split('\n'))
+        {
+            var line = raw.TrimEnd();
+            if (line.Length == 0) continue;
+            var level = line.StartsWith("## ", StringComparison.Ordinal) ? 2 : line.StartsWith("# ", StringComparison.Ordinal) ? 1 : 0;
+            var bullet = level == 0 && line.StartsWith("- ", StringComparison.Ordinal);
+            var text = level > 0 ? line[(level + 1)..] : bullet ? line[2..] : line;
+            var t = new TextBlock
+            {
+                TextWrapping = TextWrapping.Wrap,
+                FontSize = level switch { 1 => 20, 2 => 16, _ => 14 },
+                FontWeight = level > 0 ? FontWeights.SemiBold : FontWeights.Normal,
+                Margin = level switch { 1 => new Thickness(0, 0, 0, 8), 2 => new Thickness(0, 14, 0, 6), _ => bullet ? new Thickness(14, 0, 0, 6) : new Thickness(0, 0, 0, 8) },
+            };
+            if (bullet) t.Inlines.Add(new System.Windows.Documents.Run("•  "));
+            var parts = text.Split("**");
+            for (var i = 0; i < parts.Length; i++)
+                if (parts[i].Length > 0) t.Inlines.Add(new System.Windows.Documents.Run(parts[i]) { FontWeight = i % 2 == 1 ? FontWeights.SemiBold : t.FontWeight });
+            panel.Children.Add(t);
+        }
+        return panel;
+    }
+}

@@ -5,11 +5,14 @@ public sealed class AppPaths
 {
     public AppPaths(string? root = null)
     {
-        Root = Path.GetFullPath(root
-            ?? Environment.GetEnvironmentVariable("ZLM_DATA_DIR")
-            ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ZLM Media Downloader"));
+        Root = ResolveRoot(root);
         foreach (var d in new[] { Root, Engines, Logs, Cache, Temp }) Directory.CreateDirectory(d);
     }
+
+    /// <summary>The data folder, without creating it (the first-run consent reads settings before anything is written).</summary>
+    public static string ResolveRoot(string? root = null) => Path.GetFullPath(root
+        ?? Environment.GetEnvironmentVariable("ZLM_DATA_DIR")
+        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ZLM Media Downloader"));
 
     public string Root { get; }
     public string Engines => Path.Combine(Root, "engines");

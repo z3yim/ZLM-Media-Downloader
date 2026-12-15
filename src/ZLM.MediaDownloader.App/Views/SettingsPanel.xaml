@@ -178,6 +178,17 @@
         </DockPanel>
         <TextBlock Style="{StaticResource MutedText}" Text="{Binding Settings.UpdateText}" Margin="0,4,0,0" Visibility="{Binding Settings.UpdateText, Converter={StaticResource Vis}}"/>
 
+        <!-- ZLM-LEGAL-1 §4: the texts open in an offline viewer (legal\ next to the app) -->
+        <TextBlock Style="{StaticResource Label}" Text="{l:T set.legal}"/>
+        <WrapPanel Margin="-6,0,0,0">
+          <Button Style="{StaticResource LinkButton}" Content="{l:T legal.terms}" Command="{Binding Settings.OpenLegalCommand}" CommandParameter="TERMS_OF_USE" Margin="0,0,8,2" AutomationProperties.AutomationId="LegalTerms"/>
+          <Button Style="{StaticResource LinkButton}" Content="{l:T legal.privacy}" Command="{Binding Settings.OpenLegalCommand}" CommandParameter="PRIVACY_POLICY" Margin="0,0,8,2" AutomationProperties.AutomationId="LegalPrivacy"/>
+          <Button Style="{StaticResource LinkButton}" Content="{l:T legal.disclaimer}" Command="{Binding Settings.OpenLegalCommand}" CommandParameter="DISCLAIMER" Margin="0,0,8,2" AutomationProperties.AutomationId="LegalDisclaimer"/>
+          <Button Style="{StaticResource LinkButton}" Content="{l:T legal.licenses}" Command="{Binding Settings.OpenLegalCommand}" CommandParameter="THIRD_PARTY_LICENSES" Margin="0,0,8,2" AutomationProperties.AutomationId="LegalLicenses"/>
+        </WrapPanel>
+        <TextBlock Style="{StaticResource MutedText}" Text="Copyright © 2026 ZLM Software" Margin="0,4,0,0" AutomationProperties.AutomationId="LegalCopyright"/>
+        <TextBlock Style="{StaticResource MutedText}" Text="{Binding Settings.LegalText}" Margin="0,2,0,0" AutomationProperties.AutomationId="LegalVersion"/>
+
         <Expander Margin="0,16,0,0" Header="{l:T set.advanced}" IsExpanded="{Binding Settings.ShowAdvanced}" AutomationProperties.AutomationId="Advanced">
           <StackPanel Margin="0,4,0,0">
             <TextBlock Style="{StaticResource Label}" Text="{l:T adv.name}" Margin="0,6,0,6"/>

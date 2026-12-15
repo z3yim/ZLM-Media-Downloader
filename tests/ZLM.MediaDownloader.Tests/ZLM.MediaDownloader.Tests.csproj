@@ -23,6 +23,8 @@
     <ProjectReference Include="..\..\src\ZLM.MediaDownloader.Core\ZLM.MediaDownloader.Core.csproj" />
     <ProjectReference Include="..\..\src\ZLM.MediaDownloader.Data\ZLM.MediaDownloader.Data.csproj" />
     <ProjectReference Include="..\..\src\ZLM.MediaDownloader.Localization\ZLM.MediaDownloader.Localization.csproj" />
+    <!-- build order only: LegalTests checks the app's build output for legal\ -->
+    <ProjectReference Include="..\..\src\ZLM.MediaDownloader.App\ZLM.MediaDownloader.App.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" Private="false" />
   </ItemGroup>
 
 </Project>

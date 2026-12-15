@@ -1,0 +1,79 @@
+# ZLM Media Downloader — Privacy Policy
+
+Version 1.0 · Effective 2026-12-15
+Copyright © 2026 ZLM Software
+
+This policy explains what ZLM Media Downloader ("the app") does with data. It describes what the app's code does in this version. It was checked against the code before release.
+
+## 1. In short
+
+- No account, no ads, no analytics, no telemetry and no crash reports. The app sends nothing to ZLM Software.
+- ZLM Software runs no servers for the app and receives no personal data from it.
+- The app connects only to GitHub (for engines and app updates) and to the websites of the links you choose to download.
+- Your settings and the app's working files stay on your PC.
+
+## 2. Network connections
+
+Each connection below sends your IP address and normal web request details (such as the requested address and a "user agent" text that names the program). Under Federal Decree-Law No. 45 of 2021 on the Protection of Personal Data, an IP address can be personal data. The servers below are run by other companies, may be located outside the United Arab Emirates, and handle that data under their own privacy policies.
+
+**Engine install and update (GitHub)**
+- What: the app asks api.github.com for the latest release of yt-dlp (github.com/yt-dlp/yt-dlp, or yt-dlp/yt-dlp-nightly-builds if you turned on nightly builds), FFmpeg/FFprobe (github.com/yt-dlp/FFmpeg-Builds) and Deno (github.com/denoland/deno), and downloads the file from github.com and GitHub's download servers. The user agent sent is "ZLM-Media-Downloader".
+- When: at start-up if an engine is missing or damaged; at most once a day, when no download is running, to look for engine updates; and when you choose "Update and repair" in Settings.
+- Can it be turned off: the engines are needed for downloading, so the app installs them when they are missing. This version has no switch for the daily engine check. If you do not want it, you can use the app offline, but downloading needs a connection anyway.
+- GitHub's privacy statement: https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement
+
+**App updates (GitHub)**
+- What: the app asks api.github.com for the latest release of github.com/z3yim/ZLM-Media-Downloader. If a newer version exists and you agree, it downloads the installer and its signature file from github.com and runs the installer only after checking its SHA-256 checksum and the ZLM Software signature.
+- When: only when you choose "Check for updates" in Settings. The app does not check for app updates on its own.
+- Can it be turned off: yes, simply do not use "Check for updates".
+
+**The links you download**
+- What: when you paste or open a link, yt-dlp (helped by Deno for YouTube) connects to that website and its content servers to read the media details and download the files you choose. The app also loads the preview picture (thumbnail) from the site's image server, for example i.ytimg.com for YouTube, and keeps it in its cache folder until the app closes.
+- Who receives it: the website of the link, for example YouTube (Google), TikTok, Facebook or Instagram (Meta), or another site supported by yt-dlp. That website sees your IP address and the request, as it would in a browser, and may apply its own tracking and terms.
+- When: only for links you paste or open yourself, or links found by the optional clipboard watch (see below).
+- Privacy policies: Google and YouTube https://policies.google.com/privacy · TikTok https://www.tiktok.com/legal/privacy-policy · Meta (Facebook) https://www.facebook.com/privacy/policy · Instagram https://privacycenter.instagram.com/policy · for any other site, see that site's own policy.
+
+**Proxy (optional)**
+If you enter a proxy in Settings, Advanced, yt-dlp sends its traffic through that proxy, and the proxy operator can see it. No proxy is set by default.
+
+## 3. Browser cookies (only with your permission)
+
+- Some content is available only when signed in. If a link fails for that reason, the app offers "Use my browser's sign-in". Nothing is read until you pick a browser and choose "Allow for this download".
+- After you allow it, yt-dlp reads, read-only, the cookies stored by that browser and sends the cookies of the link's website to that website only, as your browser would. The permission applies to that link only and ends when you paste another link.
+- The app does not save, copy, log or export cookies, and it never deletes or changes browser data.
+- Use this only with your own browser and account.
+
+## 4. Clipboard watch (off by default)
+
+If you turn on "Detect copied links automatically", the app reads text you copy while it runs, on your PC only. It uses only links to the supported sites and keeps nothing else. When it finds such a link it may read its details from the website, as described in section 2.
+
+## 5. What is stored on your PC
+
+All app data is in one folder: %LOCALAPPDATA%\ZLM Media Downloader (a test copy may use another folder set by the ZLM_DATA_DIR variable).
+
+- settings.json: your settings, such as language, theme, download folder, formats, proxy if you set one, and the version and time you accepted these terms (legal_accepted_version and legal_accepted_at). It contains no passwords or cookies.
+- engines: the installed yt-dlp, FFmpeg/FFprobe and Deno, plus the previous version of each for rollback.
+- logs: a daily log of what the app did, with passwords, tokens and cookies masked. Logs are deleted when the app closes and again at the next start.
+- cache and temp: thumbnails, yt-dlp's cache, unfinished downloads and downloaded update installers. They are deleted when the app closes and again at the next start.
+- Download list: the list of downloads is kept in memory for the current session only and is not saved to disk. A history database left by version 1.0 (zlm.db) is deleted.
+- Your downloads: saved in the folder you choose (by default Downloads\ZLM). If enabled, the title, details and cover picture from the website are written into the file. The app never deletes your finished downloads.
+
+## 6. Your choices and rights
+
+- All data the app stores is on your PC and under your control. You can delete it by deleting the folder above. The uninstaller asks whether to delete it (the default is to keep it).
+- Because ZLM Software receives no personal data from the app, it holds nothing it could show, correct or delete for you. For data held by GitHub or by a website you download from, contact that company or use the tools it provides.
+- You can contact the competent authorities about data protection at any time.
+
+## 7. Children
+
+The app is not directed at children. Children should use it only with a parent's or guardian's supervision and only within the age limits of the platforms they use.
+
+## 8. Changes
+
+When the app's data handling changes, this policy is updated with a new version number and date, and the current version is always in the app under Settings, Legal. Changes that affect your rights raise the major version, and the app asks you to accept them again.
+
+## 9. Contact
+
+Questions about privacy: open an issue at https://github.com/z3yim/ZLM-Media-Downloader/issues (issues are public, so do not post personal details). Security problems: follow the security policy at https://github.com/z3yim/.github/blob/main/SECURITY.md.
+
+ZLM Media Downloader · Privacy Policy · Version 1.0 · Copyright © 2026 ZLM Software

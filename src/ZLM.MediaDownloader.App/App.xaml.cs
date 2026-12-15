@@ -28,12 +28,29 @@ public partial class App : Application
         AppDomain.CurrentDomain.UnhandledException += (_, ex) => FileLog.Error("Fatal", ex.ExceptionObject as Exception);
         TaskScheduler.UnobservedTaskException += (_, ex) => { FileLog.Error("Background task", ex.Exception); ex.SetObserved(); };
 
+        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((w, _) => Theme.ApplyTitleBar((Window)w)));
+        // ZLM-LEGAL-1 §5: asked before anything is written or downloaded, so "I do not agree" leaves no trace
+        var legal = Legal.Load(Legal.Folder);
+        var accepted = false;
+        if (legal is { ConsentRequired: true } && ConsentDialogEnabled())
+        {
+            var before = SettingsStore.Read(Path.Combine(ZLM.MediaDownloader.Engines.AppPaths.ResolveRoot(), "settings.json"));
+            if (Legal.NeedsConsent(before.LegalAcceptedVersion, legal.TermsVersion))
+            {
+                Loc.SetLanguage(before.Language);
+                Theme.Apply(before);
+                if (!Views.LegalDialogs.AskConsent(legal)) { Shutdown(); return; }
+                accepted = true;
+            }
+        }
+
         Services.Init(); // also removes what the last session left behind, after a crash too
         _ = JobObject.Shared; // engines started from now on die with this process, even on a crash
         FileLog.Info($"Start {AppInfo.Name} {AppInfo.Version}");
+        if (legal is null) FileLog.Error($"legal.json missing or unreadable in {Legal.Folder}; consent not asked");
+        if (accepted) Services.Save(s => s with { LegalAcceptedVersion = legal!.TermsVersion, LegalAcceptedAt = DateTimeOffset.Now });
         Loc.SetLanguage(Services.S.Language);
         Theme.Apply();
-        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((w, _) => Theme.ApplyTitleBar((Window)w)));
 
         var vm = new MainViewModel();
         var win = new MainWindow { DataContext = vm };
@@ -44,6 +61,13 @@ public partial class App : Application
         new Thread(() => { while (_wake.WaitOne()) Dispatcher.BeginInvoke(() => win.Bring()); }) { IsBackground = true }.Start();
         Dispatcher.BeginInvoke(DispatcherPriority.Background, () => vm.Engines.AutoAsync());
     }
+
+    /// <summary>
+    /// A test copy (ZLM_DATA_DIR, as tools/ui/start.ps1 runs it) skips the consent dialog so automated runs are not
+    /// blocked; ZLM_LEGAL_CONSENT=1 turns it back on there. A normal start always asks.
+    /// </summary>
+    private static bool ConsentDialogEnabled() =>
+        string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ZLM_DATA_DIR")) || Environment.GetEnvironmentVariable("ZLM_LEGAL_CONSENT") == "1";
 
     /// <summary>
     /// Closing ends everything: running downloads are cancelled (after asking), the engines stop with the process, and

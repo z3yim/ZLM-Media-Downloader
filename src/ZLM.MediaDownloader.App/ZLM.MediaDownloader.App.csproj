@@ -28,8 +28,20 @@
     <None Include="Fonts\OFL-*.txt" CopyToOutputDirectory="PreserveNewest" Link="licenses\%(Filename)%(Extension)" />
     <None Include="..\..\LICENSE" CopyToOutputDirectory="PreserveNewest" Link="LICENSE" />
     <None Include="..\..\THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" Link="THIRD-PARTY-NOTICES.txt" />
+    <!-- ZLM-LEGAL-1: legal\ ships next to the exe (and so in the installer) and is read offline by the app -->
+    <None Include="..\..\legal\**\*" CopyToOutputDirectory="PreserveNewest" Link="legal\%(RecursiveDir)%(Filename)%(Extension)" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
   </ItemGroup>
+
+  <!-- Release gate (ZLM-LEGAL-1 §6): publish fails when check-legal.py finds a problem in legal\.
+       The tool lives in the private ZLM Software Security folder; a public source build without it only warns. -->
+  <PropertyGroup>
+    <ZlmLegalTool>$(MSBuildThisFileDirectory)..\..\..\ZLM Software Security\tools\check-legal.py</ZlmLegalTool>
+  </PropertyGroup>
+  <Target Name="ZlmLegalCheck" BeforeTargets="PrepareForPublish">
+    <Warning Condition="!Exists('$(ZlmLegalTool)')" Text="check-legal.py not found at $(ZlmLegalTool); legal gate skipped." />
+    <Exec Condition="Exists('$(ZlmLegalTool)')" Command="python -I &quot;$(ZlmLegalTool)&quot; &quot;$(MSBuildThisFileDirectory)..\..\legal&quot; --expect-languages en,ar" />
+  </Target>
 
   <ItemGroup>
     <ProjectReference Include="..\ZLM.MediaDownloader.Core\ZLM.MediaDownloader.Core.csproj" />

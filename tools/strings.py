@@ -341,6 +341,16 @@ S = {
 "set.advanced": ("Advanced", "خيارات متقدمة"), "adv.proxy2": ("Proxy (optional)", "الوكيل Proxy (اختياري)"), "adv.rate": ("Speed limit, e.g. 5M (optional)", "حد السرعة، مثل 5M (اختياري)"),
 "adv.name": ("File name pattern", "نمط اسم الملف"), "adv.meta": ("Add title and details to the file", "إضافة العنوان والتفاصيل إلى الملف"),
 "adv.cover": ("Add the cover picture to the file", "إضافة صورة الغلاف إلى الملف"), "adv.nightly": ("Use the newest yt-dlp builds (nightly)", "استخدام أحدث إصدارات yt-dlp (nightly)"),
+"set.legal": ("Legal", "المعلومات القانونية"), "legal.terms": ("Terms of Use", "شروط الاستخدام"), "legal.privacy": ("Privacy Policy", "سياسة الخصوصية"),
+"legal.disclaimer": ("Disclaimer", "إخلاء المسؤولية"), "legal.licenses": ("Third-Party Licenses", "تراخيص الأطراف الثالثة"),
+"legal.version": ("Terms version {0} · effective {1}", "إصدار الشروط {0} · سارية من {1}"),
+"legal.missing": ("The legal texts were not found. Reinstall the app to restore them.", "لم يُعثر على النصوص القانونية. أعد تثبيت التطبيق لاستعادتها."),
+"consent.title": ("Before you start", "قبل أن تبدأ"),
+"consent.body": ("Please read and accept the Terms of Use, the Privacy Policy and the Disclaimer. Download only content you own or are allowed to download, and follow each site's terms. The app does not get past DRM, paywalls or subscriptions.",
+                 "يُرجى قراءة شروط الاستخدام وسياسة الخصوصية وإخلاء المسؤولية والموافقة عليها. لا تنزّل إلا محتوى تملكه أو يُسمح لك بتنزيله، والتزم بشروط كل موقع. ولا يتجاوز التطبيق DRM أو حواجز الدفع أو الاشتراكات."),
+"consent.note": ("Terms version {0}, effective {1}. Your answer is saved only on this PC. If you do not agree, the app closes without changing anything.",
+                 "إصدار الشروط {0}، سارية من {1}. تُحفظ إجابتك على هذا الحاسوب فقط. وإن لم توافق يُغلق التطبيق دون أن يغيّر شيئًا."),
+"consent.accept": ("I agree", "أوافق"), "consent.decline": ("I do not agree", "لا أوافق"),
 }
 here = os.path.dirname(os.path.abspath(__file__))
 out = os.path.join(here, "..", "src", "ZLM.MediaDownloader.Localization")

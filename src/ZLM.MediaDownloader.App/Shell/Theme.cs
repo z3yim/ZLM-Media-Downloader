@@ -35,9 +35,10 @@ public static class Theme
     /// <summary>Mica needs Windows 11 22H2 or later; before that the Mica design paints a plain background.</summary>
     public static bool MicaSupported => Environment.OSVersion.Version.Build >= 22621;
 
-    public static void Apply()
+    /// <param name="settings">Only for the first-run consent, which runs before <see cref="Services.Init"/>.</param>
+    public static void Apply(Core.AppSettings? settings = null)
     {
-        var s = Services.S;
+        var s = settings ?? Services.S;
         IsDark = s.Theme switch { "dark" => true, "light" => false, _ => SystemIsDark() };
         Design = Palettes.ContainsKey((s.Design, true)) ? s.Design : "aurora";
         var p = Palettes[(Design, IsDark)];
