@@ -100,7 +100,7 @@
       "notes": "Embedded as WPF resources. licenses\\OFL-IBMPlexSansArabic.txt ships next to the exe. Origin LICENSE.txt says 'Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"'. The fonts may keep the name 'IBM Plex Sans Arabic' only if they are unmodified. Nothing in the repo says they were modified, but they were not compared byte for byte with the IBM release. If they were ever subset or converted, the family must be renamed. Conditions: keep the copyright and OFL text, do not sell the fonts by themselves."
     },
     {
-      "name": "Platform logos of YouTube, TikTok, Facebook and Instagram (removed 2026-12-15; the app shows the site names as plain text)",
+      "name": "Platform logos of YouTube, TikTok, Facebook and Instagram (removed 2026-12-15; the app shows the site names with ZLM Software's own icons)",
       "version": "none shipped",
       "kind": "asset",
       "license": "Trademarks of their owners; their brand guidelines do not grant this app a licence to show the logos",
@@ -111,7 +111,21 @@
       "shipped": "not-distributed",
       "redistribution": "not-allowed",
       "commercial": "not-allowed",
-      "notes": "Owner decision 2026-12-15: replace logos whose right of use cannot be proven with the site names as text. Brand terms read 2026-12-15. YouTube (developers.google.com/youtube/terms/branding-guidelines, api-services-terms-of-service): logo use is licensed only to YouTube API Clients under the API Terms; 'Never display a YouTube trademark on a site or app that violates' (the terms). TikTok (developers.tiktok.com/doc/getting-started-design-guidelines): 'must not use TikTok logos, icons, symbols, or designs without prior written permission'. Facebook (meta.com/brand/resources/facebook/logo/): assets 'may only be used as provided in these guidelines or with Meta's permission'; the guidelines cover linking to your Facebook presence, not a downloader. Instagram (meta.com/brand/resources/instagram/instagram-brand/): apps may only say they are 'for Instagram' in text; same Meta permission clause. None grants this use, so the Simple Icons path data was deleted from Themes\\Brand.xaml (backup in ZLM Software Security\\backups\\legal-standard-2026-12-15\\ZLM Media Downloader\\round-3) and the README badges no longer use shields.io logos. The names remain as plain text (nominative use: to say which sites the app works with). No third-party marks are bundled. Not legal advice; a lawyer may confirm nominative use of the names."
+      "notes": "Owner decision 2026-12-15: replace logos whose right of use cannot be proven with the site names as text. Brand terms read 2026-12-15. YouTube (developers.google.com/youtube/terms/branding-guidelines, api-services-terms-of-service): logo use is licensed only to YouTube API Clients under the API Terms; 'Never display a YouTube trademark on a site or app that violates' (the terms). TikTok (developers.tiktok.com/doc/getting-started-design-guidelines): 'must not use TikTok logos, icons, symbols, or designs without prior written permission'. Facebook (meta.com/brand/resources/facebook/logo/): assets 'may only be used as provided in these guidelines or with Meta's permission'; the guidelines cover linking to your Facebook presence, not a downloader. Instagram (meta.com/brand/resources/instagram/instagram-brand/): apps may only say they are 'for Instagram' in text; same Meta permission clause. None grants this use, so the Simple Icons path data was deleted from Themes\\Brand.xaml (backup in ZLM Software Security\\backups\\legal-standard-2026-12-15\\ZLM Media Downloader\\round-3) and the README badges no longer use shields.io logos. The names remain as plain text (nominative use: to say which sites the app works with). No third-party marks are bundled. Not legal advice; a lawyer may confirm nominative use of the names. Since 1.1.5 (2026-12-15) each name is shown next to an original ZLM icon (see \"ZLM site icons\"); still no third-party mark is shown or bundled."
+    },
+    {
+      "name": "ZLM site icons (screen, phone with a swipe, people, photo) for the four supported sites",
+      "version": "1.1.5",
+      "kind": "asset",
+      "license": "MIT",
+      "source": "https://github.com/z3yim/ZLM-Media-Downloader/blob/main/src/ZLM.MediaDownloader.App/Themes/Brand.xaml",
+      "author": "ZLM Software",
+      "copyright": "Copyright (c) 2026 ZLM Software",
+      "license_url": "https://github.com/z3yim/ZLM-Media-Downloader/blob/main/LICENSE",
+      "shipped": "bundled",
+      "redistribution": "allowed",
+      "commercial": "allowed",
+      "notes": "Original designs by ZLM Software, owner decision 2026-12-15: four line drawings on the app's 24-unit icon grid (Themes/Brand.xaml Site.youtube, Site.tiktok, Site.facebook, Site.instagram), drawn by Shell/SiteIcon.cs on tiles in ZLM colours set in Shell/Theme.cs (#1F68A8, #6446C8, #1B7350, #8F5300 light; #82BDF2, #B9A6FF, #72D7A9, #F2BF63 dark). They are not traced from, and do not imitate, the YouTube, TikTok, Facebook or Instagram logos, and they do not use those sites' brand colours. No third-party icon set or font glyph is used. Released with the app's source under its MIT licence."
     },
     {
       "name": "yt-dlp (yt-dlp.exe, Windows release; stable, nightly or a pinned tag)",
