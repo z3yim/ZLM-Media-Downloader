@@ -118,6 +118,7 @@
  "done.empty": "Finished downloads appear here.",
  "eng.allok": "All engines are working",
  "eng.auto": "Automatic updates",
+ "eng.autocheck": "Check engines for updates automatically",
  "eng.autonote": "Checked once a day when the app starts, never during a download.",
  "eng.autoupdate": "Update engines automatically",
  "eng.broken": "does not start",

@@ -9,7 +9,7 @@ namespace ZLM.MediaDownloader.App.ViewModels;
 
 /// <summary>
 /// Keeps yt-dlp, FFmpeg/FFprobe and Deno working without an engine page: installs what is missing at start, updates daily
-/// (never while downloading), and "Update and repair" reinstalls only what is missing, damaged or out of date.
+/// (never while downloading; neither when the user turned the automatic check off), and "Update and repair" reinstalls only what is missing, damaged or out of date.
 /// Every download is checked against its published SHA-256 by <see cref="EngineManager"/>.
 /// </summary>
 public sealed partial class EngineCare : ObservableObject
@@ -41,12 +41,12 @@ public sealed partial class EngineCare : ObservableObject
         await RunAsync(updates: true);
     }
 
-    /// <summary>At start: install what is missing; once a day, if enabled and idle, take updates.</summary>
+    /// <summary>At start, if the automatic check is on: install what is missing; once a day, when idle, take updates.</summary>
     public async Task AutoAsync()
     {
-        if (!All.All(Services.Engines.IsReady)) await RunAsync(updates: false);
-        var s = Services.S;
-        if (!s.AutoUpdateEngines || s.LastEngineCheck > DateTimeOffset.UtcNow.AddDays(-1) || Services.Queue.ActiveCount > 0) return;
+        var (install, check) = Services.S.AutoEngineWork(All.All(Services.Engines.IsReady), DateTimeOffset.UtcNow);
+        if (install) await RunAsync(updates: false);
+        if (!check || Services.Queue.ActiveCount > 0) return;
         Services.Save(x => x with { LastEngineCheck = DateTimeOffset.UtcNow });
         await RunAsync(updates: true, quiet: true);
     }

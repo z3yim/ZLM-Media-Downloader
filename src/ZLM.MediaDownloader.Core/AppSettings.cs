@@ -50,6 +50,7 @@ public sealed record AppSettings
     public bool NotifyDone { get; init; } = true;
     public bool NotifyFailed { get; init; } = true;
     public bool UseGpu { get; init; } = true;
+    /// <summary>"Check engines for updates automatically" (on by default; a file without the key keeps it on).</summary>
     public bool AutoUpdateEngines { get; init; } = true;
     public string YtDlpChannel { get; init; } = "stable";
     public bool CheckAppUpdates { get; init; } = true;
@@ -84,6 +85,13 @@ public sealed record AppSettings
         FragmentConcurrency = FragmentConcurrency, Proxy = Proxy, ForceIpVersion = ForceIpVersion,
         Advanced = ShowAdvanced ? Advanced : new AdvancedOptions(),
     };
+
+    /// <summary>
+    /// Engine work the app may start by itself at start-up: install what is missing, and the daily update check.
+    /// Off = nothing goes online by itself; only "Update and repair" (or Retry on the start screen) does.
+    /// </summary>
+    public (bool InstallMissing, bool CheckUpdates) AutoEngineWork(bool allReady, DateTimeOffset now) =>
+        AutoUpdateEngines ? (!allReady, !(LastEngineCheck > now.AddDays(-1))) : (false, false);
 
     /// <summary>The preset whose link pattern matches this URL's host, if any (first match wins).</summary>
     public Preset? PresetFor(string url) =>

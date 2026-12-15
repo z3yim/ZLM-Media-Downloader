@@ -1,6 +1,6 @@
 # ZLM Media Downloader — Third-Party Licenses
 
-Version 1.0 · Effective 2026-12-15
+Version 1.1 · Effective 2026-12-15
 Copyright © 2026 ZLM Software
 
 ZLM Media Downloader is free software under the MIT License (the LICENSE file in the app folder). It uses the components below. Each one stays under its own licence, and nothing in the app's Terms of Use limits the rights those licences give you. The full notices are in THIRD-PARTY-NOTICES.txt and the licenses folder, both in the app's installation folder.
@@ -29,4 +29,4 @@ The app downloads these programs directly from their official GitHub releases, c
 
 - **Microsoft.Data.Sqlite** (storage project and tests) — Copyright (c) .NET Foundation and Contributors. MIT License. https://github.com/dotnet/efcore
 
-ZLM Media Downloader · Third-Party Licenses · Version 1.0 · Copyright © 2026 ZLM Software
+ZLM Media Downloader · Third-Party Licenses · Version 1.1 · Copyright © 2026 ZLM Software

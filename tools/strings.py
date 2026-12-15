@@ -337,6 +337,7 @@ S = {
 "eng.updates": ("Updates are available", "تتوفر تحديثات"), "eng.needrepair": ("An engine is missing or damaged", "محرك مفقود أو تالف"),
 "eng.repair": ("Update and repair", "تحديث وإصلاح"), "eng.checking": ("Checking…", "جارٍ التحقق…"), "eng.installing": ("Installing {0}…", "جارٍ تثبيت {0}…"),
 "eng.failed": ("Could not update {0}: {1}", "تعذّر تحديث {0}: {1}"),
+"eng.autocheck": ("Check engines for updates automatically", "التحقق من تحديثات المحركات تلقائيًا"),
 "set.app": ("ZLM Media Downloader", "ZLM Media Downloader"), "set.version": ("Version {0}", "الإصدار {0}"), "set.checkupd": ("Check for updates", "التحقق من التحديثات"),
 "set.advanced": ("Advanced", "خيارات متقدمة"), "adv.proxy2": ("Proxy (optional)", "الوكيل Proxy (اختياري)"), "adv.rate": ("Speed limit, e.g. 5M (optional)", "حد السرعة، مثل 5M (اختياري)"),
 "adv.name": ("File name pattern", "نمط اسم الملف"), "adv.meta": ("Add title and details to the file", "إضافة العنوان والتفاصيل إلى الملف"),

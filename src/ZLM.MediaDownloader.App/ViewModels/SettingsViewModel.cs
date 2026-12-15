@@ -62,6 +62,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] public partial bool EmbedMetadata { get; set; }
     [ObservableProperty] public partial bool EmbedThumbnail { get; set; }
     [ObservableProperty] public partial bool Nightly { get; set; }
+    [ObservableProperty] public partial bool AutoEngines { get; set; }
     [ObservableProperty] public partial string? UpdateText { get; set; }
     [ObservableProperty] public partial bool IsCheckingUpdate { get; set; }
 
@@ -85,6 +86,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         Detect = s.ClipboardMonitor; ToTray = s.MinimizeToTray; NotifyFound = s.NotifyFound; NotifyDone = s.NotifyDone; NotifyFailed = s.NotifyFailed;
         Proxy = s.Proxy; RateLimit = s.RateLimit; Template = s.FileNameTemplate;
         EmbedMetadata = s.EmbedMetadata; EmbedThumbnail = s.EmbedThumbnail; Nightly = s.YtDlpChannel == "nightly";
+        AutoEngines = s.AutoUpdateEngines;
         _loading = false;
     }
 
@@ -100,6 +102,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             ClipboardMonitor = Detect, MinimizeToTray = ToTray, NotifyFound = NotifyFound, NotifyDone = NotifyDone, NotifyFailed = NotifyFailed,
             RateLimit = string.IsNullOrWhiteSpace(RateLimit) ? null : RateLimit.Trim(),
             FileNameTemplate = Template, EmbedMetadata = EmbedMetadata, EmbedThumbnail = EmbedThumbnail, YtDlpChannel = Nightly ? "nightly" : "stable",
+            AutoUpdateEngines = AutoEngines,
         });
         if (e.PropertyName == nameof(Language)) Loc.SetLanguage(Language);
         if (e.PropertyName is nameof(Design) or nameof(ThemeMode)) Theme.Apply();

@@ -1,6 +1,6 @@
 # ZLM Media Downloader — Privacy Policy
 
-Version 1.0 · Effective 2026-12-15
+Version 1.1 · Effective 2026-12-15
 Copyright © 2026 ZLM Software
 
 This policy explains what ZLM Media Downloader ("the app") does with data. It describes what the app's code does in this version. It was checked against the code before release.
@@ -18,8 +18,8 @@ Each connection below sends your IP address and normal web request details (such
 
 **Engine install and update (GitHub)**
 - What: the app asks api.github.com for the latest release of yt-dlp (github.com/yt-dlp/yt-dlp, or yt-dlp/yt-dlp-nightly-builds if you turned on nightly builds), FFmpeg/FFprobe (github.com/yt-dlp/FFmpeg-Builds) and Deno (github.com/denoland/deno), and downloads the file from github.com and GitHub's download servers. The user agent sent is "ZLM-Media-Downloader".
-- When: at start-up if an engine is missing or damaged; at most once a day, when no download is running, to look for engine updates; and when you choose "Update and repair" in Settings.
-- Can it be turned off: the engines are needed for downloading, so the app installs them when they are missing. This version has no switch for the daily engine check. If you do not want it, you can use the app offline, but downloading needs a connection anyway.
+- When: at start-up if an engine is missing or damaged; at most once a day, when no download is running, to look for engine updates; and when you choose "Update and repair" in Settings. The first two happen only while "Check engines for updates automatically" is on (it is on by default).
+- Can it be turned off: yes. In Settings, under "Download engines", turn off "Check engines for updates automatically". The app then does not check for, download or install engines by itself, not even a missing one. It connects for engines only when you choose "Update and repair" in Settings, or "Try again" on the start screen that appears when an engine is missing. The engines are needed for downloading.
 - GitHub's privacy statement: https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement
 
 **App updates (GitHub)**
@@ -76,4 +76,4 @@ When the app's data handling changes, this policy is updated with a new version 
 
 Questions about privacy: open an issue at https://github.com/z3yim/ZLM-Media-Downloader/issues (issues are public, so do not post personal details). Security problems: follow the security policy at https://github.com/z3yim/.github/blob/main/SECURITY.md.
 
-ZLM Media Downloader · Privacy Policy · Version 1.0 · Copyright © 2026 ZLM Software
+ZLM Media Downloader · Privacy Policy · Version 1.1 · Copyright © 2026 ZLM Software

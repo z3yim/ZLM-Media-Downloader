@@ -135,6 +135,31 @@ public class StorageTests
     }
 
     [Fact]
+    public void Automatic_engine_check_is_on_for_old_files_and_off_starts_nothing()
+    {
+        var paths = new AppPaths(TestDir.New());
+        var now = DateTimeOffset.UtcNow;
+        // a settings file from before the switch existed: the key is missing, so the check stays on
+        File.WriteAllText(paths.Settings, """{ "Language": "ar", "LastEngineCheck": null }""");
+        var old = new SettingsStore(paths).Load();
+        Assert.True(old.AutoUpdateEngines);
+        Assert.Equal((true, true), old.AutoEngineWork(allReady: false, now));
+        Assert.Equal((false, true), old.AutoEngineWork(allReady: true, now));
+        Assert.Equal((false, false), (old with { LastEngineCheck = now.AddHours(-2) }).AutoEngineWork(true, now)); // at most daily
+        Assert.Equal((false, true), (old with { LastEngineCheck = now.AddDays(-2) }).AutoEngineWork(true, now));
+
+        // off: no install of a missing engine and no update check, whatever the last check time
+        var store = new SettingsStore(paths);
+        store.Save(old with { AutoUpdateEngines = false });
+        var off = new SettingsStore(paths).Load();
+        Assert.False(off.AutoUpdateEngines);
+        Assert.Contains("\"AutoUpdateEngines\": false", File.ReadAllText(paths.Settings));
+        Assert.Equal((false, false), off.AutoEngineWork(allReady: false, now));
+        Assert.Equal((false, false), off.AutoEngineWork(allReady: true, now));
+        Assert.Equal((false, false), (off with { LastEngineCheck = now.AddDays(-30) }).AutoEngineWork(false, now));
+    }
+
+    [Fact]
     public void Job_store_saves_queries_and_never_stores_password()
     {
         var paths = new AppPaths(TestDir.New());

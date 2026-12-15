@@ -1,6 +1,6 @@
 # ZLM Media Downloader — شروط الاستخدام
 
-الإصدار 1.0 · تاريخ السريان 2026-12-15
+الإصدار 1.1 · تاريخ السريان 2026-12-15
 Copyright © 2026 ZLM Software
 
 تسري هذه الشروط على استخدامك تطبيق ZLM Media Downloader ("التطبيق") لنظام Windows، الصادر عن ZLM Software. يطلب منك التطبيق قبولها عند تشغيله أول مرة. وإن لم تقبلها يُغلق التطبيق دون أن يغيّر شيئًا، وعليك ألا تستخدمه.
@@ -77,4 +77,4 @@ Copyright © 2026 ZLM Software
 
 للأسئلة والملاحظات: افتح بلاغًا (issue) في https://github.com/z3yim/ZLM-Media-Downloader/issues. ولبلاغات الملكية الفكرية: استخدم نموذج "Intellectual property report" في الصفحة نفسها. ويُرجى عدم نشر بيانات شخصية في البلاغات العامة.
 
-ZLM Media Downloader · شروط الاستخدام · الإصدار 1.0 · Copyright © 2026 ZLM Software
+ZLM Media Downloader · شروط الاستخدام · الإصدار 1.1 · Copyright © 2026 ZLM Software

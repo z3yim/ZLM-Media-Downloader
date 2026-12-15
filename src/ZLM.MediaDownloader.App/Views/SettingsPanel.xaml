@@ -169,6 +169,7 @@
           <TextBlock Text="{Binding Engines.Status}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.AutomationId="EngineStatus"/>
         </DockPanel>
         <ProgressBar Height="3" Margin="0,6,0,0" Value="{Binding Engines.Progress}" Visibility="{Binding Engines.Busy, Converter={StaticResource Vis}}"/>
+        <CheckBox Margin="0,6,0,0" Content="{l:T eng.autocheck}" IsChecked="{Binding Settings.AutoEngines}" AutomationProperties.AutomationId="AutoEngines"/>
 
         <TextBlock Style="{StaticResource Label}" Text="{l:T set.app}"/>
         <DockPanel>
