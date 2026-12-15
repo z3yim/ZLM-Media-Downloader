@@ -4,29 +4,29 @@ ZLM Media Downloader · Terms version 1.1 · Copyright © 2026 ZLM Software
 
 ZLM Media Downloader is free: no price, no ads, no subscriptions and no paid features.
 
-ZLM Software thanks the authors and developers of every project below. ZLM Software does not claim ownership of any third-party component: each one belongs to its authors and stays under its own licence and copyright. Naming an author here is an acknowledgement only. It is not an endorsement by that author, and it is not a licence or a permission to redistribute. The full licence texts are in Third-Party Licenses.
+ZLM Software thanks the authors and developers of every project below. ZLM Software does not claim ownership of any third-party component: each one belongs to its authors and stays under its own licence and copyright. Naming an author here is an acknowledgement only. It is not an endorsement by that author, and it is not a licence or a permission to redistribute. The full licence texts are in the licences document of the Legal section.
 
 ## Engines and models
 
 ### yt-dlp (yt-dlp.exe, Windows release; stable, nightly or a pinned tag) latest at install time (2026.12.12 installed on the dev PC)
 - Authors: The yt-dlp contributors (a fork of youtube-dl, based on youtube-dlc)
 - Licence: Unlicense (source); GPL-3.0-or-later for the PyInstaller-bundled yt-dlp.exe as a combined work — <https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE>
-- Project: <https://github.com/yt-dlp/yt-dlp/blob/master/README.md#license>
-- In this app: downloaded from its source only when you choose to
+- Project: <https://github.com/yt-dlp/yt-dlp>
+- In this app: downloaded from its original source; not hosted by ZLM Software
 
 ### FFmpeg and FFprobe (yt-dlp/FFmpeg-Builds ffmpeg-master-latest-win64-gpl / winarm64-gpl) master-latest at install time (N-129978-g46e2524486-20261214 on the dev PC)
 - Authors: The FFmpeg developers; Windows builds by the yt-dlp FFmpeg-Builds project (BtbN)
 - Copyright: Copyright (c) 2000-2026 the FFmpeg developers
 - Licence: GPL-3.0-or-later — <https://github.com/FFmpeg/FFmpeg/blob/master/COPYING.GPLv3>
-- Project: <https://github.com/yt-dlp/FFmpeg-Builds/blob/master/variants/defaults-gpl.sh>
-- In this app: downloaded from its source only when you choose to
+- Project: <https://github.com/yt-dlp/FFmpeg-Builds>
+- In this app: downloaded from its original source; not hosted by ZLM Software
 
 ### Deno (deno.exe) latest at install time (v2.9.9 on the dev PC)
 - Authors: The Deno authors
 - Copyright: Copyright 2018-2026 the Deno authors
 - Licence: MIT — <https://github.com/denoland/deno/blob/main/LICENSE.md>
-- Project: <https://github.com/denoland/deno/blob/main/LICENSE.md>
-- In this app: downloaded from its source only when you choose to
+- Project: <https://github.com/denoland/deno>
+- In this app: downloaded from its original source; not hosted by ZLM Software
 
 ## Libraries and runtimes
 
@@ -34,7 +34,7 @@ ZLM Software thanks the authors and developers of every project below. ZLM Softw
 - Authors: .NET Foundation and contributors (Microsoft .NET runtime and WPF teams)
 - Copyright: Copyright (c) .NET Foundation and Contributors
 - Licence: MIT — <https://github.com/dotnet/runtime/blob/v10.0.16/LICENSE.TXT>
-- Project: <https://github.com/dotnet/core/blob/main/LICENSE.TXT>
+- Project: <https://github.com/dotnet/core>
 - In this app: included in the installer
 
 ### .NET runtime files under the .NET Library License (coreclr.dll, Microsoft.DiaSymReader.Native.amd64.dll, PresentationNative_cor3.dll, vcruntime140_cor3.dll, wpfgfx_cor3.dll) 10.0.16
@@ -55,7 +55,7 @@ ZLM Software thanks the authors and developers of every project below. ZLM Softw
 - Authors: .NET Foundation and Contributors (.NET Community Toolkit)
 - Copyright: Copyright © .NET Foundation and Contributors
 - Licence: MIT — <https://github.com/CommunityToolkit/dotnet/blob/v8.4.2/License.md>
-- Project: <https://github.com/CommunityToolkit/dotnet/blob/main/License.md>
+- Project: <https://github.com/CommunityToolkit/dotnet>
 - In this app: included in the installer
 
 ### Inno Setup setup and uninstall runtime (inside ZLM-Media-Downloader-<ver>-setup.exe) 6.7.3 (Inno Setup 6 on the build PC, 2026-12-15)
@@ -78,14 +78,14 @@ ZLM Software thanks the authors and developers of every project below. ZLM Softw
 - Authors: Thomas Jockin and Nadine Chahine (The Readex Pro Project Authors)
 - Copyright: Copyright 2018 The Readex Pro Project Authors (https://github.com/ThomasJockin/readexpro), with Reserved Font Name “RevReading Lexend”.
 - Licence: OFL-1.1 — <https://github.com/ThomasJockin/readexpro/blob/master/OFL.txt>
-- Project: <https://github.com/ThomasJockin/readexpro/blob/master/OFL.txt>
+- Project: <https://github.com/ThomasJockin/readexpro>
 - In this app: included in the installer
 
 ### IBM Plex Sans Arabic font (Regular, Medium, SemiBold) 1.101
 - Authors: IBM Corp.
 - Copyright: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
 - Licence: OFL-1.1 — <https://github.com/IBM/plex/blob/@ibm/plex-sans-arabic@1.1.0/packages/plex-sans-arabic/LICENSE.txt>
-- Project: <https://github.com/IBM/plex/blob/master/LICENSE.txt>
+- Project: <https://github.com/IBM/plex>
 - In this app: included in the installer
 
 ### Platform logos of YouTube, TikTok, Facebook and Instagram (removed 2026-12-15; the app shows the site names as plain text) none shipped
