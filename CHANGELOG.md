@@ -4,7 +4,16 @@ All notable changes to ZLM Media Downloader. Format: Keep a Changelog; versions:
 
 ## [1.1.4] - 2026-12-15
 
-Two fixes; the screen, designs, popup, engines and quality are unchanged.
+The three designs, popup, engines and quality are unchanged.
+
+### Added
+- Legal: Terms of Use, Privacy Policy, Disclaimer, Third-party licences and Credits & Acknowledgments (English, Arabic),
+  readable offline in Settings > Legal; the terms are accepted once at first start.
+- Settings: a switch to turn off the automatic engine check.
+
+### Changed
+- The four supported sites are shown by name, as text, instead of their logos: their brand terms do not allow a
+  downloader to use the logos.
 
 ### Fixed
 - Minimize next to the clock: with the option on, the close button (X) now hides the window next to the clock like the
