@@ -16,18 +16,26 @@ These Terms apply to your use of ZLM Media Downloader ("the app") for Windows, p
 - The app's own source code is published under the MIT License (the LICENSE file that comes with the app). These Terms do not take away anything the MIT License gives you.
 - yt-dlp, FFmpeg, Deno, the fonts and the other components keep their own licences (see Third-Party Licenses). Nothing in these Terms limits the rights those licences give you, including the rights under the GNU General Public License.
 
-## 3. Download only what you are allowed to download
+## 3. Microsoft components
+
+- The app includes unmodified files of the Microsoft .NET runtime. Six of them are licensed by Microsoft under its own terms, not under the MIT License: coreclr.dll, Microsoft.DiaSymReader.Native.amd64.dll, PresentationNative_cor3.dll, vcruntime140_cor3.dll and wpfgfx_cor3.dll under the Microsoft .NET Library License, and D3DCompiler_47_cor3.dll under the Microsoft Windows SDK License.
+- You may use these six files only as part of the app. You may not separate them from the app, modify them, reverse engineer, decompile or disassemble them (except where applicable law expressly permits it), or redistribute them on their own.
+- Microsoft gives no warranty for the app and does not provide support for it.
+- Links to both licences are in Third-Party Licenses (in the app under Settings, Legal). The .NET licence and notices files are in the licenses folder in the app's installation folder.
+- This section does not limit your rights under section 11 (Your legal rights), or the rights that the MIT License and the other open-source licences give you.
+
+## 4. Download only what you are allowed to download
 
 - Use the app only for content that you own, that you have the rights holder's permission to download, that is offered under a licence that allows downloading, or that is in the public domain.
 - Under copyright law, including Federal Decree-Law No. 38 of 2021 on Copyrights and Neighbouring Rights in the United Arab Emirates, it is generally the rights holder who decides whether a work may be copied. Some laws allow a single private copy only in narrow cases. ZLM Software does not say that any particular download is lawful. Whether you may download something depends on the content, its licence, the platform's terms and the law where you live.
 - You alone are responsible for what you download and for what you do with it afterwards.
 
-## 4. Follow each platform's terms
+## 5. Follow each platform's terms
 
 - Many platforms' terms of service allow downloading only through their own features, or not at all. You are responsible for reading and following the terms of every site you download from.
 - A platform may limit or close your account if you break its terms. ZLM Software is not responsible for that.
 
-## 5. Things you must not do
+## 6. Things you must not do
 
 - Get past DRM, encryption, copy protection or any other technical protection measure, or try to make the app or its engines do so. The app does not support protected content and is not designed to break such protection.
 - Get past paywalls, subscriptions, rentals, purchases, passwords, geographic limits or private-content settings that you do not have legitimate access to.
@@ -37,43 +45,43 @@ These Terms apply to your use of ZLM Media Downloader ("the app") for Windows, p
 - Download or spread unlawful content, or use the app to harass people or to collect other people's personal data.
 - Overload or disrupt a website, for example with automated mass downloading that its terms do not allow.
 
-## 6. Browser cookies
+## 7. Browser cookies
 
 - Some content can be seen only when you are signed in. In that case the app offers "Use my browser's sign-in". Nothing is read until you choose a browser and allow it, and the permission applies to that one link only.
 - Use this only with your own browser and your own account, and only for content you are allowed to download. How the app handles cookies is described in the Privacy Policy.
 
-## 7. Engines and updates
+## 8. Engines and updates
 
 - The app installs yt-dlp, FFmpeg/FFprobe and Deno from their official GitHub releases and checks each file against its published SHA-256 checksum. These engines are made by third parties. ZLM Software does not control how they behave, and websites change often, so a download may stop working until an engine is updated.
 - App updates are checked only when you choose "Check for updates". The app installs an update only after you agree, and only when its SHA-256 checksum and the ZLM Software signature are valid.
 
-## 8. No warranty
+## 9. No warranty
 
 The app is free software and is provided "as is". To the maximum extent permitted by applicable law, ZLM Software gives no warranty that the app will work without errors, that a particular site or format will work, or that it fits a particular purpose. Keep backups of files that matter to you.
 
-## 9. Limitation of liability
+## 10. Limitation of liability
 
 - To the maximum extent permitted by applicable law, ZLM Software is not liable for indirect or consequential loss, lost data or lost profit arising from the use of the app.
 - ZLM Software is not liable for damage caused by misuse of the app, by use contrary to these Terms or to the app's instructions, or by the content you choose to download.
 - Nothing in these Terms excludes or limits liability for fraud, for gross negligence, or for anything else that cannot be excluded or limited by law.
 
-## 10. Your legal rights
+## 11. Your legal rights
 
 To the maximum extent permitted by applicable law; nothing in these Terms limits rights that cannot be waived or excluded under applicable law, including the consumer protection laws of the United Arab Emirates, such as Federal Law No. 15 of 2020 on Consumer Protection. Nothing in these Terms stops you from contacting the competent authorities, including consumer protection authorities, or going to the competent courts.
 
-## 11. Ending use
+## 12. Ending use
 
 You may stop using the app and uninstall it at any time. The uninstaller asks whether to delete the app's settings and engines, and it never deletes the media files you downloaded. If you break these Terms, your permission to use the app under these Terms ends. The rights that the MIT License and the GNU General Public License give you are governed by those licences.
 
-## 12. Changes to these Terms
+## 13. Changes to these Terms
 
 ZLM Software may change these Terms only by publishing a new version with a new version number and date. The current version is always available in the app under Settings, Legal. If a change affects your rights or obligations, the major version number goes up (for example from 1.x to 2.0) and the app asks you to accept the new Terms before you continue.
 
-## 13. Governing law
+## 14. Governing law
 
 These Terms are governed by the laws of the United Arab Emirates, without affecting the mandatory consumer protection rules of the country where you live. These Terms are available in Arabic and English. If the two versions differ, the meaning that is more favourable to you applies.
 
-## 14. Contact
+## 15. Contact
 
 Questions or concerns: open an issue at https://github.com/z3yim/ZLM-Media-Downloader/issues. Intellectual property reports: use the "Intellectual property report" form in the same place. Please do not post personal details in public issues.
 
