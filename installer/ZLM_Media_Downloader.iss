@@ -1,5 +1,6 @@
 ﻿; ZLM Media Downloader installer (Inno Setup 6).
-; Build:  ISCC.exe installer\ZLM_Media_Downloader.iss   (after: dotnet publish ... -o artifacts\publish\win-x64)
+; Build:  installer\build.ps1 (test build, output in a scratch folder)  or  installer\build.ps1 -Final (artifacts\)
+;         By hand: ISCC.exe installer\ZLM_Media_Downloader.iss   (after: dotnet publish ... -o artifacts\publish\win-x64)
 ; The app is self-contained (.NET runtime included). Engines (yt-dlp, FFmpeg, Deno) are not bundled:
 ; the app downloads them from their official releases on first use.
 
@@ -11,6 +12,17 @@
 #define AppExe "ZLMMediaDownloader.exe"
 #ifndef Publish
   #define Publish "..\artifacts\publish\win-x64"
+#endif
+; OutDir can be overridden too (/DOutDir=<folder>); test builds use a scratch folder, never artifacts\.
+#ifndef OutDir
+  #define OutDir "..\artifacts"
+#endif
+#define OutName "ZLM-Media-Downloader-" + AppVersion + "-setup"
+; An installer is never overwritten: ISCC deletes an existing output file when compiling starts (even with /O-),
+; so the preprocessor refuses first. Raise the version or build into another folder.
+#define OutFile (Pos(":", OutDir) > 0 || Copy(OutDir, 1, 2) == "\\" ? OutDir : AddBackslash(SourcePath) + OutDir) + "\" + OutName + ".exe"
+#if FileExists(OutFile)
+  #error The installer already exists and is never overwritten. Raise AppVersion or use /DOutDir=<another folder>.
 #endif
 
 [Setup]
@@ -38,8 +50,8 @@ SetupIconFile=..\assets\brand\zlm.ico
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
 WizardStyle=modern
-OutputDir=..\artifacts
-OutputBaseFilename=ZLM-Media-Downloader-{#AppVersion}-setup
+OutputDir={#OutDir}
+OutputBaseFilename={#OutName}
 Compression=lzma2/ultra64
 SolidCompression=yes
 ; Same name as the app's single-instance mutex: setup and uninstall wait until the app is closed
