@@ -12,21 +12,21 @@ ZLM Software thanks the authors and developers of every project below. ZLM Softw
 - Authors: The yt-dlp contributors (a fork of youtube-dl, based on youtube-dlc)
 - Licence: Unlicense (source); GPL-3.0-or-later for the PyInstaller-bundled yt-dlp.exe as a combined work — <https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE>
 - Project: <https://github.com/yt-dlp/yt-dlp>
-- In this app: downloaded from its original source; not hosted by ZLM Software
+- In this app: downloaded from a public source; ZLM Software does not host it
 
 ### FFmpeg and FFprobe (yt-dlp/FFmpeg-Builds ffmpeg-master-latest-win64-gpl / winarm64-gpl) master-latest at install time (N-129978-g46e2524486-20261214 on the dev PC)
 - Authors: The FFmpeg developers; Windows builds by the yt-dlp FFmpeg-Builds project (BtbN)
 - Copyright: Copyright (c) 2000-2026 the FFmpeg developers
 - Licence: GPL-3.0-or-later — <https://github.com/FFmpeg/FFmpeg/blob/master/COPYING.GPLv3>
 - Project: <https://github.com/yt-dlp/FFmpeg-Builds>
-- In this app: downloaded from its original source; not hosted by ZLM Software
+- In this app: downloaded from a public source; ZLM Software does not host it
 
 ### Deno (deno.exe) latest at install time (v2.9.9 on the dev PC)
 - Authors: The Deno authors
 - Copyright: Copyright 2018-2026 the Deno authors
 - Licence: MIT — <https://github.com/denoland/deno/blob/main/LICENSE.md>
 - Project: <https://github.com/denoland/deno>
-- In this app: downloaded from its original source; not hosted by ZLM Software
+- In this app: downloaded from a public source; ZLM Software does not host it
 
 ## Libraries and runtimes
 
