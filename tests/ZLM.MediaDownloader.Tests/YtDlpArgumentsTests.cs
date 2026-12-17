@@ -118,4 +118,31 @@ public class YtDlpArgumentsTests
         Assert.Equal("1", After(a, "--concurrent-fragments"));
         Assert.Equal("2M", After(a, "--limit-rate"));
     }
+    [Fact]
+    public void Download_starts_from_the_analysis_json_only_while_that_file_exists()
+    {
+        var json = Path.Combine(Path.GetTempPath(), $"zlm-test-{Guid.NewGuid():N}.info.json");
+        File.WriteAllText(json, "{}");
+        try
+        {
+            var a = YtDlpArguments.ForDownload(Req() with { InfoJsonPath = json }, Eng);
+            Assert.Equal(json, a[^1]);
+            Assert.Equal("--load-info-json", a[^2]);
+            Assert.DoesNotContain("--", a);                       // no link: yt-dlp does not read the site again
+            Assert.Contains("--concurrent-fragments", a);          // same download options as from the link
+        }
+        finally { File.Delete(json); }
+        var b = YtDlpArguments.ForDownload(Req() with { InfoJsonPath = json }, Eng); // file gone: from the link
+        Assert.Equal("--", b[^2]);
+        Assert.DoesNotContain("--load-info-json", b);
+        Assert.Throws<ArgumentException>(() => YtDlpArguments.ForDownload(Req("file:///C:/x") with { InfoJsonPath = json }, Eng));
+    }
+
+    [Fact]
+    public void A_dropped_connection_is_waited_out_with_growing_pauses()
+    {
+        var a = YtDlpArguments.ForDownload(Req(), Eng).ToList();
+        var sleeps = a.Select((v, i) => (v, i)).Where(x => x.v == "--retry-sleep").Select(x => a[x.i + 1]).ToList();
+        Assert.Equal(["http:exp=1:30", "fragment:exp=1:30"], sleeps);
+    }
 }

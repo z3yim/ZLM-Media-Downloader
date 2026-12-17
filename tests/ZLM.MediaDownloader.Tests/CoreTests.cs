@@ -42,6 +42,8 @@ public class ClassifierAndParsingTests
         Assert.True(ErrorClassifier.IsTransient(ErrorCode.Network));
         Assert.False(ErrorClassifier.IsTransient(ErrorCode.DiskFull));
         Assert.False(ErrorClassifier.IsTransient(ErrorCode.Private));
+        Assert.Equal(ErrorCode.NoAudio, ErrorClassifier.Classify(["ERROR: Postprocessing: WARNING: unable to obtain file audio codec with ffprobe"]));
+        Assert.False(ErrorClassifier.IsTransient(ErrorCode.NoAudio)); // a silent video stays silent: no automatic retry
     }
 
     [Fact]

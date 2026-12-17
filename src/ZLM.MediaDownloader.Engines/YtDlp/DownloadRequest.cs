@@ -41,4 +41,9 @@ public sealed record DownloadRequest
     /// <summary>YYYYMMDD: skip items uploaded before this date (channels and playlists).</summary>
     public string? DateAfter { get; init; }
     public AdvancedOptions Advanced { get; init; } = new();
+    /// <summary>
+    /// yt-dlp JSON saved by the analysis (app temp folder): the download starts from it (--load-info-json) instead of reading
+    /// the site again. Same formats, same choice. Ignored when the file is gone; if the run fails, it runs again from the link.
+    /// </summary>
+    public string? InfoJsonPath { get; init; }
 }

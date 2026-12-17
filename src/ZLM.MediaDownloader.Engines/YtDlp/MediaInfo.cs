@@ -24,6 +24,13 @@ public sealed record MediaInfo(
     public bool HasUnwatermarkedVideo => Formats.Any(f => f.HasVideo && !f.Watermarked);
     public bool HasWatermarkedVariant => Formats.Any(f => f.Watermarked);
 
+    /// <summary>yt-dlp's own JSON for this media, so a download can start from it instead of reading the site again.</summary>
+    public string? Json { get; init; }
+    /// <summary>When <see cref="Json"/> was read; its stream links expire after a while.</summary>
+    public DateTimeOffset ReadAt { get; init; } = DateTimeOffset.UtcNow;
+    /// <summary>Read with the user's browser cookies: such JSON is never written to disk.</summary>
+    public bool WithCookies { get; init; }
+
     /// <summary>Best size estimate for best video+audio within maxHeight.</summary>
     public (long? Bytes, bool Estimate) EstimateSize(int? maxHeight, bool audioOnly, Func<MediaFormat, bool>? videoFilter = null)
     {

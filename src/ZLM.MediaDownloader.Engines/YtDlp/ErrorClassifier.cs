@@ -3,7 +3,7 @@ namespace ZLM.MediaDownloader.Engines.YtDlp;
 public enum ErrorCode
 {
     None, Unknown, Network, RateLimited, Private, LoginRequired, BotCheck, GeoBlocked, Unavailable, Unsupported,
-    Drm, DiskFull, EngineMissing, InvalidUrl, LiveNotSupported, FileMissing, Cancelled,
+    Drm, DiskFull, EngineMissing, InvalidUrl, LiveNotSupported, FileMissing, Cancelled, NoAudio,
 }
 
 /// <summary>Turns yt-dlp / ffmpeg error text into a typed code. Only codes we recognise get a specific message.</summary>
@@ -11,6 +11,7 @@ public static class ErrorClassifier
 {
     private static readonly (ErrorCode Code, string[] Needles)[] Rules =
     [
+        (ErrorCode.NoAudio, ["unable to obtain file audio codec"]), // ffprobe found no sound track to turn into audio
         (ErrorCode.DiskFull, ["No space left on device", "Errno 28", "not enough space on the disk", "There is not enough space"]),
         (ErrorCode.BotCheck, ["confirm you're not a bot", "confirm you’re not a bot", "Sign in to confirm"]),
         (ErrorCode.Private, ["Private video", "This video is private", "is private", "private account"]),

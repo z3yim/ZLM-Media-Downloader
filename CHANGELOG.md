@@ -2,6 +2,28 @@
 
 All notable changes to ZLM Media Downloader. Format: Keep a Changelog; versions: SemVer.
 
+## [1.1.6] - 2026-12-17
+
+Performance and stability update. The three designs, the sites, quality, formats, engines and updates are unchanged.
+
+### Changed
+- A copied link's popup now appears at once (about 0.15-0.3 s instead of 2.6-6.5 s) with "Reading the link..." and
+  fills in when the link has been read. Closing it, or a newer link pushing it out, stops the reading; at most four
+  links are read at a time.
+- A download starts from the details already read instead of reading the site a second time: YouTube starts about
+  1.6 s after the click instead of 5-17 s. If those details have expired, it reads the link again by itself.
+- A link pasted into the box is read at once; typing still waits until you stop.
+- Next to the clock the app gives back the memory of the hidden window (working set about 26-40 MB instead of 145-160 MB).
+- A dropped connection is waited out with growing pauses (1, 2, 4 ... 30 s) and the part already downloaded is kept.
+
+### Fixed
+- Copying the same link again after its popup closed showed nothing until another link was copied.
+- After a failed download the main screen now offers Try again, which repeats the same download (link, kind, quality,
+  format). A failed download's popup stays until you retry or close it; Try again works next to the clock.
+- More than four popups could be shown at once during many quick copies.
+- A video without sound, downloaded as audio, now says so clearly instead of "Something went wrong".
+- The network error no longer says it will retry by itself when it has stopped retrying.
+
 ## [1.1.5] - 2026-12-15
 
 Visual update only; downloads, engines, quality, updates, the popup and Minimize next to the clock are unchanged.

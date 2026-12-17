@@ -44,10 +44,14 @@ public static class YtDlpArguments
             "--paths", r.OutputDirectory,
             "--output", string.IsNullOrWhiteSpace(r.OutputTemplate) ? DefaultTemplate : r.OutputTemplate,
             "--retries", r.Retries.ToString(), "--fragment-retries", r.Retries.ToString(),
+            // a dropped connection: wait 1, 2, 4 … 30 s between tries (about 3 minutes in all) instead of failing within seconds;
+            // the part already downloaded is kept and the download goes on from there
+            "--retry-sleep", "http:exp=1:30", "--retry-sleep", "fragment:exp=1:30",
             // yt-dlp applies --limit-rate per fragment thread, so a speed limit only holds with one thread
             "--concurrent-fragments", (string.IsNullOrWhiteSpace(r.RateLimit) ? Math.Clamp(r.FragmentConcurrency, 1, 16) : 1).ToString(),
             r.NoPlaylist ? "--no-playlist" : "--yes-playlist",
         ]);
+        var fromInfo = r.InfoJsonPath is { } info && File.Exists(info);
         if (engines.TempDirectory is { } temp) a.AddRange(["--paths", "temp:" + temp]);
 
         var wm = r.PreferNoWatermark ? "[format_note!*=watermark]" : "";
@@ -99,7 +103,9 @@ public static class YtDlpArguments
 
         AddAdvanced(a, r.Advanced, r.Kind);
         AddNetwork(a, r.RateLimit, r.Proxy, r.ForceIpVersion, r.CookiesFromBrowser, r.VideoPassword);
-        a.AddRange(["--", uri.AbsoluteUri]);
+        // the analysis already read the site: start from its JSON (the link is checked above all the same)
+        if (fromInfo) a.AddRange(["--load-info-json", r.InfoJsonPath!]);
+        else a.AddRange(["--", uri.AbsoluteUri]);
         return a;
     }
 

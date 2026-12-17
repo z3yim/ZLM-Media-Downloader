@@ -27,10 +27,12 @@ public sealed class Companion : IDisposable
     private readonly Tray _tray;
     private readonly CancellationTokenSource _stop = new();
     private readonly List<Popup> _popups = [];       // oldest first, stacked from the taskbar up
-    private readonly HashSet<string> _reading = [];  // links being read right now
     private readonly HashSet<long> _ours = [];       // downloads whose popup was closed while they ran
     private bool _listening;
     private string? _last;
+    private DateTime _lastAt;
+    /// <summary>Some apps report one copy two or three times; a link copied again after this is a new request.</summary>
+    private static readonly TimeSpan SameCopy = TimeSpan.FromSeconds(2);
     private IntPtr _monitor;
 
     public Companion(MainWindow win, MainViewModel vm)
@@ -86,43 +88,62 @@ public sealed class Companion : IDisposable
     private async void OnClipboard()
     {
         if (!_listening || App.Exiting) return;
+        var took = System.Diagnostics.Stopwatch.StartNew();
         string? text = null;
         for (var i = 0; i < 5 && text is null; i++)
         {
             try { text = Clipboard.ContainsText() ? Clipboard.GetText() : ""; } // pictures and files are not text: ignored
-            catch (COMException) { await Task.Delay(60); } // the copying app still holds the clipboard
+            catch (COMException) { await Task.Delay(30); } // the copying app still holds the clipboard
         }
         var url = UrlText.Copied(text);
-        if (url is null || url == _last) return;
+        if (url is null) return;
+        var now = DateTime.UtcNow;
+        if (url == _last && now - _lastAt < SameCopy) return; // the same copy, reported again
         _last = url;
+        _lastAt = now;
         var screen = _vm.Screen;
-        if (url == screen.ShownLink || url == screen.Url.Trim() || _reading.Contains(url) || _popups.Any(p => p.Vm.Url == url)) return;
-        if (Services.S.NotifyFound) await FindAsync(url);
+        if (url == screen.ShownLink || url == screen.Url.Trim() || _popups.Any(p => p.Vm.Url == url && !p.IsLeaving)) return; // already offered
+        if (Services.S.NotifyFound) Find(url, took);
         else if (!screen.IsBusy) screen.TakeLink(url); // no popups: it waits on the screen
     }
 
-    /// <summary>Reads the link in the background and offers it in a popup; a running download is left alone.</summary>
-    private async Task FindAsync(string url)
+    /// <summary>
+    /// Shows the popup at once and reads the link behind it; the popup fills in when the link is read. Closing the popup
+    /// (or a newer link pushing it out) stops the reading. A link read in the last minutes is not read again.
+    /// </summary>
+    private async void Find(string url, System.Diagnostics.Stopwatch took)
     {
         if (!EngineCare.Ready) return;
+        var vm = new PopupViewModel(url);
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
+        var popup = Show(vm, cts);
+        popup.ContentRendered += (_, _) => FileLog.Info($"Copied link: recognised in {took.ElapsedMilliseconds} ms… popup drawn");
         MediaInfo info;
-        _reading.Add(url);
         try
         {
             var s = Services.S;
-            info = await Task.Run(() => Services.YtDlp.AnalyzeAsync(url, _stop.Token, s.Proxy, s.ForceIpVersion, null));
+            info = MediaCache.Get(url) ?? await Task.Run(() => Services.YtDlp.AnalyzeAsync(url, cts.Token, s.Proxy, s.ForceIpVersion, null));
+            MediaCache.Put(url, info);
+            FileLog.Info($"Copied link read in {took.ElapsedMilliseconds} ms");
         }
-        catch (Exception e) when (e is AnalyzeException or OperationCanceledException or System.ComponentModel.Win32Exception or IOException or System.Text.Json.JsonException)
+        catch (OperationCanceledException) { return; } // the popup went away
+        catch (Exception e) when (e is AnalyzeException or System.ComponentModel.Win32Exception or IOException or System.Text.Json.JsonException)
         {
             FileLog.Info($"Copied link not read ({(e as AnalyzeException)?.Code.ToString() ?? e.GetType().Name})");
+            if (cts.IsCancellationRequested || App.Exiting) return;
+            vm.Fail(e is AnalyzeException a ? Ui.ErrorText(a.Code, a.Message) : Loc.F("err.engine", e.Message));
             if (ScreenFree && e is AnalyzeException) _vm.Screen.TakeLink(url); // the open screen says why, and offers cookies
             return;
         }
-        finally { _reading.Remove(url); }
-        if (App.Exiting || _popups.Any(p => p.Vm.Url == url)) return;
-        if (info.IsPlaylist) { if (ScreenFree) _vm.Screen.TakeLink(url); return; } // the screen asks for one video
+        if (cts.IsCancellationRequested || App.Exiting) return;
+        if (info.IsPlaylist)
+        {
+            vm.Fail(Loc.T("ui.playlist"));
+            if (ScreenFree) _vm.Screen.TakeLink(url); // the screen asks for one video
+            return;
+        }
         if (ScreenFree) _vm.Screen.Show(url, info); // already read: not read again
-        Show(new PopupViewModel(url, info));
+        vm.Fill(info);
     }
 
     private void Finished(DownloadJob j)
@@ -134,11 +155,12 @@ public sealed class Companion : IDisposable
             Show(new PopupViewModel(j));
     }
 
-    private void Show(PopupViewModel vm)
+    private Popup Show(PopupViewModel vm, CancellationTokenSource? reading = null)
     {
         if (_popups.Count == 0 && GetCursorPos(out var at)) _monitor = MonitorFromPoint(at, MONITOR_DEFAULTTOPRIMARY); // the screen the user works on
-        if (_popups.Count >= MaxPopups) _popups.FirstOrDefault(p => p.Vm.State != PopupState.Working)?.Dismiss();
+        if (_popups.Count(p => !p.IsLeaving) >= MaxPopups) _popups.FirstOrDefault(p => !p.IsLeaving && p.Vm.State != PopupState.Working)?.Dismiss();
         var p = new Popup(vm);
+        if (reading is not null) p.Leaving += () => { try { reading.Cancel(); } catch (ObjectDisposedException) { } }; // gone: stop reading its link
         vm.OpenRequested += OnOpen;
         // onto the right screen before it is drawn, so it takes that screen's scale
         p.SourceInitialized += (_, _) => { var w = Work(); SetWindowPos(p.Handle, HWND_TOPMOST, w.Left, w.Top, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE); };
@@ -155,6 +177,7 @@ public sealed class Companion : IDisposable
         };
         _popups.Add(p);
         p.Show();
+        return p;
     }
 
     private void OnOpen(PopupViewModel vm)

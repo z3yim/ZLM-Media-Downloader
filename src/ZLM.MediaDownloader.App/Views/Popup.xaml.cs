@@ -27,10 +27,15 @@ public partial class Popup : Window
         vm.CloseRequested += Dismiss;
         MouseEnter += (_, _) => _hide.Stop();
         MouseLeave += (_, _) => Arm();
-        Closed += (_, _) => { _hide.Stop(); vm.Detach(); };
+        Closed += (_, _) => { _hide.Stop(); vm.Detach(); if (!_leaving) { _leaving = true; Leaving?.Invoke(); } };
     }
 
     public PopupViewModel Vm { get; }
+
+    /// <summary>On its way out (fading) or closed.</summary>
+    public bool IsLeaving => _leaving;
+    /// <summary>Raised once, when the popup starts to leave or is closed.</summary>
+    public event Action? Leaving;
     public IntPtr Handle => new WindowInteropHelper(this).Handle;
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -39,11 +44,12 @@ public partial class Popup : Window
         SetWindowLongPtr(Handle, GWL_EXSTYLE, GetWindowLongPtr(Handle, GWL_EXSTYLE) | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW);
     }
 
-    /// <summary>The 15 seconds start again; they do not run while a download runs or the mouse is over the popup.</summary>
+    /// <summary>The 15 seconds start again; they do not run while the link is read, a download runs or failed, or the mouse is over the popup.</summary>
     private void Arm()
     {
         _hide.Stop();
-        if (!_leaving && Vm.State != PopupState.Working && !IsMouseOver) _hide.Start();
+        // a failed download stays until the user retries or closes it; a link that could not be read still leaves
+        if (!_leaving && Vm.State is not (PopupState.Working or PopupState.Reading) && !(Vm.State == PopupState.Failed && Vm.Job is not null) && !IsMouseOver) _hide.Start();
     }
 
     public void Reveal()
@@ -59,6 +65,7 @@ public partial class Popup : Window
     {
         if (_leaving) return;
         _leaving = true;
+        Leaving?.Invoke();
         _hide.Stop();
         if (!SystemParameters.ClientAreaAnimation || !IsLoaded) { Close(); return; }
         var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(170));

@@ -8,7 +8,8 @@ using ZLM.MediaDownloader.Localization;
 
 namespace ZLM.MediaDownloader.App.ViewModels;
 
-public enum PopupState { Found, Working, Done, Failed }
+/// <summary>Reading: shown the moment a link is copied, filled in when yt-dlp has read it.</summary>
+public enum PopupState { Found, Working, Done, Failed, Reading }
 
 /// <summary>
 /// One desktop popup: a copied link that was read in the background (Download video | Download audio → progress →
@@ -16,19 +17,36 @@ public enum PopupState { Found, Working, Done, Failed }
 /// </summary>
 public sealed partial class PopupViewModel : ObservableObject
 {
-    private readonly MediaInfo? _info;
+    private MediaInfo? _info;
 
-    /// <summary>A copied link, read and ready to download.</summary>
-    public PopupViewModel(string url, MediaInfo info)
+    /// <summary>A copied link, shown at once while it is read in the background (<see cref="Fill"/> or <see cref="Fail"/>).</summary>
+    public PopupViewModel(string url)
+    {
+        Url = url;
+        PlatformId = Platform.Detect(url).Id;
+        Title = Loc.T("ui.reading");
+        Facts = Parts(Platform.ById(PlatformId).Name);
+        State = PopupState.Reading;
+    }
+
+    /// <summary>The copied link has been read: ready to download.</summary>
+    public void Fill(MediaInfo info)
     {
         _info = info;
-        Url = url;
-        var f = ScreenViewModel.Facts(info, url);
+        var f = ScreenViewModel.Facts(info, Url);
         Title = f.Title;
         ThumbnailUrl = f.ThumbnailUrl;
-        PlatformId = f.PlatformId;
         Facts = Parts(Platform.ById(f.PlatformId).Name, f.ResolutionText, f.FpsText, f.SizeText);
         Note = f.CompatNote;
+        State = PopupState.Found;
+    }
+
+    /// <summary>The copied link could not be read.</summary>
+    public void Fail(string text)
+    {
+        Title = Url;
+        ErrorText = text;
+        State = PopupState.Failed;
     }
 
     /// <summary>A download that finished or failed while nobody was looking.</summary>
@@ -38,15 +56,16 @@ public sealed partial class PopupViewModel : ObservableObject
         Title = job.Title ?? Path.GetFileName(job.OutputPath) ?? job.Request.Url;
         ThumbnailUrl = job.ThumbnailUrl;
         PlatformId = Platform.Detect(job.Request.Url).Id;
+        State = PopupState.Working;
         Facts = Parts(Platform.ById(PlatformId).Name);
         Job = job;
     }
 
     public string Url { get; }
-    public string Title { get; }
-    public string? ThumbnailUrl { get; }
     public string PlatformId { get; }
-    public IReadOnlyList<string> Facts { get; }
+    [ObservableProperty] public partial string Title { get; set; }
+    [ObservableProperty] public partial string? ThumbnailUrl { get; set; }
+    [ObservableProperty] public partial IReadOnlyList<string> Facts { get; set; }
 
     public event Action? CloseRequested;
     public event Action<PopupViewModel>? OpenRequested;
@@ -63,6 +82,10 @@ public sealed partial class PopupViewModel : ObservableObject
     [ObservableProperty] public partial string? ErrorText { get; set; }
 
     public MediaInfo? Info => _info;
+
+    /// <summary>The bar moves only while the link is read (a hidden moving bar would still cost CPU).</summary>
+    public bool IsReading => State == PopupState.Reading;
+    partial void OnStateChanged(PopupState value) => OnPropertyChanged(nameof(IsReading));
 
     private static string[] Parts(params string?[] parts) => parts.Where(p => !string.IsNullOrEmpty(p)).Select(p => p!).ToArray();
 
@@ -129,15 +152,8 @@ public sealed partial class PopupViewModel : ObservableObject
     [RelayCommand]
     private void Retry()
     {
-        if (Job is not { } old) return;
-        try
-        {
-            Job = Services.Queue.Enqueue(old.Request, j =>
-            {
-                j.Title = old.Title; j.Uploader = old.Uploader; j.ThumbnailUrl = old.ThumbnailUrl; j.Duration = old.Duration;
-                j.MediaId = old.MediaId; j.FormatLabel = old.FormatLabel;
-            });
-        }
+        if (Job is not { IsFinished: true } old || State != PopupState.Failed) return; // one retry per failure: no second download
+        try { Job = ScreenViewModel.Requeue(old); }
         catch (ArgumentException e) { ErrorText = e.Message; }
     }
 

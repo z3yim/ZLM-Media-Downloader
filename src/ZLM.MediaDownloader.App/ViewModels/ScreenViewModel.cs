@@ -23,6 +23,9 @@ public sealed record MediaFacts(string Title, string? Uploader, string? Thumbnai
 public sealed partial class ScreenViewModel : ObservableObject
 {
     private readonly DispatcherTimer _debounce = new() { Interval = TimeSpan.FromMilliseconds(350) };
+    private int _typed; // length of the link box text at the last change
+    private bool _taking;
+    private DownloadJob? _failed; // the screen's last download, when it failed
     private CancellationTokenSource? _cts;
     private string? _analyzed;      // the link the shown media belongs to
     private string? _cookies;       // browser name, only after the user chose it for this link
@@ -88,6 +91,9 @@ public sealed partial class ScreenViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(HasUrl));
         _debounce.Stop();
+        var pasted = value.Length - _typed > 1; // a paste lands as one change; typing comes a character at a time
+        _typed = value.Length;
+        if (_taking) return; // TakeLink reads it itself
         var links = UrlText.Extract(value);
         if (links.Count == 0)
         {
@@ -96,7 +102,8 @@ public sealed partial class ScreenViewModel : ObservableObject
             return;
         }
         if (links[0] == _analyzed && HasMedia) return; // same link: keep what is shown
-        _debounce.Start(); // typing or pasting: analyse once the text settles
+        if (pasted) { _ = AnalyzeAsync(); return; }
+        _debounce.Start(); // typing: analyse once the text settles
     }
 
     [RelayCommand]
@@ -119,7 +126,8 @@ public sealed partial class ScreenViewModel : ObservableObject
     public void TakeLink(string text)
     {
         _analyzed = null;
-        Url = text;
+        _taking = true;
+        try { Url = text; } finally { _taking = false; }
         _debounce.Stop();
         _ = AnalyzeAsync();
     }
@@ -131,7 +139,7 @@ public sealed partial class ScreenViewModel : ObservableObject
         _debounce.Stop();
         _cts?.Cancel();
         _cookies = null;
-        Job = null; Error = null; CanUseCookies = false; CanRetry = false;
+        Job = null; Error = null; CanUseCookies = false; CanRetry = false; _failed = null;
         _analyzed = url;
         _info = info;
         DescribeMedia();
@@ -147,14 +155,16 @@ public sealed partial class ScreenViewModel : ObservableObject
         _cts?.Cancel();
         var cts = _cts = new CancellationTokenSource();
         if (url != _analyzed) _cookies = null;
-        Error = null; CanUseCookies = false; CanRetry = false;
+        Error = null; CanUseCookies = false; CanRetry = false; _failed = null;
         Job = null; // a new link replaces the old one on screen; a running download keeps going
         State = ScreenState.Analyzing;
         try
         {
             var s = Services.S;
-            var info = await Task.Run(() => Services.YtDlp.AnalyzeAsync(url, cts.Token, s.Proxy, s.ForceIpVersion, _cookies));
+            var info = _cookies is null ? MediaCache.Get(url) : null; // read moments ago (a copied link's popup): not read again
+            info ??= await Task.Run(() => Services.YtDlp.AnalyzeAsync(url, cts.Token, s.Proxy, s.ForceIpVersion, _cookies));
             if (cts.IsCancellationRequested) return;
+            MediaCache.Put(url, info);
             if (info.IsPlaylist) { Fail(Loc.T("ui.playlist")); return; }
             _analyzed = url;
             _info = info;
@@ -183,7 +193,28 @@ public sealed partial class ScreenViewModel : ObservableObject
         State = ScreenState.Empty;
     }
 
-    [RelayCommand] private Task Retry() { _analyzed = null; return AnalyzeAsync(); }
+    [RelayCommand]
+    private Task Retry()
+    {
+        if (_failed is { IsFinished: true } f && State == ScreenState.Ready)
+        {
+            _failed = null;
+            CanRetry = false;
+            try { Job = Requeue(f); } catch (ArgumentException e) { Error = e.Message; return Task.CompletedTask; }
+            Error = null;
+            State = ScreenState.Working;
+            return Task.CompletedTask;
+        }
+        _analyzed = null;
+        return AnalyzeAsync();
+    }
+
+    /// <summary>A failed download again, as it was asked for (link, kind, quality, format, folder); what was already downloaded is kept and continued.</summary>
+    public static DownloadJob Requeue(DownloadJob old) => Services.Queue.Enqueue(old.Request, j =>
+    {
+        j.Title = old.Title; j.Uploader = old.Uploader; j.ThumbnailUrl = old.ThumbnailUrl; j.Duration = old.Duration;
+        j.MediaId = old.MediaId; j.FormatLabel = old.FormatLabel;
+    });
 
     [RelayCommand]
     private async Task UseCookiesAsync()
@@ -267,6 +298,7 @@ public sealed partial class ScreenViewModel : ObservableObject
             MaxHeight = s.DefaultMaxHeight, Container = s.DefaultContainer, AudioFormat = s.DefaultAudioFormat, AudioQuality = "0",
             Compatible = !audio && s.VideoCompatible,
             CookiesFromBrowser = cookies, NoPlaylist = true, PreferNoWatermark = true,
+            InfoJsonPath = cookies is null ? MediaCache.JsonFile(info) : null, // starts from the analysis instead of reading the site again
         };
         return Services.Queue.Enqueue(r, j =>
         {
@@ -303,6 +335,8 @@ public sealed partial class ScreenViewModel : ObservableObject
         {
             State = ScreenState.Ready; // the buttons come back so the user can try again
             Error = j.Status == JobStatus.Cancelled ? Loc.T("ui.cancelled") : Ui.ErrorText(j.Error, j.ErrorText);
+            _failed = j.Status == JobStatus.Failed ? j : null; // Retry repeats this download: same link, kind and quality
+            CanRetry = _failed is not null;
             CanUseCookies = j.Error is ErrorCode.LoginRequired or ErrorCode.BotCheck or ErrorCode.Private && _cookies is null;
         }
     }

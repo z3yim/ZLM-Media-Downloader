@@ -1,6 +1,6 @@
 # ZLM Media Downloader — Privacy Policy
 
-Version 1.1 · Effective 2026-12-15
+Version 1.2 · Effective 2026-12-17
 Copyright © 2026 ZLM Software
 
 This policy explains what ZLM Media Downloader ("the app") does with data. It describes what the app's code does in this version. It was checked against the code before release.
@@ -54,7 +54,7 @@ All app data is in one folder: %LOCALAPPDATA%\ZLM Media Downloader (a test copy 
 - settings.json: your settings, such as language, theme, download folder, formats, proxy if you set one, and the version and time you accepted these terms (legal_accepted_version and legal_accepted_at). It contains no passwords or cookies.
 - engines: the installed yt-dlp, FFmpeg/FFprobe and Deno, plus the previous version of each for rollback.
 - logs: a daily log of what the app did, with passwords, tokens and cookies masked. Logs are deleted when the app closes and again at the next start.
-- cache and temp: thumbnails, yt-dlp's cache, unfinished downloads and downloaded update installers. They are deleted when the app closes and again at the next start.
+- cache and temp: thumbnails, yt-dlp's cache, unfinished downloads, downloaded update installers, and the media details yt-dlp read for a link you download (so the download does not read the website again; never kept when browser cookies were used). They are deleted when the app closes and again at the next start.
 - Download list: the list of downloads is kept in memory for the current session only and is not saved to disk. A history database left by version 1.0 (zlm.db) is deleted.
 - Your downloads: saved in the folder you choose (by default Downloads\ZLM). If enabled, the title, details and cover picture from the website are written into the file. The app never deletes your finished downloads.
 
@@ -76,4 +76,4 @@ When the app's data handling changes, this policy is updated with a new version 
 
 Questions about privacy: open an issue at https://github.com/z3yim/ZLM-Media-Downloader/issues (issues are public, so do not post personal details). Security problems: follow the security policy at https://github.com/z3yim/.github/blob/main/SECURITY.md.
 
-ZLM Media Downloader · Privacy Policy · Version 1.1 · Copyright © 2026 ZLM Software
+ZLM Media Downloader · Privacy Policy · Version 1.2 · Copyright © 2026 ZLM Software

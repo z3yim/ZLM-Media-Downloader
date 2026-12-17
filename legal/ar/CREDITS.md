@@ -1,6 +1,6 @@
 # الشكر والتقدير — ZLM Media Downloader
 
-ZLM Media Downloader · إصدار الشروط 1.1 · Copyright © 2026 ZLM Software
+ZLM Media Downloader · إصدار الشروط 1.2 · Copyright © 2026 ZLM Software
 
 ZLM Media Downloader مجاني: بلا سعر، وبلا إعلانات، وبلا اشتراكات، وبلا ميزات مدفوعة.
 

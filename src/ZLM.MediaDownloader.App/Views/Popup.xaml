@@ -129,6 +129,12 @@
       </Grid>
       <TextBlock Text="{Binding Note}" Style="{StaticResource MutedText}" FontSize="12" Margin="0,8,0,0" Visibility="{Binding Note, Converter={StaticResource Vis}}"/>
 
+      <!-- reading: shown the moment the link is copied; as tall as the two buttons that replace it, so nothing jumps -->
+      <Grid Margin="0,12,0,0" Height="36" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Reading}"
+            AutomationProperties.AutomationId="PopupReading">
+        <ProgressBar Height="4" VerticalAlignment="Center" IsIndeterminate="{Binding IsReading}"/>
+      </Grid>
+
       <!-- ready: the two downloads -->
       <UniformGrid Columns="2" Margin="0,12,0,0" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Found}" l:Motion.Reveal="True">
         <Button Style="{StaticResource PSolid}" Margin="0,0,5,0" Focusable="False" Command="{Binding VideoCommand}" AutomationProperties.AutomationId="PopupVideo">

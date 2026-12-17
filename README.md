@@ -125,12 +125,15 @@ Turn on **Settings › Minimize next to the clock**.
 - While it is off, the close and minimize buttons work as usual.
 
 ### The desktop popup
-When you copy a supported link, a small card slides up at the bottom right, above the taskbar.
+When you copy a supported link, a small card slides up at once at the bottom right, above the taskbar. It shows
+"Reading the link..." for the few seconds the link takes to read, then fills in.
 - **When:** whether the window is open, minimized or next to the clock.
 - **What it shows:** the app's logo, the video's picture, title, platform, resolution and approximate size.
 - **Download video / Download audio:** starts the download in the background without opening the main window. Progress
   and **Cancel** show in the card, then **Open file** and **Open folder**.
-- **Failures:** a failed download shows the reason and **Try again**.
+- **Failures:** a dropped connection is retried by itself up to 3 times, with growing pauses, keeping what was already
+  downloaded. If it still fails, the card shows the reason and **Try again**, and stays until you retry or close it.
+  **Try again** repeats the same download (link, kind, quality, format). The main window offers it too.
 - **Opening the app:** click the picture or the title to open the app on that video.
 - **Look:** it follows your design, theme and language.
 - **Focus:** it never takes the focus from the app you are using, and it stays above other windows.
@@ -323,11 +326,11 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 - عند تعطيله يعمل زرّا الإغلاق والتصغير كالمعتاد.
 
 ### النافذة المنبثقة المستقلة
-عند نسخ رابط مدعوم تظهر بطاقة صغيرة أسفل يمين الشاشة، فوق شريط المهام:
+عند نسخ رابط مدعوم تظهر فورًا بطاقة صغيرة أسفل يمين الشاشة، فوق شريط المهام، وتعرض «جارٍ قراءة الرابط…» خلال الثواني التي تستغرقها قراءته ثم تكتمل:
 - **متى تظهر:** سواء كانت الواجهة مفتوحة أو مصغّرة أو بجانب الساعة.
 - **ما تعرضه:** شعار التطبيق وصورة الفيديو وعنوانه ومنصته ودقته وحجمه التقريبي.
 - **تنزيل فيديو وتنزيل صوت:** يبدأ التنزيل في الخلفية دون فتح الواجهة الرئيسية. يظهر التقدّم وزر **إلغاء** داخل البطاقة، ثم **فتح الملف** و**فتح المجلد**.
-- **عند الفشل:** يظهر السبب مع زر **إعادة المحاولة**.
+- **عند الفشل:** يُعاد التنزيل تلقائيًا حتى 3 مرات عند انقطاع الاتصال، بفواصل متزايدة ومع الاحتفاظ بما نُزّل. وإن فشل بعدها يظهر السبب مع زر **إعادة المحاولة**، وتبقى البطاقة حتى تعيد المحاولة أو تغلقها. تعيد المحاولة التنزيل نفسه (الرابط والنوع والجودة والصيغة)، وتتوفر في الواجهة الرئيسية أيضًا.
 - **فتح التطبيق:** انقر الصورة أو العنوان ليفتح التطبيق على ذلك الفيديو.
 - **مظهرها:** تتبع تصميمك ووضعك ولغتك.
 - **التركيز:** لا تسرق التركيز من البرنامج الذي تعمل عليه، وتبقى فوق النوافذ الأخرى.

@@ -6,7 +6,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Company>ZLM Software</Company>
     <Product>ZLM Media Downloader</Product>
-    <Version>1.1.5</Version>
+    <Version>1.1.6</Version>
     <Copyright>© 2026 ZLM Software. MIT License.</Copyright>
   </PropertyGroup>
 </Project>

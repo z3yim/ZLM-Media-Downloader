@@ -1,6 +1,6 @@
 # ZLM Media Downloader — تراخيص الأطراف الثالثة
 
-الإصدار 1.1 · تاريخ السريان 2026-12-15
+الإصدار 1.2 · تاريخ السريان 2026-12-17
 Copyright © 2026 ZLM Software
 
 ZLM Media Downloader برنامج حر بترخيص MIT (ملف LICENSE في مجلد التطبيق). ويستخدم المكونات التالية، ويبقى كل منها خاضعًا لترخيصه الخاص، ولا شيء في شروط استخدام التطبيق يقيّد الحقوق التي تمنحها تلك التراخيص. والإشعارات الكاملة في الملف THIRD-PARTY-NOTICES.txt والمجلد licenses، وكلاهما في مجلد تثبيت التطبيق.
@@ -36,4 +36,4 @@ ZLM Media Downloader برنامج حر بترخيص MIT (ملف LICENSE في م�
 
 - **Microsoft.Data.Sqlite** (مشروع التخزين والاختبارات) — Copyright (c) .NET Foundation and Contributors. ترخيص MIT. https://github.com/dotnet/efcore
 
-ZLM Media Downloader · تراخيص الأطراف الثالثة · الإصدار 1.1 · Copyright © 2026 ZLM Software
+ZLM Media Downloader · تراخيص الأطراف الثالثة · الإصدار 1.2 · Copyright © 2026 ZLM Software

@@ -1,6 +1,6 @@
 # Credits & Acknowledgments — ZLM Media Downloader
 
-ZLM Media Downloader · Terms version 1.1 · Copyright © 2026 ZLM Software
+ZLM Media Downloader · Terms version 1.2 · Copyright © 2026 ZLM Software
 
 ZLM Media Downloader is free: no price, no ads, no subscriptions and no paid features.
 

@@ -38,7 +38,7 @@ public sealed class YtDlpClient(EngineManager engines, AppPaths paths, HttpClien
         for (var attempt = 0; ; attempt++)
         {
             var (code, output, err) = await ProcessRunner.CaptureAsync(engines.YtDlpPath, YtDlpArguments.ForAnalyze(url, Locations, proxy, ip, cookiesFromBrowser), ct).ConfigureAwait(false);
-            if (code == 0 && !string.IsNullOrWhiteSpace(output)) return MediaInfo.Parse(output);
+            if (code == 0 && !string.IsNullOrWhiteSpace(output)) return MediaInfo.Parse(output) with { Json = output, WithCookies = cookiesFromBrowser is not null };
             var errLines = err.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             var error = ErrorClassifier.Classify(errLines);
             if (error == ErrorCode.BotCheck && attempt == 0) { await Task.Delay(BotCheckRetryDelay, ct).ConfigureAwait(false); continue; }
@@ -50,6 +50,16 @@ public sealed class YtDlpClient(EngineManager engines, AppPaths paths, HttpClien
         Action<string>? log, CancellationToken ct)
     {
         var outcome = await DownloadOnceAsync(request, progress, stage, log, ct).ConfigureAwait(false);
+        if (!outcome.Success && !outcome.Skipped && !ErrorClassifier.IsTransient(outcome.Error) && request.InfoJsonPath is { } info && File.Exists(info))
+        {
+            // the saved stream links may have expired or been refused: read the site again, once (a dropped connection
+            // is not that: the queue retries it with the same, still valid, links)
+            log?.Invoke("[ZLM] Starting again from the link itself…");
+            TryDelete(info);
+            request = request with { InfoJsonPath = null };
+            outcome = await DownloadOnceAsync(request, progress, stage, log, ct).ConfigureAwait(false);
+        }
+        if (outcome.Success && request.InfoJsonPath is { } used) TryDelete(used); // after a dropped connection the queue retries from it
         if (outcome.Error != ErrorCode.BotCheck) return outcome;
         log?.Invoke($"[ZLM] The site asked for a bot check; trying once more in {BotCheckRetryDelay.TotalSeconds:0} s…");
         await Task.Delay(BotCheckRetryDelay, ct).ConfigureAwait(false);
@@ -157,6 +167,11 @@ public sealed class YtDlpClient(EngineManager engines, AppPaths paths, HttpClien
 
     /// <summary>Stage name while a file is converted to H.264/AAC for maximum compatibility.</summary>
     public const string CompatibilityStage = "Compatibility";
+
+    private static void TryDelete(string file)
+    {
+        try { File.Delete(file); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // the temp folder is emptied at exit
+    }
 
     private void RequireEngine()
     {

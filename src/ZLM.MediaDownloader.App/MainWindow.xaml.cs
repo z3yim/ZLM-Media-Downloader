@@ -67,7 +67,18 @@ public partial class MainWindow : Window
         Hide();
         Host.Content = null;
         _design = null;
+        // the dropped design (pictures, effects) is freed now and its pages handed back to Windows, so the app waits
+        // next to the clock with little memory; it all comes back when the window does
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (!_inTray) return;
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            SetProcessWorkingSetSize(new IntPtr(-1), -1, -1); // -1: this process (a pseudo handle, nothing to close)
+        }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
     }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern bool SetProcessWorkingSetSize(IntPtr process, nint min, nint max);
 
     public void Bring()
     {
