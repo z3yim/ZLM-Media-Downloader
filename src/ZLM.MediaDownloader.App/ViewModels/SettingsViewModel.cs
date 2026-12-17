@@ -123,7 +123,9 @@ public sealed partial class SettingsViewModel : ObservableObject
             if (!Ui.Confirm(Loc.F("upd.available", rel.Tag))) return;
             UpdateText = Loc.T("upd.downloading");
             var file = await Services.Updates.DownloadAsync(rel, Path.Combine(Services.Paths.Temp, "updates"), null, CancellationToken.None);
-            Process.Start(new ProcessStartInfo(file) { UseShellExecute = false, ArgumentList = { "/SILENT", "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS" } });
+            // ZLMSTATE: Setup opens the app again afterwards, next to the clock or with its window, as it is now
+            var state = System.Windows.Application.Current.MainWindow is MainWindow { InTray: true } ? "tray" : "window";
+            Process.Start(new ProcessStartInfo(file) { UseShellExecute = false, ArgumentList = { "/SILENT", "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS", "/ZLMSTATE=" + state } });
             ((App)System.Windows.Application.Current).ExitApp(ask: false);
         }
         catch (Exception e) when (e is HttpRequestException or InvalidDataException or IOException or TaskCanceledException)

@@ -15,6 +15,8 @@ Performance and stability update. The three designs, the sites, quality, formats
 - A link pasted into the box is read at once; typing still waits until you stop.
 - Next to the clock the app gives back the memory of the hidden window (working set about 26-40 MB instead of 145-160 MB).
 - A dropped connection is waited out with growing pauses (1, 2, 4 ... 30 s) and the part already downloaded is kept.
+- Uninstalling asks, in the app's language, whether to keep your settings and engines for a reinstall (the default)
+  or remove everything, which asks once more. The videos and audio files you downloaded are never deleted.
 
 ### Fixed
 - Copying the same link again after its popup closed showed nothing until another link was copied.
@@ -23,6 +25,8 @@ Performance and stability update. The three designs, the sites, quality, formats
 - More than four popups could be shown at once during many quick copies.
 - A video without sound, downloaded as audio, now says so clearly instead of "Something went wrong".
 - The network error no longer says it will retry by itself when it has stopped retrying.
+- After Check for updates the app now opens again by itself once the update is installed, as it was: with its window
+  or next to the clock. The installer waits for the app to close instead of reporting it as still running.
 
 ## [1.1.5] - 2026-12-15
 

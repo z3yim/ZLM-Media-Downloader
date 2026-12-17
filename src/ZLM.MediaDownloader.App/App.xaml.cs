@@ -55,7 +55,9 @@ public partial class App : Application
         var vm = new MainViewModel();
         var win = new MainWindow { DataContext = vm };
         MainWindow = win;
-        win.Show();
+        // after a silent update Setup starts the app again as it was: next to the clock (--tray) or with its window
+        if (e.Args.Contains("--tray") && Services.S.MinimizeToTray) win.ToTray();
+        else win.Show();
         _companion = new Companion(win, vm);
 
         new Thread(() => { while (_wake.WaitOne()) Dispatcher.BeginInvoke(() => win.Bring()); }) { IsBackground = true }.Start();

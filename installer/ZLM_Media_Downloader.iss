@@ -10,6 +10,8 @@
   #define AppVersion "1.1.6"
 #endif
 #define AppExe "ZLMMediaDownloader.exe"
+; the app's single-instance mutex (App.xaml.cs)
+#define AppMutexName "Local\ZLM.MediaDownloader.Single"
 #ifndef Publish
   #define Publish "..\artifacts\publish\win-x64"
 #endif
@@ -55,7 +57,7 @@ OutputBaseFilename={#OutName}
 Compression=lzma2/ultra64
 SolidCompression=yes
 ; Same name as the app's single-instance mutex: setup and uninstall wait until the app is closed
-AppMutex=Local\ZLM.MediaDownloader.Single
+AppMutex={#AppMutexName}
 CloseApplications=yes
 SetupLogging=yes
 
@@ -64,8 +66,22 @@ Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
-arabic.DeleteData=هل تريد حذف إعدادات ZLM Media Downloader والمحركات التي نزّلها؟%n%nالمجلد: %1%n%nلن تُحذف الملفات التي نزّلتها. اختر «لا» للاحتفاظ بها إن كنت ستعيد التثبيت.
-english.DeleteData=Also delete ZLM Media Downloader's settings and downloaded engines?%n%nFolder: %1%n%nThe media files you downloaded are not deleted. Choose No to keep them for a reinstall.
+arabic.DataQuestion=ماذا تريد أن تفعل ببيانات التطبيق؟
+arabic.KeepData=الاحتفاظ بالإعدادات والمحركات (موصى به)
+arabic.KeepDataNote=تُستخدم مرة أخرى إن أعدت تثبيت التطبيق.
+arabic.RemoveData=إزالة كل شيء
+arabic.RemoveDataNote=تُحذف الإعدادات والمحركات المنزّلة والسجلات والملفات المؤقتة نهائيًا.
+arabic.MediaKept=الفيديوهات والملفات الصوتية التي نزّلتها لا تُحذف أبدًا.
+arabic.UninstallButton=إزالة
+arabic.ConfirmRemove=هل تريد حذف كل بيانات ZLM Media Downloader نهائيًا؟%n%n%1%n%nستُحذف الإعدادات والمحركات والسجلات والملفات المؤقتة، ولا يمكن استعادتها. تبقى الفيديوهات والملفات الصوتية التي نزّلتها.
+english.DataQuestion=What should happen to the app's data?
+english.KeepData=Keep my settings and engines (recommended)
+english.KeepDataNote=They are used again if you reinstall the app.
+english.RemoveData=Remove everything
+english.RemoveDataNote=Settings, downloaded engines, logs and temporary files are deleted for good.
+english.MediaKept=The videos and audio files you downloaded are never deleted.
+english.UninstallButton=Uninstall
+english.ConfirmRemove=Delete all of ZLM Media Downloader's data for good?%n%n%1%n%nSettings, engines, logs and temporary files are deleted and cannot be restored. The videos and audio files you downloaded are kept.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -73,6 +89,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 ; includes legal\ (Terms, Privacy, Disclaimer, Third-party licences, Credits; en + ar), copied there by the app build (ZLM-LEGAL-1)
 Source: "{#Publish}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; the ZLM logo shown by the uninstaller's data choice
+Source: "..\assets\brand\zlm-256.png"; DestDir: "{app}"; DestName: "zlm.png"; Flags: ignoreversion
 
 [InstallDelete]
 ; files of 1.0 that 1.1 no longer uses (download history database, notification-area icon); nothing else is touched
@@ -97,16 +115,178 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+; a silent update started by the app (it closes itself): open it again as it was, once
+Filename: "{app}\{#AppExe}"; Parameters: "{code:RelaunchArgs}"; Flags: nowait runasoriginaluser; Check: ShouldRelaunch
 
 [Code]
-// Optional removal of the app's own data folder only. Default answer is No (keep data).
-procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Relaunch: Boolean;   // a silent update started while the app was open
+  RemoveAll: Boolean;  // the uninstaller's "Remove everything" choice
+
+// The app's updater starts Setup with /SILENT /ZLMSTATE=window|tray and then closes itself (1.1.5 and older pass no
+// ZLMSTATE: they were open with their window). Setup waits for it to close, so it is never reported as running.
+function InitializeSetup(): Boolean;
+var
+  I: Integer;
+begin
+  Relaunch := WizardSilent and (CheckForMutexes('{#AppMutexName}') or (ExpandConstant('{param:ZLMSTATE|}') <> ''));
+  I := 0;
+  while WizardSilent and CheckForMutexes('{#AppMutexName}') and (I < 60) do
+  begin
+    Sleep(500);
+    I := I + 1;
+  end;
+  Log(Format('ZLM: relaunch=%d, waited %d ms for the app to close', [Ord(Relaunch), I * 500]));
+  Result := True;
+end;
+
+function ShouldRelaunch(): Boolean;
+begin
+  Result := Relaunch and not CheckForMutexes('{#AppMutexName}');
+end;
+
+function RelaunchArgs(Param: String): String;
+begin
+  if CompareText(ExpandConstant('{param:ZLMSTATE|}'), 'tray') = 0 then Result := '--tray' else Result := '';
+end;
+
+function DataFolder(): String;
+begin
+  Result := ExpandConstant('{localappdata}\ZLM Media Downloader');
+end;
+
+function IsReparsePoint(const Path: String): Boolean;
+var
+  F: TFindRec;
+begin
+  Result := False;
+  if FindFirst(Path, F) then
+  begin
+    Result := (F.Attributes and $400) <> 0; // FILE_ATTRIBUTE_REPARSE_POINT
+    FindClose(F);
+  end;
+end;
+
+// Only what the app itself writes there (Engines\AppPaths.cs, Core\CacheManager.cs). Anything else in the folder, and
+// every downloaded file, stays. DelTree removes a link inside without entering it; a linked data folder is left alone.
+procedure RemoveAppData();
 var
   Data: String;
 begin
-  if CurUninstallStep <> usPostUninstall then Exit;
-  Data := ExpandConstant('{localappdata}\ZLM Media Downloader');
-  if UninstallSilent or not DirExists(Data) then Exit;
-  if MsgBox(FmtMessage(CustomMessage('DeleteData'), [Data]), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
-    DelTree(Data, True, True, True);
+  Data := DataFolder();
+  if not DirExists(Data) or IsReparsePoint(Data) then Exit;
+  DelTree(Data + '\engines', True, True, True);
+  DelTree(Data + '\logs', True, True, True);
+  DelTree(Data + '\cache', True, True, True);
+  DelTree(Data + '\temp', True, True, True);
+  DeleteFile(Data + '\settings.json');
+  DeleteFile(Data + '\settings.json.tmp');
+  DelTree(Data + '\zlm.db*', False, True, False);
+  DelTree(Data + '\*.dmp', False, True, False);
+  RemoveDir(Data); // only when nothing else is left in it
+  Log('ZLM: app data removed from ' + Data);
+end;
+
+function NewText(Form: TSetupForm; const Caption: String; Left, Top, Width: Integer; Size: Integer; Bold: Boolean; Color: TColor): TNewStaticText;
+begin
+  Result := TNewStaticText.Create(Form);
+  Result.Parent := Form;
+  Result.AutoSize := False;
+  Result.WordWrap := True;
+  Result.Left := Left;
+  Result.Top := Top;
+  Result.Width := Width;
+  Result.Caption := Caption;
+  Result.Font.Size := Size;
+  if Bold then Result.Font.Style := [fsBold];
+  Result.Font.Color := Color;
+  Result.AdjustHeight;
+end;
+
+// Keep (the default) or remove everything; removing asks once more. False: the user cancelled the uninstall.
+function AskData(): Boolean;
+var
+  Form: TSetupForm;
+  Logo: TBitmapImage;
+  Keep, Remove: TNewRadioButton;
+  Ok, Cancel: TNewButton;
+  Teal, Muted: TColor;
+  W: Integer;
+begin
+  Result := True;
+  Teal := StrToColor('#0A6873');
+  Muted := StrToColor('#59626C');
+  Form := CreateCustomForm(ScaleX(480), ScaleY(300), False, True);
+  try
+    Form.Caption := SetupMessage(msgUninstallAppTitle);
+    W := Form.ClientWidth - ScaleX(40);
+    if FileExists(ExpandConstant('{app}\zlm.png')) then
+    begin
+      Logo := TBitmapImage.Create(Form);
+      Logo.Parent := Form;
+      Logo.SetBounds(ScaleX(20), ScaleY(20), ScaleX(40), ScaleY(40));
+      Logo.Stretch := True;
+      Logo.PngImage.LoadFromFile(ExpandConstant('{app}\zlm.png'));
+    end;
+    NewText(Form, '{#AppName}', ScaleX(72), ScaleY(20), W - ScaleX(52), 12, True, Teal);
+    NewText(Form, CustomMessage('DataQuestion'), ScaleX(72), ScaleY(44), W - ScaleX(52), 10, False, clWindowText);
+
+    Keep := TNewRadioButton.Create(Form);
+    Keep.Parent := Form;
+    Keep.SetBounds(ScaleX(20), ScaleY(84), W, ScaleY(20));
+    Keep.Caption := CustomMessage('KeepData');
+    Keep.Font.Style := [fsBold];
+    Keep.Checked := True;
+    NewText(Form, CustomMessage('KeepDataNote'), ScaleX(38), ScaleY(106), W - ScaleX(18), 9, False, Muted);
+
+    Remove := TNewRadioButton.Create(Form);
+    Remove.Parent := Form;
+    Remove.SetBounds(ScaleX(20), ScaleY(140), W, ScaleY(20));
+    Remove.Caption := CustomMessage('RemoveData');
+    Remove.Font.Style := [fsBold];
+    NewText(Form, CustomMessage('RemoveDataNote'), ScaleX(38), ScaleY(162), W - ScaleX(18), 9, False, Muted).Top;
+    NewText(Form, CustomMessage('MediaKept'), ScaleX(20), ScaleY(210), W, 9, True, Teal);
+
+    Ok := TNewButton.Create(Form);
+    Ok.Parent := Form;
+    Ok.Caption := CustomMessage('UninstallButton');
+    Ok.ModalResult := mrOk;
+    Ok.Default := True;
+    Cancel := TNewButton.Create(Form);
+    Cancel.Parent := Form;
+    Cancel.Caption := SetupMessage(msgButtonCancel);
+    Cancel.ModalResult := mrCancel;
+    Cancel.Cancel := True;
+    Ok.Width := Form.CalculateButtonWidth([Ok.Caption, Cancel.Caption]);
+    Cancel.Width := Ok.Width;
+    Ok.Height := ScaleY(25);
+    Cancel.Height := Ok.Height;
+    Cancel.Left := Form.ClientWidth - ScaleX(20) - Cancel.Width;
+    Ok.Left := Cancel.Left - ScaleX(8) - Ok.Width;
+    Ok.Top := Form.ClientHeight - ScaleY(20) - Ok.Height;
+    Cancel.Top := Ok.Top;
+    Form.ActiveControl := Ok;
+    Form.FlipAndCenterIfNeeded(False, nil, False);
+
+    while True do
+    begin
+      if Form.ShowModal() <> mrOk then begin Result := False; Exit; end;
+      RemoveAll := Remove.Checked;
+      if not RemoveAll then Exit;
+      if MsgBox(FmtMessage(CustomMessage('ConfirmRemove'), [DataFolder()]), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then Exit;
+    end;
+  finally
+    Form.Free();
+  end;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  // a silent uninstall keeps the data; the choice is asked after Windows' "Are you sure" and before anything is removed
+  if (CurUninstallStep = usAppMutexCheck) and not UninstallSilent and DirExists(DataFolder()) then
+  begin
+    if not AskData() then Abort;
+    Log(Format('ZLM: remove all data = %d', [Ord(RemoveAll)]));
+  end;
+  if (CurUninstallStep = usPostUninstall) and RemoveAll then RemoveAppData();
 end;

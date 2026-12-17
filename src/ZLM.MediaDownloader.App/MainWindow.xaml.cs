@@ -61,7 +61,9 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Next to the clock: off the taskbar, and the design's pictures and effects are let go. The screen's state and downloads stay.</summary>
-    private void ToTray()
+    public bool InTray => _inTray;
+
+    public void ToTray()
     {
         _inTray = true;
         Hide();
