@@ -19,7 +19,7 @@ Copy a link, see the video, choose video or audio. Free, with no ads, no subscri
 <img src="https://img.shields.io/badge/Facebook-0866FF?style=flat-square" alt="Facebook">
 <img src="https://img.shields.io/badge/Instagram-E4405F?style=flat-square" alt="Instagram">
 
-[![Download for Windows](https://img.shields.io/badge/%E2%AC%87_Download_for_Windows-1.1.5-0A5C63?style=for-the-badge&logo=windows&logoColor=white&labelColor=0E7C86)](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.5/ZLM-Media-Downloader-1.1.5-setup.exe)
+[![Download for Windows](https://img.shields.io/badge/%E2%AC%87_Download_for_Windows-1.1.6-0A5C63?style=for-the-badge&logo=windows&logoColor=white&labelColor=0E7C86)](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.6/ZLM-Media-Downloader-1.1.6-setup.exe)
 
 [English](#english) · [العربية](#arabic) · [Legal disclaimer](#legal-disclaimer) · [Security](#security)
 
@@ -34,8 +34,9 @@ Copy a link, see the video, choose video or audio. Free, with no ads, no subscri
 ## English
 
 > [!IMPORTANT]
-> **1.1.5 is recommended for all users.** Each supported site now has its own ZLM icon and colour in all three designs.
-> If your copy says the public release channel is not set up, install 1.1.5 once from the button above; later updates
+> **1.1.6 is recommended for all users.** A copied link's popup appears at once, downloads start sooner, a failed download
+> can be repeated with one click, and the app uses far less memory next to the clock.
+> If your copy says the public release channel is not set up, install 1.1.6 once from the button above; later updates
 > then install from inside the app. Updates stay signed and checked with SHA-256.
 
 ### What it does
@@ -84,7 +85,7 @@ approximate size. Then one click downloads the video or the audio, with the prog
 <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> (<a href="https://peach.blender.org/">peach.blender.org</a>).</sub>
 
 ### ⬇️ Install (new users)
-1. Download [`ZLM-Media-Downloader-1.1.5-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.5/ZLM-Media-Downloader-1.1.5-setup.exe)
+1. Download [`ZLM-Media-Downloader-1.1.6-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.6/ZLM-Media-Downloader-1.1.6-setup.exe)
    with the button above, or from the [latest release](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
 2. Optional: check its SHA-256 (see [Security](#security)).
 3. Run it. It installs for your Windows account only and needs no administrator rights.
@@ -243,7 +244,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 ## العربية
 
 > [!IMPORTANT]
-> **الإصدار 1.1.5 يُنصح به لجميع المستخدمين.** أصبح لكل موقع مدعوم أيقونة ولون خاصان بهوية ZLM في التصاميم الثلاثة. إذا ظهرت في نسختك رسالة أن قناة الإصدارات العامة غير معدّة، فثبّت 1.1.5 مرة واحدة من الزر أعلاه، وبعدها تصل التحديثات من داخل التطبيق. تبقى التحديثات موقّعة ومُتحقَّقًا منها ببصمة SHA-256.
+> **الإصدار 1.1.6 يُنصح به لجميع المستخدمين.** تظهر نافذة الرابط المنسوخ فورًا، ويبدأ التنزيل أسرع، ويمكن إعادة التنزيل الفاشل بضغطة واحدة، ويستهلك التطبيق ذاكرة أقل بكثير بجانب الساعة. إذا ظهرت في نسختك رسالة أن قناة الإصدارات العامة غير معدّة، فثبّت 1.1.6 مرة واحدة من الزر أعلاه، وبعدها تصل التحديثات من داخل التطبيق. تبقى التحديثات موقّعة ومُتحقَّقًا منها ببصمة SHA-256.
 
 <div dir="rtl" lang="ar">
 
@@ -287,7 +288,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 | ![الإعدادات](docs/screenshots/settings-ar.png) | ![النافذة المنبثقة](docs/screenshots/popup-ar.png) |
 
 ### ⬇️ التثبيت للمستخدم الجديد
-1. نزّل الملف [`ZLM-Media-Downloader-1.1.5-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.5/ZLM-Media-Downloader-1.1.5-setup.exe) من زر التنزيل أعلاه، أو من [أحدث إصدار](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
+1. نزّل الملف [`ZLM-Media-Downloader-1.1.6-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.6/ZLM-Media-Downloader-1.1.6-setup.exe) من زر التنزيل أعلاه، أو من [أحدث إصدار](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
 2. اختياري: طابق بصمته كما في [قسم الأمان](#security).
 3. شغّله. يُثبَّت لحسابك في ويندوز فقط، ولا يحتاج صلاحيات المسؤول.
 4. عند أول تشغيل ينزّل التطبيق محركاته (yt-dlp وFFmpeg/FFprobe وDeno)، ويتحقق من كل منها ببصمة SHA-256.
@@ -419,7 +420,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 - **Engines** (yt-dlp, FFmpeg, Deno) are accepted only from their official GitHub release pages, checked with SHA-256.
 - **Check a download yourself:** compare the result with the `.sha256` file attached to the release.
   ```powershell
-  Get-FileHash .\ZLM-Media-Downloader-1.1.5-setup.exe -Algorithm SHA256
+  Get-FileHash .\ZLM-Media-Downloader-1.1.6-setup.exe -Algorithm SHA256
   ```
 - **Report a vulnerability privately:** see the [security policy](https://github.com/z3yim/.github/blob/main/SECURITY.md).
 
