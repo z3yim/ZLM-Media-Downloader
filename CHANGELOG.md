@@ -26,7 +26,8 @@ Performance and stability update. The three designs, the sites, quality, formats
 - A video without sound, downloaded as audio, now says so clearly instead of "Something went wrong".
 - The network error no longer says it will retry by itself when it has stopped retrying.
 - After Check for updates the app now opens again by itself once the update is installed, as it was: with its window
-  or next to the clock. The installer waits for the app to close instead of reporting it as still running.
+  or next to the clock. This works for updates started from 1.1.6 on; after updating from 1.1.5 or earlier, open the
+  app from the Start menu. The installer waits for the app to close instead of reporting it as still running.
 
 ## [1.1.5] - 2026-12-15
 

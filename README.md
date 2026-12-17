@@ -96,8 +96,9 @@ approximate size. Then one click downloads the video or the audio, with the prog
 > **More info › Run anyway**, after checking the SHA-256 if you like.
 
 ### 🔄 Update (existing users)
-- Use **Settings › Check for updates**, or run the new installer. With Check for updates the app closes itself,
-  updates, and opens again as it was: with its window, or next to the clock. If you run the installer yourself while
+- Use **Settings › Check for updates**, or run the new installer. With Check for updates the app closes itself and
+  updates. From 1.1.6 on it then opens again as it was (with its window, or next to the clock); after updating from
+  1.1.5 or earlier, open it from the Start menu. If you run the installer yourself while
   the app is open and it says the app is still running, close the app and choose **OK**.
 - Your settings, engines and downloads are kept. No uninstall is needed.
 
@@ -301,7 +302,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 <div dir="rtl" lang="ar">
 
 ### 🔄 التحديث للمستخدم الحالي
-- اختر **الإعدادات ‹ التحقق من التحديثات**، أو شغّل المثبت الجديد. مع التحقق من التحديثات يُغلق التطبيق نفسه ويتحدّث ثم يفتح من جديد كما كان: بنافذته أو بجانب الساعة. وإذا شغّلت المثبت بنفسك والتطبيق مفتوح وأخبرك بأنه ما زال يعمل، فأغلق التطبيق ثم اختر **OK**.
+- اختر **الإعدادات ‹ التحقق من التحديثات**، أو شغّل المثبت الجديد. مع التحقق من التحديثات يُغلق التطبيق نفسه ويتحدّث. بدءًا من 1.1.6 يفتح بعدها من جديد كما كان (بنافذته أو بجانب الساعة)، أما بعد التحديث من 1.1.5 أو أقدم فافتحه من قائمة ابدأ. وإذا شغّلت المثبت بنفسك والتطبيق مفتوح وأخبرك بأنه ما زال يعمل، فأغلق التطبيق ثم اختر **OK**.
 - تبقى إعداداتك ومحركاتك وتنزيلاتك كما هي، ولا حاجة لإلغاء التثبيت.
 
 ### طريقة الاستخدام
