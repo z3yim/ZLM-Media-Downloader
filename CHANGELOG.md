@@ -59,6 +59,12 @@ Reliability update, and one interface in place of three.
 - Deleted TikTok posts were reported as blocked in your country.
 - After an update started from 1.1.5 or earlier, the app now opens again too.
 
+### Known issue
+- YouTube can refuse a connection with "Sign in to confirm you're not a bot". In our tests on 2026-12-20 no YouTube video
+  could be downloaded without an account, with 1.1.6 or with 1.1.7. The app does not get around such checks. It tries
+  without an account, offers Try again and the optional sign-in, and installs an official yt-dlp fix by itself when one
+  is released. TikTok, Facebook and Instagram are not affected.
+
 ## [1.1.6] - 2026-12-17
 
 Performance and stability update. The three designs, the sites, quality, formats, engines and updates are unchanged.

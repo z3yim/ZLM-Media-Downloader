@@ -82,8 +82,8 @@ approximate size. Then one click downloads the video or the audio, with the prog
 | **A failure in the popup** | **The same in Arabic** |
 | ![Popup with Try again](docs/screenshots/popup-retry-en.png) | ![Popup with Try again, Arabic](docs/screenshots/popup-retry-ar.png) |
 
-<sub>The video in the screenshots is <i>Big Buck Bunny</i>, © Blender Foundation, licensed under
-<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> (<a href="https://peach.blender.org/">peach.blender.org</a>).</sub>
+<sub>The video in the screenshots is <i>What's Up: July 2023 Skywatching Tips from NASA</i>. Source: NASA. NASA does not endorse
+this app.</sub>
 
 ### ⬇️ Install (new users)
 1. Download [`ZLM-Media-Downloader-1.1.7-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.7/ZLM-Media-Downloader-1.1.7-setup.exe)
@@ -161,10 +161,14 @@ When you copy a supported link, a small card slides up at once at the bottom rig
 
 ### When a site asks you to sign in
 Sometimes a site asks for a sign-in, or asks a connection to prove it is not a robot. The app does not get around such
-checks. The failure card then offers **Sign in to YouTube** (or the site in question):
+checks. The failure card then offers **Try again** and, as an option, **Sign in**:
 - After you agree, the site's own sign-in page opens in a separate window with its own storage. Your browsers are not read.
 - The app never sees or stores your password. The sign-in is kept on this PC only, protected by Windows, and is used only
   when that site asks for one. **Settings › Sign-ins** removes it at any time.
+
+> **Known issue, December 2026:** YouTube refuses some connections with "Sign in to confirm you're not a bot". In our tests
+> on 20 December 2026 no YouTube video could be downloaded without an account. The app looks for an official fix of its
+> download engine by itself and installs it when one is released. TikTok, Facebook and Instagram are not affected.
 
 <a id="requirements"></a>
 
@@ -292,7 +296,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 - الإعدادات؛
 - النافذة المنبثقة وهي تعرض الفيديو ثم أثناء التنزيل.
 
-الفيديو الظاهر فيها هو Big Buck Bunny من مؤسسة Blender، بترخيص CC BY 3.0.
+الفيديو الظاهر فيها هو What's Up: July 2023 Skywatching Tips from NASA. المصدر: NASA، وهي لا تعتمد هذا التطبيق ولا ترعاه.
 
 | فيديو جاهز للتنزيل | عند الفشل |
 |---|---|
@@ -366,9 +370,11 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 - لا يُستخدم ملف تعريف الارتباط من المتصفح إلا إذا سمحت به لتنزيل بعينه.
 
 ### عندما يطلب الموقع تسجيل الدخول
-قد يطلب موقع تسجيل الدخول، أو يطلب من اتصالك إثبات أنه ليس روبوتًا. لا يتجاوز التطبيق هذه الفحوص، بل تعرض بطاقة الفشل زر **تسجيل الدخول** إلى ذلك الموقع:
+قد يطلب موقع تسجيل الدخول، أو يطلب من اتصالك إثبات أنه ليس روبوتًا. لا يتجاوز التطبيق هذه الفحوص، بل تعرض بطاقة الفشل زر **إعادة المحاولة**، ومعه **تسجيل الدخول** كخيار إضافي:
 - بعد موافقتك تُفتح صفحة الدخول الخاصة بالموقع نفسه في نافذة منفصلة لها تخزينها الخاص، ولا تُقرأ متصفحاتك.
 - لا يرى التطبيق كلمة مرورك ولا يحفظها. يُحفظ الدخول على هذا الجهاز فقط محميًا من Windows، ولا يُستخدم إلا عندما يطلبه ذلك الموقع، ويمكنك إزالته في أي وقت من **الإعدادات › تسجيلات الدخول**.
+
+> **مشكلة معروفة، ديسمبر 2026:** يرفض YouTube بعض الاتصالات ويطلب إثبات أنك لست روبوتًا. في اختباراتنا يوم 20 ديسمبر 2026 لم ينجح تنزيل أي فيديو من YouTube دون حساب. يبحث التطبيق بنفسه عن إصلاح رسمي لمحرك التنزيل ويثبّته عند صدوره. لا تتأثر TikTok وFacebook وInstagram.
 
 ### 📋 متطلبات التشغيل
 
