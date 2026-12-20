@@ -11,7 +11,7 @@ namespace ZLM.MediaDownloader.App;
 public partial class App : Application
 {
     private Mutex? _single;
-    private EventWaitHandle? _wake;
+    private EventWaitHandle? _wake, _quit, _working;
     private Companion? _companion;
     public static bool Exiting { get; private set; }
 
@@ -23,6 +23,9 @@ public partial class App : Application
         _single = new Mutex(true, @"Local\ZLM.MediaDownloader.Single" + tag, out var first);
         _wake = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\ZLM.MediaDownloader.Wake" + tag);
         if (!first) { _wake.Set(); Shutdown(); return; } // bring the running copy to the front instead
+        // for Setup (installer\ZLM_Media_Downloader.iss): it reads "Working" and asks with "Quit", so nobody has to close the app by hand
+        _working = new EventWaitHandle(false, EventResetMode.ManualReset, @"Local\ZLM.MediaDownloader.Working" + tag);
+        _quit = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\ZLM.MediaDownloader.Quit" + tag);
 
         DispatcherUnhandledException += OnUnhandled;
         AppDomain.CurrentDomain.UnhandledException += (_, ex) => FileLog.Error("Fatal", ex.ExceptionObject as Exception);
@@ -61,6 +64,9 @@ public partial class App : Application
         _companion = new Companion(win, vm);
 
         new Thread(() => { while (_wake.WaitOne()) Dispatcher.BeginInvoke(() => win.Bring()); }) { IsBackground = true }.Start();
+        Services.Queue.ActiveCountChanged += () => { if (Services.Queue.HasWork) _working!.Set(); else _working!.Reset(); };
+        // never during a download or a conversion: Setup sees "Working" and waits
+        new Thread(() => { while (_quit!.WaitOne()) Dispatcher.BeginInvoke(() => { if (!Services.Queue.HasWork) ExitApp(ask: false); }); }) { IsBackground = true }.Start();
         Dispatcher.BeginInvoke(DispatcherPriority.Background, () => vm.Engines.AutoAsync());
     }
 

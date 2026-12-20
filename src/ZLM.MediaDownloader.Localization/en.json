@@ -631,5 +631,6 @@
  "upd.downloading": "Downloading the update…",
  "upd.failed": "Update failed: {0}",
  "upd.latest": "You have the latest version.",
- "upd.notconfigured": "The public release channel is not set up yet (no version has been published)."
+ "upd.notconfigured": "The public release channel is not set up yet (no version has been published).",
+ "upd.waiting": "The update is ready and installs when your downloads finish."
 }

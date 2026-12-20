@@ -24,6 +24,9 @@ public sealed class DownloadQueue(DownloadRunner runner, IJobStore store, Func<A
 
     public int ActiveCount { get { lock (_gate) return _running.Count; } }
 
+    /// <summary>Something is downloading, converting, or about to (also between two automatic tries). Read it where the queue is posted: the UI thread.</summary>
+    public bool HasWork { get { lock (_gate) return _running.Count > 0 || Jobs.Any(j => j.Status == JobStatus.Queued); } }
+
     /// <summary>Load unfinished jobs from the last session. Anything that was running is now "interrupted" and can be resumed.</summary>
     public void Restore()
     {

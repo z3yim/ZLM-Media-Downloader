@@ -335,6 +335,23 @@ public class QueueTests
     }
 
     [Fact]
+    public async Task HasWork_holds_between_two_tries_and_ends_with_the_last_job() // Setup closes the app when it is false
+    {
+        var calls = 0;
+        DownloadRunner runner = (_, _, _, _, _) => Task.FromResult(Interlocked.Increment(ref calls) < 3
+            ? new DownloadOutcome(1, [], ErrorCode.Network, "timed out") : new DownloadOutcome(0, ["f"], ErrorCode.None, null));
+        var q = new DownloadQueue(runner, new MemStore(), () => new AppSettings { AutoRetries = 3 }) { RetryDelay = TimeSpan.FromMilliseconds(5) };
+        var early = false;
+        DownloadJob? job = null;
+        q.ActiveCountChanged += () => early |= !q.HasWork && job is { IsFinished: false };
+        Assert.False(q.HasWork);
+        job = q.Enqueue(R(1));
+        Assert.True(q.HasWork);
+        await Until(() => job.IsFinished && !q.HasWork);
+        Assert.False(early);
+    }
+
+    [Fact]
     public void Restore_marks_running_jobs_interrupted()
     {
         var store = new MemStore();

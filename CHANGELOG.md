@@ -58,6 +58,9 @@ Reliability update, and one interface in place of three.
 - A temporary file damaged on disk made every new try of that download fail.
 - Deleted TikTok posts were reported as blocked in your country.
 - After an update started from 1.1.5 or earlier, the app now opens again too.
+- The installer asked you to close the app by hand when you ran it over an open copy. It now closes the app, installs and
+  opens it again by itself, without questions, also over older versions. A running download or conversion is never stopped:
+  the installer, and the update from Settings, wait until it finishes. The language is asked at the first installation only.
 
 ### Known issue
 - YouTube can refuse a connection with "Sign in to confirm you're not a bot". In our tests on 2026-12-20 no YouTube video

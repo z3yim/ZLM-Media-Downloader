@@ -97,9 +97,8 @@ this app.</sub>
 > **More info › Run anyway**, after checking the SHA-256 if you like.
 
 ### 🔄 Update (existing users)
-- Use **Settings › Check for updates**, or run the new installer. With Check for updates the app closes itself and
-  updates, then opens again as it was: with its window, or next to the clock. If you run the installer yourself while
-  the app is open and it says the app is still running, close the app and choose **OK**.
+- Use **Settings › Check for updates**, or run the new installer. Either way the app is closed, updated and opened again for
+  you; your settings, engines and files stay. A download or conversion is never stopped: the update waits until it finishes.
 - Your settings, engines and downloads are kept. No uninstall is needed.
 
 ### How to use
@@ -318,7 +317,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 <div dir="rtl" lang="ar">
 
 ### 🔄 التحديث للمستخدم الحالي
-- اختر **الإعدادات ‹ التحقق من التحديثات**، أو شغّل المثبت الجديد. مع التحقق من التحديثات يُغلق التطبيق نفسه ويتحدّث. ثم يفتح من جديد كما كان (بنافذته أو بجانب الساعة). وإذا شغّلت المثبت بنفسك والتطبيق مفتوح وأخبرك بأنه ما زال يعمل، فأغلق التطبيق ثم اختر **OK**.
+- اختر **الإعدادات ‹ التحقق من التحديثات**، أو شغّل المثبت الجديد. في الحالتين يُغلق التطبيق ويُحدَّث ويُفتح من جديد تلقائيًا، وتبقى إعداداتك ومحركاتك وملفاتك. لا يوقف التحديث أي تنزيل أو تحويل، بل ينتظر حتى ينتهي.
 - تبقى إعداداتك ومحركاتك وتنزيلاتك كما هي، ولا حاجة لإلغاء التثبيت.
 
 ### طريقة الاستخدام

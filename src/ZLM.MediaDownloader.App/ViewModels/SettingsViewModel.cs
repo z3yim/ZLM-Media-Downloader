@@ -169,6 +169,9 @@ public sealed partial class SettingsViewModel : ObservableObject
             if (!Ui.Confirm(Loc.F("upd.available", rel.Tag))) return;
             UpdateText = Loc.T("upd.downloading");
             var file = await Services.Updates.DownloadAsync(rel, Path.Combine(Services.Paths.Temp, "updates"), null, CancellationToken.None);
+            // closing for the update must not cancel a download or a conversion: the update waits for them
+            while (Services.Queue.HasWork) { UpdateText = Loc.T("upd.waiting"); await Task.Delay(1000); }
+            if (App.Exiting) return;
             // ZLMSTATE: Setup opens the app again afterwards, next to the clock or with its window, as it is now
             var state = System.Windows.Application.Current.MainWindow is MainWindow { InTray: true } ? "tray" : "window";
             Process.Start(new ProcessStartInfo(file) { UseShellExecute = false, ArgumentList = { "/SILENT", "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS", "/ZLMSTATE=" + state } });
