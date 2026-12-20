@@ -66,10 +66,10 @@ public sealed partial class EngineCare : ObservableObject
 
     private DateTime _lastSoon;
 
-    /// <summary>After a failure (any thread): when a site changed its pages or an engine stopped working, an update is the usual cure. Looked for at most once an hour.</summary>
+    /// <summary>After a failure (any thread): when a site changed its pages or refuses the engine, or an engine stopped working, an update is the usual cure. Looked for at most once an hour.</summary>
     public void CheckAfter(ErrorCode failure)
     {
-        if (failure is not (ErrorCode.SiteChanged or ErrorCode.EngineBroken or ErrorCode.FormatMissing)) return;
+        if (failure is not (ErrorCode.SiteChanged or ErrorCode.EngineBroken or ErrorCode.FormatMissing or ErrorCode.BotCheck)) return;
         Application.Current.Dispatcher.BeginInvoke(() =>
         {
             var hourAgo = DateTime.UtcNow.AddHours(-1);

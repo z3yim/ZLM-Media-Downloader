@@ -105,6 +105,7 @@ public sealed class SignInWindow : Window
             c.PermissionRequested += (_, e) => e.State = CoreWebView2PermissionState.Deny;
             c.SourceChanged += (_, _) => _address.Text = Uri.TryCreate(c.Source, UriKind.Absolute, out var u) ? "https://" + u.Host : "";
             c.Navigate(SiteSignIn.Sites[_site].Page);
+            FileLog.Info($"Sign-in window opened ({_site})");
             _look.Start();
         }
         catch (Exception e) when (e is WebView2RuntimeNotFoundException or System.Runtime.InteropServices.COMException or InvalidOperationException or IOException or UnauthorizedAccessException)
@@ -136,6 +137,7 @@ public sealed class SignInWindow : Window
             try { using var p = System.Diagnostics.Process.GetProcessById((int)browser); await p.WaitForExitAsync(new CancellationTokenSource(TimeSpan.FromSeconds(10)).Token); }
             catch (Exception e) when (e is ArgumentException or InvalidOperationException or OperationCanceledException) { }
         _open = null;
+        FileLog.Info($"Sign-in window closed ({_site}): {(_signedIn ? "signed in" : "not finished")}");
         if (_signedIn) SiteSignIn.SignedIn(_site);
         else if (!SiteSignIn.Has(_site)) SiteSignIn.SignOut(_site); // not finished: nothing is kept
         _done.TrySetResult(_signedIn);

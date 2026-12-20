@@ -45,20 +45,19 @@ public sealed class Fraction : IValueConverter
     public object ConvertBack(object? v, Type t, object? p, CultureInfo c) => throw new NotSupportedException();
 }
 
-/// <summary>"youtube" → "YouTube". Sites are named in text, not by their logos (their brand terms do not grant logo use, 2026-12-15).</summary>
-public sealed class PlatformName : IValueConverter
-{
-    public object? Convert(object? value, Type t, object? p, CultureInfo c) =>
-        Core.Platform.ById(value as string) is var pl && pl != Core.Platform.Other ? pl.Name : null;
-    public object ConvertBack(object? v, Type t, object? p, CultureInfo c) => throw new NotSupportedException();
-}
-
 /// <summary>A link → the supported site it belongs to ("youtube"), or null: shown while the link is typed, before it is read.</summary>
 public sealed class SiteOf : IValueConverter
 {
     public object? Convert(object? value, Type t, object? p, CultureInfo c) =>
         Core.Platform.Detect(value as string ?? "") is var pl && pl != Core.Platform.Other ? pl.Id : null;
     public object ConvertBack(object? v, Type t, object? p, CultureInfo c) => throw new NotSupportedException();
+}
+
+/// <summary>[a text, the app's direction] → the alignment that puts every line of the text where the app's lines start, whatever its own direction.</summary>
+public sealed class StartSide : IMultiValueConverter
+{
+    public object Convert(object[] v, Type t, object? p, CultureInfo c) => v[1] is FlowDirection app && TextDir.Of(v[0] as string) != app ? TextAlignment.Right : TextAlignment.Left;
+    public object[] ConvertBack(object v, Type[] t, object? p, CultureInfo c) => throw new NotSupportedException();
 }
 
 /// <summary>Right-to-left for text that starts in Arabic script, so a title's ellipsis and punctuation land on the right side.</summary>
@@ -77,7 +76,7 @@ public static class TextDir
         e.FlowDirection = dir;
     }
 
-    private static FlowDirection Of(string? text)
+    public static FlowDirection Of(string? text)
     {
         foreach (var ch in text ?? "")
         {
@@ -86,4 +85,12 @@ public static class TextDir
         }
         return Loc.IsRtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
     }
+}
+
+/// <summary>Visible when every value is true: &lt;MultiBinding Converter="{local:AllOf}"&gt;.</summary>
+public sealed class AllOf : System.Windows.Markup.MarkupExtension, IMultiValueConverter
+{
+    public override object ProvideValue(IServiceProvider sp) => this;
+    public object Convert(object[] v, Type t, object? p, CultureInfo c) => v.All(x => x is true) ? Visibility.Visible : Visibility.Collapsed;
+    public object[] ConvertBack(object v, Type[] t, object? p, CultureInfo c) => throw new NotSupportedException();
 }

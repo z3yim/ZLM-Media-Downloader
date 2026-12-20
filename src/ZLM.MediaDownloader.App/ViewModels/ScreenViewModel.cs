@@ -14,7 +14,7 @@ public enum ScreenState { Empty, Analyzing, Ready, Working, Done }
 public sealed record JobFacts(bool IsProcessing, double Percent, string PercentText, string StageText, string? BytesText, string? SpeedText, string? EtaText);
 
 public sealed record MediaFacts(string Title, string? Uploader, string? ThumbnailUrl, string PlatformId, string? DurationText, string? ResolutionBadge,
-    string? ResolutionText, string? FpsText, bool IsHdr, string? SizeText, string VideoHint, string? CompatNote, string AudioHint, string? Note, bool HasVideo, bool HasAudio);
+    string? ResolutionText, string? FpsText, bool IsHdr, string? SizeText, string VideoHint, string? VideoTag, string? CompatNote, string AudioHint, string? AudioTag, string? Note, bool HasVideo, bool HasAudio, double Shape);
 
 /// <summary>
 /// The one screen: paste → automatic analysis → two download buttons → progress → open.
@@ -48,6 +48,7 @@ public sealed partial class ScreenViewModel : FailureHost
     [ObservableProperty] public partial string? Uploader { get; set; }
     [ObservableProperty] public partial string? ThumbnailUrl { get; set; }
     [ObservableProperty] public partial string? PlatformId { get; set; }
+    [ObservableProperty] public partial double Shape { get; set; } = 16 / 9.0; // the video's width ÷ height
     [ObservableProperty] public partial string? DurationText { get; set; }
     [ObservableProperty] public partial string? ResolutionBadge { get; set; }  // 4K, Full HD, 720p
     [ObservableProperty] public partial string? ResolutionText { get; set; }   // 2160p
@@ -56,6 +57,8 @@ public sealed partial class ScreenViewModel : FailureHost
     [ObservableProperty] public partial string? SizeText { get; set; }
     [ObservableProperty] public partial string? VideoHint { get; set; }
     [ObservableProperty] public partial string? AudioHint { get; set; }
+    [ObservableProperty] public partial string? VideoTag { get; set; }         // 1440p, on the video key
+    [ObservableProperty] public partial string? AudioTag { get; set; }         // MP3, on the audio key
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(DownloadVideoCommand))] public partial bool HasVideo { get; set; } = true;
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(DownloadAudioCommand))] public partial bool HasAudio { get; set; } = true;
     [ObservableProperty] public partial string? Note { get; set; }             // TikTok watermark note, or what the post does not have
@@ -86,6 +89,7 @@ public sealed partial class ScreenViewModel : FailureHost
     partial void OnStateChanged(ScreenState value)
     {
         foreach (var p in new[] { nameof(IsStart), nameof(IsAnalyzing), nameof(HasMedia), nameof(IsReady), nameof(IsWorking), nameof(IsDone) }) OnPropertyChanged(p);
+        ClearLinkCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnUrlChanged(string value)
@@ -193,6 +197,22 @@ public sealed partial class ScreenViewModel : FailureHost
         catch (AnalyzeException) { } // another link took its place
     }
 
+    /// <summary>Stops reading the link, at once: the engine is ended and the empty screen comes back.</summary>
+    [RelayCommand] private void CancelReading() { if (IsAnalyzing) Url = ""; }
+
+    /// <summary>The × in the link slot: back to the empty screen. While a download runs its own Cancel is the way out.</summary>
+    [RelayCommand(CanExecute = nameof(CanClear))]
+    private void ClearLink()
+    {
+        Clear();
+        _analyzed = null;
+        _info = null;
+        Url = "";
+        State = ScreenState.Empty;
+    }
+
+    public bool CanClear => !IsBusy;
+
     protected override string? FailedUrl => _failed?.Request.Url ?? UrlText.Extract(Url).FirstOrDefault();
 
     /// <summary>Retry: the download again as it was asked for, or only the reading of the link.</summary>
@@ -227,10 +247,10 @@ public sealed partial class ScreenViewModel : FailureHost
     {
         if (_info is not { } info) return;
         var f = Facts(info, info.WebpageUrl.Length > 0 ? info.WebpageUrl : _analyzed ?? Url);
-        Title = f.Title; Uploader = f.Uploader; ThumbnailUrl = f.ThumbnailUrl; PlatformId = f.PlatformId; DurationText = f.DurationText;
+        Shape = f.Shape; Title = f.Title; Uploader = f.Uploader; ThumbnailUrl = f.ThumbnailUrl; PlatformId = f.PlatformId; DurationText = f.DurationText;
         IsHdr = f.IsHdr; ResolutionText = f.ResolutionText; ResolutionBadge = f.ResolutionBadge; FpsText = f.FpsText;
         HasVideo = f.HasVideo; HasAudio = f.HasAudio;
-        VideoHint = f.VideoHint; CompatNote = f.CompatNote; SizeText = f.SizeText; AudioHint = f.AudioHint; Note = f.Note;
+        VideoHint = f.VideoHint; CompatNote = f.CompatNote; SizeText = f.SizeText; AudioHint = f.AudioHint; Note = f.Note; VideoTag = f.VideoTag; AudioTag = f.AudioTag;
     }
 
     /// <summary>What the card (and a "video found" notification) says about analysed media, with the current settings and language.</summary>
@@ -245,8 +265,10 @@ public sealed partial class ScreenViewModel : FailureHost
         var fps = top.Count > 0 ? (int)Math.Round(top.Max(f => f.Fps ?? 0)) : 0;
         var hdr = top.Any(f => f.DynamicRange is { } d && d != "SDR");
         var (bytes, est) = info.EstimateSize(cap, audioOnly: false);
+        static string Tag(int lines, int rate) => $"{lines}p" + (rate > 30 ? rate.ToString(System.Globalization.CultureInfo.InvariantCulture) : "");
+        var tag = h is { } t ? Tag(t, fps) : null;
         var videoHint = h is { } q // some sites (older Facebook videos) do not say the resolution
-            ? Loc.F("ui.video.sub", $"{q}p" + (fps > 30 ? fps.ToString(System.Globalization.CultureInfo.InvariantCulture) : "") + (hdr ? " HDR" : ""))
+            ? Loc.F("ui.video.sub", Tag(q, fps) + (hdr ? " HDR" : ""))
             : Loc.T("ui.q.best");
         if (s.VideoCompatible)
         {
@@ -257,7 +279,8 @@ public sealed partial class ScreenViewModel : FailureHost
             {
                 var hc = compat.Max(f => f.Lines!.Value);
                 var fc = (int)Math.Round(compat.Where(f => f.Lines == hc).Max(f => f.Fps ?? 0));
-                videoHint = Loc.F("ui.video.compat", $"{hc}p" + (fc > 30 ? fc.ToString(System.Globalization.CultureInfo.InvariantCulture) : ""))
+                tag = Tag(hc, fc);
+                videoHint = Loc.F("ui.video.compat", tag)
                     + (hc < h ? " " + Loc.F("ui.compat.lower", $"{h}p") : "");
                 (bytes, est) = info.EstimateSize(cap, audioOnly: false, f => f.IsH264);
             }
@@ -267,14 +290,17 @@ public sealed partial class ScreenViewModel : FailureHost
         return new MediaFacts(info.Title, info.Uploader, BestThumbnail(info, link), platformId, Fmt.Duration(info.Duration),
             h switch { >= 4320 => "8K", >= 2160 => "4K", >= 1440 => "2K", >= 1080 => "Full HD", >= 720 => "HD", { } x => $"{x}p", _ => null },
             h is { } hh ? $"{hh}p" : null, fps > 0 ? Loc.F("ui.fps", fps) : null, hdr, bytes is null ? null : Fmt.Size(bytes, est),
-            videoHint, s.VideoCompatible && info.MayHaveVideo ? videoHint : null, info.MayHaveAudio ? Loc.F("ui.audio.sub", s.DefaultAudioFormat.ToUpperInvariant()) : Loc.T("ui.noaudio"),
+            videoHint, info.MayHaveVideo ? tag : null, s.VideoCompatible && info.MayHaveVideo ? videoHint : null, info.MayHaveAudio ? Loc.F("ui.audio.sub", s.DefaultAudioFormat.ToUpperInvariant()) : Loc.T("ui.noaudio"), info.MayHaveAudio ? s.DefaultAudioFormat.ToUpperInvariant() : null,
             !info.MayHaveVideo ? Loc.T("ui.novideo") : !info.MayHaveAudio ? Loc.T("ui.noaudio")
-                : platformId == "tiktok" ? Loc.T(info.HasUnwatermarkedVideo ? "tiktok.nowm" : "tiktok.onlywm") : null, info.MayHaveVideo, info.MayHaveAudio);
+                : platformId == "tiktok" ? Loc.T(info.HasUnwatermarkedVideo ? "tiktok.nowm" : "tiktok.onlywm") : null, info.MayHaveVideo, info.MayHaveAudio, ShapeOf(info));
     }
 
-    /// <summary>YouTube: the full-size picture from its image server (the one yt-dlp reports is often WebP or small).</summary>
+    private static double ShapeOf(MediaInfo info) =>
+        info.Formats.LastOrDefault(f => f is { HasVideo: true, Width: > 0, Height: > 0 }) is { } v ? (double)v.Width!.Value / v.Height!.Value : 16 / 9.0;
+
+    /// <summary>YouTube: the full-size picture from its image server (the one yt-dlp reports is often WebP or small); ThumbLoader knows what to take when it is missing.</summary>
     private static string? BestThumbnail(MediaInfo info, string link) =>
-        YtDlpClient.YouTubeId(link) is { } id ? $"https://i.ytimg.com/vi/{id}/maxresdefault.jpg" : info.Thumbnail;
+        YtDlpClient.YouTubeId(link) is { } id ? $"https://i.ytimg.com/vi/{id}/{(ShapeOf(info) < 1 ? "oardefault" : "maxresdefault")}.jpg" : info.Thumbnail;
 
     [RelayCommand(CanExecute = nameof(HasVideo))] private void DownloadVideo() => Start(audio: false);
     [RelayCommand(CanExecute = nameof(HasAudio))] private void DownloadAudio() => Start(audio: true);

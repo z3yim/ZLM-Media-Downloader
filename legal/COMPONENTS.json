@@ -100,22 +100,6 @@
       "notes": "Unmodified (SHA-256 db8ae03b62d55a65aa4e04307878df8c00d6e5388e4800635cbe0e22b6411b64), no Reserved Font Name. Embedded as a WPF resource and installed as zlm-ui.ttf for the setup and uninstall windows, loaded for the process only; never installed in Windows. licenses\\OFL-Alexandria.txt ships with the app."
     },
     {
-      "name": "JetBrains Mono (font for figures, variable TTF)",
-      "version": "2.211",
-      "kind": "font",
-      "license": "OFL-1.1",
-      "source": "https://github.com/google/fonts/tree/main/ofl/jetbrainsmono",
-      "author": "The JetBrains Mono Project Authors",
-      "copyright": "Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)",
-      "license_url": "https://openfontlicense.org/open-font-license-official-text/",
-      "shipped": "bundled",
-      "redistribution": "allowed",
-      "commercial": "allowed",
-      "personal": "allowed",
-      "origin": "official",
-      "notes": "Unmodified (SHA-256 48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda), no Reserved Font Name. Embedded as a WPF resource. licenses\\OFL-JetBrainsMono.txt ships with the app."
-    },
-    {
       "name": "Platform logos of YouTube, TikTok, Facebook and Instagram (removed 2026-12-15; the app shows the site names with ZLM Software's own icons)",
       "version": "none shipped",
       "kind": "asset",
@@ -141,7 +125,7 @@
       "shipped": "bundled",
       "redistribution": "allowed",
       "commercial": "allowed",
-      "notes": "Original designs by ZLM Software (first set 2026-12-15, redrawn in two tones for 1.1.7 on 2026-12-20 after the official logos were reviewed again and found not allowed): a wide player screen with a timeline, a phone with a swipe, three people and a photo, on the app's 24-unit icon grid (Themes/Brand.xaml Site.<id> and Site.<id>.Back), drawn by Shell/SiteIcon.cs on tiles in ZLM colours set in Shell/Theme.cs (#A8432F, #0C6C65, #1F5FA8, #93397E light; #F0A08E, #6FD0C4, #8DBDF3, #E3A0D2 dark). They are not traced from, and do not imitate, the YouTube, TikTok, Facebook or Instagram logos: no play sign in a rounded frame, no musical note, no letter f, no thumb, no camera outline. Each icon has one muted colour that is none of the sites' brand colours and no gradient or colour pair of theirs. The site's name stands next to the icon or in the link beside it. The app says it is independent of the platforms (TERMS_OF_USE). No third-party icon set or font glyph is used. Released with the app's source under its MIT licence."
+      "notes": "Original designs by ZLM Software (first set 2026-12-15, redrawn as single line drawings for 1.1.7 on 2026-12-20 after the official logos were reviewed again and found not allowed): a wide player screen with a timeline, a phone with a swipe, three people and a photo, on the app's 24-unit icon grid (Themes/Brand.xaml Site.<id>), drawn by Shell/SiteIcon.cs in the colour of the text around them. They are not traced from, and do not imitate, the YouTube, TikTok, Facebook or Instagram logos: no play sign in a rounded frame, no musical note, no letter f, no thumb, no camera outline. The icons use only the app's own colours, none of the sites' brand colours. The site's name stands next to the icon or in the link beside it. The app says it is independent of the platforms (TERMS_OF_USE). No third-party icon set or font glyph is used. Released with the app's source under its MIT licence."
     },
     {
       "name": "yt-dlp (yt-dlp.exe, Windows release; stable, nightly or a pinned tag)",

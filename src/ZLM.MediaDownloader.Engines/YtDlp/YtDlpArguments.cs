@@ -204,7 +204,7 @@ public static class YtDlpArguments
     public static IReadOnlyList<string> ForAnalyze(string url, EngineLocations engines, string? proxy = null, int? ip = null, string? cookiesFromBrowser = null)
     {
         var a = Common(engines);
-        a.AddRange(["--dump-single-json", "--flat-playlist", "--no-warnings"]);
+        a.AddRange(["--dump-single-json", "--flat-playlist", "--no-warnings", "--socket-timeout", "10"]); // a site that stays silent: 10 s, not yt-dlp's 20
         AddNetwork(a, null, proxy, ip, cookiesFromBrowser, null);
         a.AddRange(["--", RequireHttpUrl(url).AbsoluteUri]);
         return a;

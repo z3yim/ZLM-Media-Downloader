@@ -88,13 +88,6 @@ ZLM Media Downloader مجاني: بلا سعر، وبلا إعلانات، وب�
 - المشروع: ‎<https://github.com/google/fonts>‎
 - في هذا التطبيق: مضمَّن في المثبِّت
 
-### JetBrains Mono (font for figures, variable TTF) 2.211‎
-- المؤلفون: The JetBrains Mono Project Authors‎
-- حقوق الملكية: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)‎
-- الترخيص: OFL-1.1‎ — ‎<https://openfontlicense.org/open-font-license-official-text/>‎
-- المشروع: ‎<https://github.com/google/fonts>‎
-- في هذا التطبيق: مضمَّن في المثبِّت
-
 ### Platform logos of YouTube, TikTok, Facebook and Instagram (removed 2026-12-15; the app shows the site names with ZLM Software's own icons) none shipped‎
 - المؤلفون: Their trademark owners: YouTube (Google), TikTok, Meta (Facebook, Instagram)‎
 - الترخيص: Trademarks of their owners; their brand guidelines do not grant this app a licence to show the logos‎ — ‎<https://developers.google.com/youtube/terms/branding-guidelines>‎

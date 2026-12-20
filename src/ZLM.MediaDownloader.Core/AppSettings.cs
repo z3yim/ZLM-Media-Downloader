@@ -12,6 +12,8 @@ public sealed record AppSettings
     public string Theme { get; init; } = "system";          // system light dark
     /// <summary>Settings layout version; 2 = the single-screen app, 3 = its one design (migration in the app's start-up).</summary>
     public int UiVersion { get; init; }
+    /// <summary>The window's size and place on the screen ("left,top,right,bottom"); null = the standard size, centred.</summary>
+    public string? WindowPlace { get; init; }
     public string DownloadFolder { get; init; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "ZLM");
     public int MaxConcurrent { get; init; } = 3;
     public bool Sequential { get; init; }
@@ -188,16 +190,16 @@ public sealed class SettingsStore(AppPaths paths)
         Changed?.Invoke(Current);
     }
 
-    public void Export(string file) => File.WriteAllText(file, JsonSerializer.Serialize(Current with { LastEngineCheck = null, FirstRunDone = true, Advanced = Current.Advanced with { Headers = null }, Proxy = Current.Proxy is null ? null : YtDlpArguments.RedactProxy(Current.Proxy) }, Json));
+    public void Export(string file) => File.WriteAllText(file, JsonSerializer.Serialize(Current with { WindowPlace = null, LastEngineCheck = null, FirstRunDone = true, Advanced = Current.Advanced with { Headers = null }, Proxy = Current.Proxy is null ? null : YtDlpArguments.RedactProxy(Current.Proxy) }, Json));
 
     public void Import(string file)
     {
         var s = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(file), Json) ?? throw new InvalidDataException("Not a settings file.");
-        Save(s with { FirstRunDone = true, LegalAcceptedVersion = Current.LegalAcceptedVersion, LegalAcceptedAt = Current.LegalAcceptedAt });
+        Save(s with { WindowPlace = Current.WindowPlace, FirstRunDone = true, LegalAcceptedVersion = Current.LegalAcceptedVersion, LegalAcceptedAt = Current.LegalAcceptedAt });
     }
 
     // the terms acceptance is this user's answer, not a setting: reset and import keep it
-    public void Reset() => Save(new AppSettings { FirstRunDone = true, LegalAcceptedVersion = Current.LegalAcceptedVersion, LegalAcceptedAt = Current.LegalAcceptedAt });
+    public void Reset() => Save(new AppSettings { WindowPlace = Current.WindowPlace, FirstRunDone = true, LegalAcceptedVersion = Current.LegalAcceptedVersion, LegalAcceptedAt = Current.LegalAcceptedAt });
 
     private static AppSettings Validate(AppSettings s) => s with
     {

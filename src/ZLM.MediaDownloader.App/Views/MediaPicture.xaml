@@ -1,0 +1,11 @@
+<UserControl x:Class="ZLM.MediaDownloader.App.Views.MediaPicture"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:ZLM.MediaDownloader.App"
+             x:Name="Me" FlowDirection="LeftToRight" Focusable="False" IsHitTestVisible="False">
+  <!-- The whole picture in its own colours and proportions; until it is there, the site's pictogram. -->
+  <Grid Background="{DynamicResource Slot}">
+    <l:SiteIcon Width="32" Height="32" TextElement.Foreground="{DynamicResource OnHeadMuted}" Site="{Binding Site, ElementName=Me}" Visibility="{Binding Source, ElementName=Picture, Converter={StaticResource VisNot}}"/>
+    <Image x:Name="Picture" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" l:ThumbLoader.Url="{Binding Url, ElementName=Me}"/>
+  </Grid>
+</UserControl>

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Interop;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -12,29 +13,61 @@ namespace ZLM.MediaDownloader.App;
 
 public partial class MainWindow : Window
 {
-    private WindowState _restore = WindowState.Normal;
     private bool _inTray;
 
     public MainWindow()
     {
         InitializeComponent();
-        // a small screen, or a large Windows scale: it opens within what is free
-        Width = Math.Min(Width, SystemParameters.WorkArea.Width);
-        Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         TaskbarItemInfo = new TaskbarItemInfo();
-        SourceInitialized += (_, _) => Theme.ApplyTitleBar(this);
+        SourceInitialized += (_, _) =>
+        {
+            Theme.ApplyTitleBar(this);
+            WindowPlace.OnlySides(this, SideDragged);
+            WindowPlace.Restore(this, Services.S.WindowPlace);
+            KnowScreen();
+        };
         StateChanged += (_, _) =>
         {
-            Root.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0); // a maximised window spills past the screen edge
-            if (WindowState != WindowState.Minimized) _restore = WindowState;
-            else if (Services.S.MinimizeToTray && !App.Exiting) ToTray();
+            if (WindowState == WindowState.Normal) Fit(this, null); // what it shows may have changed meanwhile
+            else if (WindowState == WindowState.Minimized && Services.S.MinimizeToTray && !App.Exiting) ToTray();
         };
+        LocationChanged += (_, _) => KnowScreen();
+        DpiChanged += (_, _) => KnowScreen();
+        SizeChanged += (_, _) => { if (Math.Abs(ActualHeight - Host.ActualHeight) > 1) Dispatcher.BeginInvoke(() => Fit(this, null)); }; // Snap made it higher
         DataContextChanged += (_, _) =>
         {
             ShowView();
             Vm.Screen.PropertyChanged += (_, e) => { if (e.PropertyName is nameof(ScreenViewModel.Percent) or nameof(ScreenViewModel.State)) ShowProgress(); };
         };
         PreviewKeyDown += OnKeys;
+    }
+
+    /// <summary>The window is as high as what it shows. Near the lower edge of the screen it moves up, so the keys stay in view.</summary>
+    private void Fit(object sender, SizeChangedEventArgs? e)
+    {
+        if (Host.Content is null || Host.ActualHeight < 1 || WindowState != WindowState.Normal) return;
+        Height = Host.ActualHeight;
+        var work = WindowPlace.WorkArea(this);
+        if (IsVisible && Top + Height > work.Bottom) Top = Math.Max(work.Top, work.Bottom - Height);
+    }
+
+    private Rect _screen;
+
+    /// <summary>The screen it is on: never higher than that (the middle part scrolls then), nor so wide that a wide video's picture would not fit whole.</summary>
+    private void KnowScreen()
+    {
+        var work = WindowPlace.WorkArea(this);
+        if (work == _screen || WindowState == WindowState.Minimized) return;
+        _screen = work;
+        Host.MaxHeight = work.Height;
+        MaxWidth = Math.Clamp((work.Height - 250) * 16 / 9, MinWidth, 900);
+    }
+
+    /// <summary>While a side is dragged: the height that belongs to the new width.</summary>
+    private double SideDragged(double width)
+    {
+        Host.Measure(new Size(Math.Clamp(width, MinWidth, MaxWidth), double.PositiveInfinity));
+        return Host.DesiredSize.Height;
     }
 
     private MainViewModel Vm => (MainViewModel)DataContext;
@@ -54,6 +87,7 @@ public partial class MainWindow : Window
 
     public void ToTray()
     {
+        KeepPlace();
         _inTray = true;
         Hide();
         Host.Content = null;
@@ -68,13 +102,19 @@ public partial class MainWindow : Window
         }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
     }
 
+    /// <summary>The window's size and place are kept for the next start (a maximized one is kept as it was before that).</summary>
+    public void KeepPlace()
+    {
+        if (WindowPlace.Of(this) is { } place && place != Services.S.WindowPlace) Services.Settings.Save(Services.S with { WindowPlace = place });
+    }
+
     [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern bool SetProcessWorkingSetSize(IntPtr process, nint min, nint max);
 
     public void Bring()
     {
         if (_inTray) { _inTray = false; ShowView(); }
         Show();
-        if (WindowState == WindowState.Minimized) WindowState = _restore;
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
     }
 

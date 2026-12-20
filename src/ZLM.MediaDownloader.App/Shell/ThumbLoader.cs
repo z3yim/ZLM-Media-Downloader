@@ -20,24 +20,6 @@ public static class ThumbLoader
     public static string? GetUrl(DependencyObject o) => (string?)o.GetValue(UrlProperty);
     public static void SetUrl(DependencyObject o, string? v) => o.SetValue(UrlProperty, v);
 
-    /// <summary>Decoded width in pixels: small for a list, large for the stage.</summary>
-    public static readonly DependencyProperty DecodeWidthProperty =
-        DependencyProperty.RegisterAttached("DecodeWidth", typeof(int), typeof(ThumbLoader), new PropertyMetadata(320));
-    public static int GetDecodeWidth(DependencyObject o) => (int)o.GetValue(DecodeWidthProperty);
-    public static void SetDecodeWidth(DependencyObject o, int v) => o.SetValue(DecodeWidthProperty, v);
-
-    /// <summary>Black and white copy (the picture fills with colour as the download runs).</summary>
-    public static readonly DependencyProperty GrayProperty =
-        DependencyProperty.RegisterAttached("Gray", typeof(bool), typeof(ThumbLoader), new PropertyMetadata(false));
-    public static bool GetGray(DependencyObject o) => (bool)o.GetValue(GrayProperty);
-    public static void SetGray(DependencyObject o, bool v) => o.SetValue(GrayProperty, v);
-
-    /// <summary>A few soft patches of the picture's colours instead of the picture: the light around it.</summary>
-    public static readonly DependencyProperty SoftProperty =
-        DependencyProperty.RegisterAttached("Soft", typeof(bool), typeof(ThumbLoader), new PropertyMetadata(false));
-    public static bool GetSoft(DependencyObject o) => (bool)o.GetValue(SoftProperty);
-    public static void SetSoft(DependencyObject o, bool v) => o.SetValue(SoftProperty, v);
-
     private static async void OnUrlChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not Image img) return;
@@ -45,13 +27,7 @@ public static class ThumbLoader
         if (e.NewValue is not string url || !Uri.TryCreate(url, UriKind.Absolute, out var u) || u.Scheme is not ("http" or "https")) return;
         try
         {
-            BitmapSource src;
-            try { src = await LoadAsync(u, GetDecodeWidth(img), GetGray(img), GetSoft(img)); }
-            catch (HttpRequestException) when (u.AbsolutePath.EndsWith("/maxresdefault.jpg", StringComparison.Ordinal))
-            {
-                // not every YouTube video has the full-size picture
-                src = await LoadAsync(new Uri(u.AbsoluteUri.Replace("/maxresdefault.jpg", "/hqdefault.jpg", StringComparison.Ordinal)), GetDecodeWidth(img), GetGray(img), GetSoft(img));
-            }
+            var src = await LoadAsync(u);
             if (GetUrl(img) == url) img.Source = src; // still the same item (rows are recycled)
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or NotSupportedException or OperationCanceledException
@@ -61,13 +37,26 @@ public static class ThumbLoader
         }
     }
 
-    // one download per picture even when several images show it at once (the light, the picture and its black and white copy); UI thread only
+    // one download per picture even when several images show it at once (the window and the popup); UI thread only
     private static readonly Dictionary<string, Task<string>> Fetching = [];
 
-    private static async Task<BitmapSource> LoadAsync(Uri u, int width, bool gray, bool soft)
+    private static async Task<BitmapSource> LoadAsync(Uri u)
     {
-        var file = await FileAsync(u);
-        return await Task.Run(() => Decode(file, soft ? 48 : width, gray, soft));
+        while (true)
+            try
+            {
+                var file = await FileAsync(u);
+                return await Task.Run(() => Decode(file, bars: u.AbsolutePath.EndsWith("/hqdefault.jpg", StringComparison.Ordinal)));
+            }
+            catch (HttpRequestException) when (Next(u) is { } other) { u = other; }
+    }
+
+    /// <summary>Not every YouTube video has every picture: the upright original, the full size, the middle size, the one that always exists.</summary>
+    private static Uri? Next(Uri u)
+    {
+        string[] names = ["/oardefault.jpg", "/maxresdefault.jpg", "/hq720.jpg", "/hqdefault.jpg"];
+        var at = u.Host == "i.ytimg.com" ? Array.FindIndex(names, n => u.AbsolutePath.EndsWith(n, StringComparison.Ordinal)) : -1;
+        return at < 0 || at == names.Length - 1 ? null : new Uri(u.AbsoluteUri.Replace(names[at], names[at + 1], StringComparison.Ordinal));
     }
 
     /// <summary>The picture as a file in the app's cache, fetched once however many ask (UI thread).</summary>
@@ -100,47 +89,37 @@ public static class ThumbLoader
         return file;
     }
 
-    private static BitmapSource Decode(string file, int width, bool gray, bool soft)
+    private const int Widest = 1280; // enough for the largest window; smaller pictures keep their own pixels
+
+    private static BitmapSource Decode(string file, bool bars)
     {
-        {   // decoded off the UI thread, frozen so the UI thread can use it
-            using var fs = File.OpenRead(file);
-            var b = new BitmapImage();
-            b.BeginInit();
-            b.StreamSource = fs;
-            b.CacheOption = BitmapCacheOption.OnLoad;
-            b.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
-            b.DecodePixelWidth = width;
-            b.EndInit();
-            b.Freeze();
-            var p = soft ? Soften(b) : b;
-            if (!gray) return p;
-            var g = new FormatConvertedBitmap(p, System.Windows.Media.PixelFormats.Gray8, null, 0);
-            g.Freeze();
-            return (BitmapSource)g;
-        }
+        // decoded off the UI thread, frozen so the UI thread can use it
+        using var fs = File.OpenRead(file);
+        var wide = BitmapDecoder.Create(fs, BitmapCreateOptions.DelayCreation | BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.None).Frames[0].PixelWidth > Widest;
+        fs.Position = 0;
+        var b = new BitmapImage();
+        b.BeginInit();
+        b.StreamSource = fs;
+        b.CacheOption = BitmapCacheOption.OnLoad;
+        b.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
+        if (wide) b.DecodePixelWidth = Widest;
+        b.EndInit();
+        b.Freeze();
+        BitmapSource p = bars ? WithoutBars(b) : b;
+        p.Freeze();
+        return p;
     }
 
-    /// <summary>A tiny copy blurred once here, so drawing it large costs nothing (no live blur effect).</summary>
-    private static BitmapSource Soften(BitmapSource b)
+    /// <summary>YouTube's 4:3 picture of a 16:9 video has black bars above and below: they go, the picture stays whole.</summary>
+    private static BitmapSource WithoutBars(BitmapSource b)
     {
-        var c = new FormatConvertedBitmap(b, System.Windows.Media.PixelFormats.Bgr32, null, 0);
-        int w = c.PixelWidth, h = c.PixelHeight, r = 3;
-        byte[] a = new byte[w * h * 4], t = new byte[a.Length];
-        c.CopyPixels(a, w * 4, 0);
-        for (var pass = 0; pass < 6; pass++) // across, down, three times over: close to a Gaussian blur
-        {
-            var across = pass % 2 == 0;
-            for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) for (var k = 0; k < 3; k++)
-            {
-                var sum = 0;
-                for (var d = -r; d <= r; d++)
-                    sum += a[((across ? y : Math.Clamp(y + d, 0, h - 1)) * w + (across ? Math.Clamp(x + d, 0, w - 1) : x)) * 4 + k];
-                t[(y * w + x) * 4 + k] = (byte)(sum / (2 * r + 1));
-            }
-            (a, t) = (t, a);
-        }
-        var s = BitmapSource.Create(w, h, 96, 96, System.Windows.Media.PixelFormats.Bgr32, null, a, w * 4);
-        s.Freeze();
-        return s;
+        var bar = (b.PixelHeight - b.PixelWidth * 9 / 16) / 2;
+        if (bar < 8) return b;
+        var g = new FormatConvertedBitmap(b, System.Windows.Media.PixelFormats.Gray8, null, 0);
+        var px = new byte[b.PixelWidth * b.PixelHeight];
+        g.CopyPixels(px, b.PixelWidth, 0);
+        var edge = (bar - 4) * b.PixelWidth;
+        return px.AsSpan(0, edge).IndexOfAnyExceptInRange((byte)0, (byte)24) < 0 && px.AsSpan(px.Length - edge).IndexOfAnyExceptInRange((byte)0, (byte)24) < 0
+            ? new CroppedBitmap(b, new Int32Rect(0, bar, b.PixelWidth, b.PixelHeight - 2 * bar)) : b;
     }
 }

@@ -16,42 +16,26 @@ public static class Theme
     private static ResourceDictionary? _tokens;
     private const string FluentPack = "pack://application:,,,/PresentationFramework.Fluent;component/Themes/";
 
-    private static readonly string[] Keys = ["Bg", "Surface", "Surface2", "BorderBrush", "InputBorder", "Text", "Muted", "Accent", "OnAccent", "Success", "Danger", "Shade"];
-    private static readonly string[] Dark = ["#0D1416", "#152023", "#1E2B2F", "#293A3F", "#6F858B", "#EEF3F4", "#A2B3B7", "#58BCC3", "#05191C", "#7CD0A2", "#F59A90", "#A6060B0D"];
-    private static readonly string[] Light = ["#EEF2F2", "#FFFFFF", "#E7EDED", "#D6DFE0", "#79888C", "#0F1B1E", "#53656A", "#0A6873", "#FFFFFF", "#1F7A4D", "#B42318", "#66132226"];
+    // One petrol hue and its neutrals; coral only for a failure. The head (title bar, link slot) is petrol in both looks.
+    private static readonly (string Key, string Light, string Dark)[] Colours =
+    [
+        ("Head", "#0C4049", "#0E434C"), ("Slot", "#082F36", "#0A3239"), ("Lip", "#2B6770", "#2F6C76"), ("OnHead", "#EDF6F6", "#EDF6F6"), ("OnHeadMuted", "#A5C9CD", "#A5C9CD"),
+        ("Pale", "#DDF1F0", "#DDF1F0"), ("OnPale", "#0A343B", "#0A343B"),
+        ("Surface", "#FAFCFC", "#101719"), ("Text", "#0D2327", "#E9F0F0"), ("Muted", "#566A6E", "#97A9AC"), ("BorderBrush", "#DAE3E4", "#222F32"),
+        ("Key", "#0C4049", "#11505A"), ("Quiet", "#E4ECEC", "#1A2629"), ("QuietHover", "#D7E2E2", "#223135"), ("Fill", "#177A84", "#1A7F89"),
+        ("Accent", "#177A84", "#4FB3BD"), ("Danger", "#AC3721", "#FF9B82"),
+    ];
     // ZLM-SHARED-1 §1.3; Arabic letters are drawn 1 px larger. Latin-only values (numbers, names) keep their fixed sizes in the XAML.
-    private static readonly (string Key, double Size)[] Sizes = [("FsCaption", 12), ("FsSmall", 13), ("FsBody", 14), ("FsTitle", 18), ("FsDisplay", 23), ("FsHero", 32), ("LhSmall", 20), ("LhBody", 22)];
+    private static readonly (string Key, double Size)[] Sizes = [("FsCaption", 12), ("FsSmall", 13), ("FsBody", 14), ("FsTitle", 18), ("FsDisplay", 23), ("LhSmall", 20), ("LhBody", 22)];
 
     /// <param name="settings">Only for the first-run consent, which runs before <see cref="Services.Init"/>.</param>
     public static void Apply(Core.AppSettings? settings = null)
     {
         IsDark = (settings ?? Services.S).Theme switch { "dark" => true, "light" => false, _ => SystemIsDark() };
-        var p = IsDark ? Dark : Light;
         var r = new ResourceDictionary();
-        for (var i = 0; i < Keys.Length; i++) r[Keys[i]] = Frozen(C(p[i]));
+        foreach (var (key, light, dark) in Colours) r[key] = Frozen(C(IsDark ? dark : light));
         foreach (var (key, size) in Sizes) r[key] = size + (Localization.Loc.IsRtl ? 1 : 0);
-        // ZLM site pictograms (Shell/SiteIcon.cs): own colours, not the sites' brand colours; 4.4:1 or better on every surface (docs/design/icons)
-        foreach (var (site, light, dark) in new[] { ("youtube", "#A8432F", "#F0A08E"), ("tiktok", "#0C6C65", "#6FD0C4"), ("facebook", "#1F5FA8", "#8DBDF3"), ("instagram", "#93397E", "#E3A0D2") })
-        {
-            var ink = C(IsDark ? dark : light);
-            r[$"Site.{site}.Ink"] = Frozen(ink);
-            r[$"Site.{site}.Tile"] = Frozen(Color.FromArgb((byte)(IsDark ? 43 : 28), ink.R, ink.G, ink.B));
-        }
-        // quiet grounds for what is chosen or needs attention, from the same few colours
-        foreach (var (key, i) in new[] { ("AccentSoft", 7), ("SuccessSoft", 9), ("DangerSoft", 10) }) r[key] = Frozen(Mix(C(p[1]), C(p[i]), IsDark || i == 7 ? 0.16 : 0.09));
-        r["Chosen"] = IsDark ? r["AccentSoft"] : r["Surface"]; // the chosen part of a segmented row
-        // the start screen's horizon: the four sites' colours side by side, rising from below as a download's colour does
-        var horizon = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0), Opacity = IsDark ? 0.3 : 0.26 };
-        foreach (var (site, at0) in new[] { ("youtube", 0.12), ("tiktok", 0.38), ("facebook", 0.62), ("instagram", 0.88) }) horizon.GradientStops.Add(new GradientStop(((SolidColorBrush)r[$"Site.{site}.Ink"]).Color, at0));
-        horizon.Freeze();
-        r["Horizon"] = horizon;
-        // the window's ground over it, thinning towards the bottom: cheaper than an OpacityMask (60 MB on a large screen)
-        var dusk = new LinearGradientBrush { StartPoint = new Point(0, 1), EndPoint = new Point(0, 0) };
-        foreach (var (a, at1) in new[] { (0, 0.0), (0x8F, 0.26), (0xFF, 0.58) }) dusk.GradientStops.Add(new GradientStop(Color.FromArgb((byte)a, C(p[0]).R, C(p[0]).G, C(p[0]).B), at1));
-        dusk.Freeze();
-        r["Dusk"] = dusk;
-        r["RoomLight"] = IsDark ? 0.26 : 0.2; // how much of the video's picture lights the window around it
-        ApplyAccent(r, C(p[7]), C(p[8]));
+        ApplyAccent(r, ((SolidColorBrush)r["Accent"]).Color, IsDark ? C("#05191C") : Colors.White);
         var dicts = Application.Current.Resources.MergedDictionaries;
         var at = _tokens is null ? -1 : dicts.IndexOf(_tokens);
         if (at >= 0) dicts[at] = r; else dicts.Insert(1, r);

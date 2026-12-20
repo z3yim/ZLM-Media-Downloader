@@ -18,7 +18,7 @@ Each connection below sends your IP address and normal web request details (such
 
 **Engine install and update (GitHub)**
 - What: the app asks api.github.com for the latest release of yt-dlp (github.com/yt-dlp/yt-dlp, or yt-dlp/yt-dlp-nightly-builds if you turned on nightly builds), FFmpeg/FFprobe (github.com/yt-dlp/FFmpeg-Builds) and Deno (github.com/denoland/deno), and downloads the file, its published checksums and yt-dlp's signature from github.com and GitHub's download servers. The user agent sent is "ZLM-Media-Downloader".
-- When: at start-up if an engine is missing or damaged; at most once a day, when no download is running, to look for engine updates (FFmpeg at most once in 30 days); when a website has changed so that yt-dlp can no longer read it, at most once an hour; and when you choose "Update and repair" in Settings. The first three happen only while "Check engines for updates automatically" is on (it is on by default).
+- When: at start-up if an engine is missing or damaged; at most once a day, when no download is running, to look for engine updates (FFmpeg at most once in 30 days); when a website has changed so that yt-dlp can no longer read it, or refuses yt-dlp, at most once an hour; and when you choose "Update and repair" in Settings. The first three happen only while "Check engines for updates automatically" is on (it is on by default).
 - Can it be turned off: yes. In Settings, under "Download engines", turn off "Check engines for updates automatically". The app then does not check for, download or install engines by itself, not even a missing one. It connects for engines only when you choose "Update and repair" in Settings, or "Try again" on the start screen that appears when an engine is missing. The engines are needed for downloading.
 - GitHub's privacy statement: https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement
 
@@ -61,7 +61,7 @@ If you turn on "Detect copied links automatically", the app reads text you copy 
 
 All app data is in one folder: %LOCALAPPDATA%\ZLM Media Downloader (a test copy may use another folder set by the ZLM_DATA_DIR variable).
 
-- settings.json: your settings, such as language, theme, download folder, formats, proxy if you set one, and the version and time you accepted these terms (legal_accepted_version and legal_accepted_at). It contains no passwords or cookies. settings.json.bak is the same file as it was before the last change, used if settings.json gets damaged.
+- settings.json: your settings, such as language, theme, download folder, formats, proxy if you set one, the size and position of the window, and the version and time you accepted these terms (legal_accepted_version and legal_accepted_at). It contains no passwords or cookies. settings.json.bak is the same file as it was before the last change, used if settings.json gets damaged.
 - signin: the sign-ins you made inside the app, if any, one folder per site (see section 3).
 - engines: the installed yt-dlp, FFmpeg/FFprobe and Deno, plus the previous version of each for rollback.
 - logs: a daily log of what the app did, with passwords, tokens and cookies masked. Logs are deleted when the app closes and again at the next start.

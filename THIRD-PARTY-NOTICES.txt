@@ -34,10 +34,6 @@ Alexandria 5.100 (interface font, unmodified)
   Copyright 2022 The Alexandria Project Authors. SIL Open Font License 1.1
   (licenses\OFL-Alexandria.txt). https://github.com/Gue3bara/Alexandria
 
-JetBrains Mono 2.211 (font for figures, unmodified)
-  Copyright 2020 The JetBrains Mono Project Authors. SIL Open Font License 1.1
-  (licenses\OFL-JetBrainsMono.txt). https://github.com/JetBrains/JetBrainsMono
-
 Inno Setup 6.7.3 (setup and uninstall program)
   Copyright (C) 1997-2026 Jordan Russell. All rights reserved.
   Portions Copyright (C) 2000-2026 Martijn Laan. All rights reserved.
@@ -80,5 +76,4 @@ Microsoft.Data.Sqlite (storage project and tests)
 
 Fonts and icons
 ---------------
-The window buttons use Segoe Fluent Icons, which ships with Windows and is not included in
-this package. The other fonts are listed above.
+The icons are original drawings by ZLM Software. The font is listed above.

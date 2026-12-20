@@ -40,6 +40,7 @@ public static class LinkReader
     private static async Task<MediaInfo> StartAsync(string url, string? browser, CancellationToken ct)
     {
         var site = Platform.Detect(url).Id;
+        var took = System.Diagnostics.Stopwatch.StartNew();
         try
         {
             await EngineCare.Current.EnsureReadyAsync(ct);
@@ -53,11 +54,12 @@ public static class LinkReader
             }
             if (info.IsPlaylist) throw new AnalyzeException(ErrorCode.Playlist, "playlist");
             MediaCache.Put(url, info);
+            FileLog.Info($"Link read ({site}{(info.CookiesFrom is null ? "" : ", signed in")}) in {took.ElapsedMilliseconds} ms");
             return info;
         }
         catch (AnalyzeException e)
         {
-            FileLog.Info($"Link not read ({site}, {e.Code}): {UrlText.HideLinks(e.Message)}");
+            FileLog.Info($"Link not read ({site}, {e.Code}) in {took.ElapsedMilliseconds} ms: {UrlText.HideLinks(e.Message)}");
             EngineCare.Current.CheckAfter(e.Code);
             throw;
         }

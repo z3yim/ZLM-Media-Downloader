@@ -4,44 +4,63 @@ using System.Windows.Media.Animation;
 
 namespace ZLM.MediaDownloader.App;
 
-/// <summary>
-/// local:Motion.Reveal="True": the element fades and rises a few pixels each time it appears (the result card, the
-/// progress, the settings sheet). Answers the user's action only; off when Windows' animation effects are off.
-/// </summary>
+/// <summary>The app's few movements, each an answer to the user's action. All off when Windows' animation effects are off.</summary>
 public static class Motion
 {
-    public static readonly DependencyProperty RevealProperty =
-        DependencyProperty.RegisterAttached("Reveal", typeof(bool), typeof(Motion), new PropertyMetadata(false, OnReveal));
-    public static bool GetReveal(DependencyObject o) => (bool)o.GetValue(RevealProperty);
-    public static void SetReveal(DependencyObject o, bool v) => o.SetValue(RevealProperty, v);
+    private static readonly IEasingFunction Ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+    private static bool On => SystemParameters.ClientAreaAnimation;
 
-    /// <summary>Distance it rises from; a negative value slides in from the side (settings drawer).</summary>
-    public static readonly DependencyProperty FromProperty =
-        DependencyProperty.RegisterAttached("From", typeof(double), typeof(Motion), new PropertyMetadata(10.0));
-    public static double GetFrom(DependencyObject o) => (double)o.GetValue(FromProperty);
-    public static void SetFrom(DependencyObject o, double v) => o.SetValue(FromProperty, v);
-
-    public static readonly DependencyProperty HorizontalProperty =
-        DependencyProperty.RegisterAttached("Horizontal", typeof(bool), typeof(Motion), new PropertyMetadata(false));
-    public static bool GetHorizontal(DependencyObject o) => (bool)o.GetValue(HorizontalProperty);
-    public static void SetHorizontal(DependencyObject o, bool v) => o.SetValue(HorizontalProperty, v);
-
-    private static void OnReveal(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    /// <summary>Reveal="True": the element slides out from under what is above it each time it appears.</summary>
+    public static readonly DependencyProperty RevealProperty = Make("Reveal", (el, shown) =>
     {
-        if (d is not UIElement el || e.NewValue is not true) return;
-        el.IsVisibleChanged += (_, v) => { if (v.NewValue is true) Play(el); };
-        if (el.IsVisible) Play(el);
-    }
-
-    private static void Play(UIElement el)
-    {
-        if (!SystemParameters.ClientAreaAnimation) return;
-        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        if (!shown || !On) return;
         var t = new TranslateTransform();
         el.RenderTransform = t;
-        var from = GetFrom(el);
-        t.BeginAnimation(GetHorizontal(el) ? TranslateTransform.XProperty : TranslateTransform.YProperty,
-            new DoubleAnimation(from, 0, TimeSpan.FromMilliseconds(320)) { EasingFunction = ease });
-        el.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)) { EasingFunction = ease });
-    }
+        t.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-26, 0, TimeSpan.FromMilliseconds(260)) { EasingFunction = Ease });
+        el.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0.2, 1, TimeSpan.FromMilliseconds(260)) { EasingFunction = Ease });
+    });
+    public static void SetReveal(DependencyObject o, bool v) => o.SetValue(RevealProperty, v);
+
+    /// <summary>Widen="True": the progress grows out of the key that was pressed (<see cref="FromEndProperty"/>: the second one) over the whole row.</summary>
+    public static readonly DependencyProperty WidenProperty = Make("Widen", (el, shown) =>
+    {
+        if (!shown || !On) return;
+        el.Dispatcher.BeginInvoke(() =>
+        {
+            double w = el.RenderSize.Width, h = el.RenderSize.Height;
+            if (w <= 0) return;
+            var from = (bool)el.GetValue(FromEndProperty) ? new Rect(w * 0.58, 0, w * 0.42, h) : new Rect(0, 0, w * 0.58, h);
+            var clip = new RectangleGeometry(new Rect(0, 0, w, h));
+            var grow = new RectAnimation(from, new Rect(0, 0, w, h), TimeSpan.FromMilliseconds(240)) { EasingFunction = Ease };
+            grow.Completed += (_, _) => el.Clip = null; // the row may change its width later
+            el.Clip = clip;
+            clip.BeginAnimation(RectangleGeometry.RectProperty, grow);
+        }, System.Windows.Threading.DispatcherPriority.Loaded);
+    });
+    public static void SetWiden(DependencyObject o, bool v) => o.SetValue(WidenProperty, v);
+    public static readonly DependencyProperty FromEndProperty = DependencyProperty.RegisterAttached("FromEnd", typeof(bool), typeof(Motion));
+
+    /// <summary>Scan="True": a thin light that runs along the slot while a link is read, and costs nothing the rest of the time.</summary>
+    public static readonly DependencyProperty ScanProperty = Make("Scan", (el, shown) =>
+    {
+        var t = new TranslateTransform();
+        el.RenderTransform = t;
+        if (!shown || !On) return;
+        el.Dispatcher.BeginInvoke(() =>
+        {
+            var w = el.RenderSize.Width;
+            var run = new DoubleAnimation(-0.6 * w, 2.25 * w, TimeSpan.FromSeconds(1.3)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+            Timeline.SetDesiredFrameRate(run, 40);
+            if (el.IsVisible) t.BeginAnimation(TranslateTransform.XProperty, run);
+        }, System.Windows.Threading.DispatcherPriority.Loaded);
+    });
+    public static void SetScan(DependencyObject o, bool v) => o.SetValue(ScanProperty, v);
+
+    private static DependencyProperty Make(string name, Action<UIElement, bool> play) =>
+        DependencyProperty.RegisterAttached(name, typeof(bool), typeof(Motion), new PropertyMetadata(false, (d, e) =>
+        {
+            if (d is not UIElement el || e.NewValue is not true) return;
+            el.IsVisibleChanged += (_, v) => play(el, v.NewValue is true);
+            if (el.IsVisible) play(el, true);
+        }));
 }

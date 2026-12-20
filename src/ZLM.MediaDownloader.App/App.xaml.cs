@@ -98,6 +98,7 @@ public partial class App : Application
         if (Exiting) return;
         if (ask && Services.Queue.ActiveCount > 0 && !Ui.Confirm(Loc.T("ui.confirmexit"))) return;
         Exiting = true;
+        (MainWindow as MainWindow)?.KeepPlace();
         MainWindow?.Hide();
         _companion?.Dispose(); // the clipboard listener stops, the icon leaves the notification area, the popups close
         Services.Queue.CancelAll();

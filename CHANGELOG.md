@@ -7,8 +7,13 @@ All notable changes to ZLM Media Downloader. Format: Keep a Changelog; versions:
 Reliability update, and one interface in place of three.
 
 ### Changed
-- One interface replaces Aurora, Mica and Studio: the window, the popup and Settings look alike, light or dark, Arabic or
-  English. Your settings are carried over. The fonts are now Alexandria and JetBrains Mono.
+- One new interface replaces Aurora, Mica and Studio: the window, the popup and Settings look alike, light or dark, Arabic
+  or English. Your settings are carried over. The font is Alexandria.
+- The window is as high as what it shows: small while it waits for a link, larger with a video. You choose its width, and
+  it opens again where you left it. The video's picture is always shown whole, in its own proportions and colours: wide,
+  square or upright.
+- The key you press becomes the progress of that download, in the window and in the popup.
+- Settings are seven lines that say what is chosen and open in place.
 - Every failure, on every site, says which step failed (reading, starting, video, audio, merging, converting, saving, the
   engine) and why, with the same card and the same buttons in the window and in the popup.
 - Try again is offered whenever repeating can help. It repeats only what failed, with the same link, kind, quality and
@@ -16,12 +21,14 @@ Reliability update, and one interface in place of three.
 - The engines look after themselves: a daily check, an extra one after a technical failure (at most hourly), signature and
   SHA-256 checks and a trial run before a new one is used, never during a download. The last good engine comes back by
   itself if the new one fails, and damaged or missing engines are repaired from their official source.
-- The window can be made smaller and opens within small screens and large Windows scales.
-- A new look: the video's picture fills the window and takes its colour back from below as the download advances, in the
-  popup too. Settings are sorted into seven sections. On small screens and at large Windows scales only the picture
-  shrinks, so the buttons stay in view without scrolling.
-- The four sites have redrawn ZLM icons (a player, a phone, people, a photo) in colours that are easier to tell apart.
-  They are not the sites' logos, whose owners' rules do not allow them in this app.
+- On small screens and at large Windows scales the middle of the window scrolls; the buttons always stay in view.
+- The four sites have redrawn ZLM icons (a player, a phone, people, a photo). They are not the sites' logos, whose owners'
+  rules do not allow them in this app.
+- Signing in to a site is an extra choice, never a condition: every link is read without an account first, and Try again
+  comes before Sign in.
+- When YouTube refuses the connection, the app looks for a newer official engine within the hour instead of the next day,
+  and says so at once instead of waiting and asking a second time.
+- Cancel works while a link is being read, and at once.
 
 ### Added
 - When a site asks for a sign-in, the failure card offers it: the site's own page, in a separate window, only after you

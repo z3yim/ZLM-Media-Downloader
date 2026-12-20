@@ -68,10 +68,10 @@ approximate size. Then one click downloads the video or the audio, with the prog
 | The picture, channel, title, quality, frame rate, length and size, once the link is read. | The same screen in Arabic, laid out right to left. |
 | **Downloading** | **Finished** |
 | ![Download in progress, Arabic](docs/screenshots/downloading-dark-ar.png) | ![Finished download](docs/screenshots/done-light-en.png) |
-| The picture fills with colour as the file arrives. | Open the file or its folder. |
+| The key you pressed shows the progress. | Open the file or its folder. |
 | **When something fails** | **Settings** |
 | ![A failed download with Try again](docs/screenshots/retry-dark-en.png) | ![Settings, English](docs/screenshots/settings-en.png) |
-| The step that failed, the reason, and Try again. | Language, appearance, folder, quality and formats in one panel. |
+| The step that failed, the reason, and Try again. | Seven lines that say what is chosen and open in place. |
 
 **The desktop popup**
 
@@ -131,7 +131,7 @@ Turn on **Settings › Minimize next to the clock**.
 When you copy a supported link, a small card slides up at once at the bottom right, above the taskbar. It shows
 "Reading the link..." for the few seconds the link takes to read, then fills in.
 - **When:** whether the window is open, minimized or next to the clock.
-- **What it shows:** the app's logo, the video's picture, title, platform, resolution and approximate size.
+- **What it shows:** the whole picture of the video, its title, resolution, length and approximate size.
 - **Download video / Download audio:** starts the download in the background without opening the main window. Progress
   and **Cancel** show in the card, then **Open file** and **Open folder**.
 - **Failures:** a dropped connection is retried by itself up to 3 times, with growing pauses, keeping what was already
@@ -231,9 +231,9 @@ checks. The failure card then offers **Sign in to YouTube** (or the site in ques
   - the [Inno Setup](https://jrsoftware.org/) setup and uninstall program: Inno Setup License;
   - [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2), which shows a site's own sign-in page:
     BSD 3-Clause;
-  - the fonts Alexandria and JetBrains Mono: SIL Open Font License 1.1. Their licence texts are installed in the
+  - the font Alexandria: SIL Open Font License 1.1. Its licence text is installed in the
     app's `licenses` folder.
-  - Segoe UI and Segoe Fluent Icons come with Windows and are not included.
+  - Segoe UI comes with Windows and is not included.
 - **Source code only:** the test and storage project uses
   [Microsoft.Data.Sqlite](https://github.com/dotnet/efcore) (MIT), which is not part of the installer.
 - **Site names:**
@@ -343,7 +343,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 ### النافذة المنبثقة المستقلة
 عند نسخ رابط مدعوم تظهر فورًا بطاقة صغيرة أسفل يمين الشاشة، فوق شريط المهام، وتعرض «جارٍ قراءة الرابط…» خلال الثواني التي تستغرقها قراءته ثم تكتمل:
 - **متى تظهر:** سواء كانت الواجهة مفتوحة أو مصغّرة أو بجانب الساعة.
-- **ما تعرضه:** شعار التطبيق وصورة الفيديو وعنوانه ومنصته ودقته وحجمه التقريبي.
+- **ما تعرضه:** صورة الفيديو كاملة وعنوانه ودقته ومدته وحجمه التقريبي.
 - **تنزيل فيديو وتنزيل صوت:** يبدأ التنزيل في الخلفية دون فتح الواجهة الرئيسية. يظهر التقدّم وزر **إلغاء** داخل البطاقة، ثم **فتح الملف** و**فتح المجلد**.
 - **عند الفشل:** يُعاد التنزيل تلقائيًا حتى 3 مرات عند انقطاع الاتصال، بفواصل متزايدة ومع الاحتفاظ بما نُزّل. وإن فشل بعدها تظهر المرحلة والسبب مع زر **إعادة المحاولة**، وتبقى البطاقة حتى تعيد المحاولة أو تغلقها. وتعرض الواجهة الرئيسية البطاقة نفسها بالأزرار نفسها.
 - **فتح التطبيق:** انقر الصورة أو العنوان ليفتح التطبيق على ذلك الفيديو.
@@ -417,8 +417,8 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
   - مكتبة CommunityToolkit.Mvvm بترخيص MIT.
   - برنامج التثبيت والإزالة [Inno Setup](https://jrsoftware.org/) بترخيص Inno Setup License.
   - مكتبة Microsoft.Web.WebView2 التي تعرض صفحة الدخول الخاصة بالموقع، بترخيص BSD 3-Clause.
-  - خطّا Alexandria وJetBrains Mono بترخيص SIL OFL 1.1، ونصوص ترخيصهما في مجلد `licenses` داخل التطبيق.
-  - خطّا Segoe UI وSegoe Fluent Icons من Windows نفسه، ولا يتضمنهما المثبت.
+  - خط Alexandria بترخيص SIL OFL 1.1، ونص ترخيصه في مجلد `licenses` داخل التطبيق.
+  - خط Segoe UI من Windows نفسه، ولا يتضمنه المثبت.
 - **في الكود المصدري فقط:** مشروع التخزين والاختبارات يستخدم Microsoft.Data.Sqlite بترخيص MIT، ولا يدخل في المثبت.
 - **أسماء المواقع:**
   - يذكر التطبيق وهذا الملف أسماء YouTube وTikTok وFacebook وInstagram لبيان المواقع المدعومة، ولا يعرضان شعاراتها: يرسم التطبيق بجانب كل اسم أيقونة خاصة بـ ZLM (شاشة، هاتف، أشخاص، صورة) بألوان ZLM. وشارات README تُعرض من خدمة shields.io.

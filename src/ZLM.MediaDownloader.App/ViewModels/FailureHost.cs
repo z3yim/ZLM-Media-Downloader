@@ -24,8 +24,10 @@ public abstract partial class FailureHost : ObservableObject
     public bool CanSignIn => Failure is { NeedsSignIn: true } && SiteSignIn.Sites.ContainsKey(Site);
     public bool CanRepair => Failure is { NeedsRepair: true };
     public bool CanOpenPage => Failure is { CanOpenPage: true } && FailedUrl is not null;
-    public string SignInText => Loc.F("ui.signin", Platform.ById(Site).Name);
-    public string? FailTitle => Failure is not { } f ? null : f.Code == ErrorCode.Cancelled ? Loc.T("ui.cancelled") : Loc.T("fail." + f.Stage);
+    /// <summary>The site asks for a sign-in only from this connection: signing in is one way on, not a condition.</summary>
+    public bool SignInOptional => Failure is { Code: ErrorCode.BotCheck };
+    public string? FailTitle => Failure is not { } f ? null : f.Code == ErrorCode.Cancelled ? Loc.T("ui.cancelled")
+        : f.Code == ErrorCode.BotCheck ? Loc.F("fail.BotCheck", Platform.ById(Site).Name) : Loc.T("fail." + f.Stage);
     public string? FailText => Failure is { } f ? TextOf(f) : null;
 
     public static string TextOf(Failure f)
@@ -42,7 +44,7 @@ public abstract partial class FailureHost : ObservableObject
     /// <summary>After a new failure or a language change.</summary>
     protected void Reword()
     {
-        foreach (var p in new[] { nameof(CanRetry), nameof(CanSignIn), nameof(CanRepair), nameof(CanOpenPage), nameof(SignInText), nameof(FailTitle), nameof(FailText) }) OnPropertyChanged(p);
+        foreach (var p in new[] { nameof(CanRetry), nameof(CanSignIn), nameof(CanRepair), nameof(CanOpenPage), nameof(SignInOptional), nameof(FailTitle), nameof(FailText) }) OnPropertyChanged(p);
     }
 
     [RelayCommand] private Task RetryAsync() => CanRetry ? AgainAsync(null) : Task.CompletedTask;

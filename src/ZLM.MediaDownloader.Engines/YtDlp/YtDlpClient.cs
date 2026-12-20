@@ -33,9 +33,7 @@ public sealed class YtDlpClient(EngineManager engines, AppPaths paths, HttpClien
         engines.IsReady(EngineId.Deno) ? engines.DenoPath : null,
         Path.Combine(paths.Cache, "yt-dlp"), Path.Combine(paths.Temp, "downloads"));
 
-    /// <summary>YouTube's "confirm you're not a bot" comes and goes per request on a busy IP: one retry after this pause.</summary>
     public const string InfoStatus = "info";
-    public static TimeSpan BotCheckRetryDelay { get; set; } = TimeSpan.FromSeconds(8);
 
     public async Task<MediaInfo> AnalyzeAsync(string url, CancellationToken ct, string? proxy = null, int? ip = null, string? cookiesFromBrowser = null)
     {
@@ -52,20 +50,15 @@ public sealed class YtDlpClient(EngineManager engines, AppPaths paths, HttpClien
         using var use = await engines.UseAsync(ct).ConfigureAwait(false); // no engine is replaced meanwhile
         RequireEngine();
         var host = new Uri(url).Host;
-        for (var attempt = 0; ; attempt++)
+        var (info, error, text) = await ReadAsync(engines.YtDlpPath).ConfigureAwait(false);
+        if (info is not null) { engines.MarkProven(host); return info; }
+        if (ErrorClassifier.MayBeEngineFault(error) && engines.UnprovenFallback(host) is { } previous
+            && (await ReadAsync(previous).ConfigureAwait(false)).Info is { } good)
         {
-            var (info, error, text) = await ReadAsync(engines.YtDlpPath).ConfigureAwait(false);
-            if (info is not null) { engines.MarkProven(host); return info; }
-            // with a sign-in there is nothing to wait for
-            if (error == ErrorCode.BotCheck && attempt == 0 && cookiesFromBrowser is null) { await Task.Delay(BotCheckRetryDelay, ct).ConfigureAwait(false); continue; }
-            if (ErrorClassifier.MayBeEngineFault(error) && engines.UnprovenFallback(host) is { } previous
-                && (await ReadAsync(previous).ConfigureAwait(false)).Info is { } good)
-            {
-                _ = engines.RejectCurrentAsync(EngineId.YtDlp, CancellationToken.None); // proven on this very link; swapped once nothing uses the engines
-                return good;
-            }
-            throw new AnalyzeException(error, text);
+            _ = engines.RejectCurrentAsync(EngineId.YtDlp, CancellationToken.None); // proven on this very link; swapped once nothing uses the engines
+            return good;
         }
+        throw new AnalyzeException(error, text); // the site's answer (a bot check too) is shown at once: asking again by itself only made the user wait
 
         async Task<(MediaInfo? Info, ErrorCode Error, string Text)> ReadAsync(string exe)
         {
@@ -129,10 +122,6 @@ public sealed class YtDlpClient(EngineManager engines, AppPaths paths, HttpClien
             outcome = await DownloadOnceAsync(request with { EmbedThumbnail = false }, work, progress, stage, log, ct).ConfigureAwait(false);
         }
         if (outcome.Success && request.InfoJsonPath is { } used) TryDelete(used); // after a failure, a retry starts from it
-        if (outcome.Error != ErrorCode.BotCheck || request.CookiesFromBrowser is not null) return outcome;
-        log?.Invoke($"[ZLM] The site asked for a bot check; trying once more in {BotCheckRetryDelay.TotalSeconds:0} s…");
-        await Task.Delay(BotCheckRetryDelay, ct).ConfigureAwait(false);
-        outcome = await DownloadOnceAsync(request, work, progress, stage, log, ct).ConfigureAwait(false);
         // YouTube serves its thumbnails as plain public images: no bot check there
         if (outcome.Error == ErrorCode.BotCheck && request.Kind == DownloadKind.Thumbnail && http is not null && YouTubeId(request.Url) is { } id
             && await YouTubeThumbnailAsync(id, work, request.OutputDirectory, log, ct).ConfigureAwait(false) is { } file)

@@ -1,0 +1,25 @@
+<UserControl x:Class="ZLM.MediaDownloader.App.Views.RunRow"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:ZLM.MediaDownloader.App"
+             Focusable="False">
+  <!-- A running download in the place of the keys: the row itself fills. DataContext: the screen or a popup (the same names in both). -->
+  <DockPanel x:Name="Row" Height="54" Background="{DynamicResource Key}" TextElement.Foreground="White">
+    <Border x:Name="Stop" DockPanel.Dock="Right" Width="54" BorderBrush="#2EFFFFFF" BorderThickness="1,0,0,0">
+      <Button x:Name="Cancel" Foreground="White" l:Look.Corner="0" Command="{Binding CancelCommand}" ToolTip="{l:T ui.cancel}" AutomationProperties.Name="{l:T ui.cancel}" AutomationProperties.AutomationId="CancelButton">
+        <Button.Style><Style TargetType="Button" BasedOn="{StaticResource Flat}"><Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#1FFFFFFF"/></Trigger></Style.Triggers></Style></Button.Style>
+        <Viewbox Width="18" Height="18"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.close}"/></Viewbox>
+      </Button>
+    </Border>
+    <Grid>
+      <Rectangle Fill="{DynamicResource Fill}" RenderTransformOrigin="0,0.5">
+        <Rectangle.RenderTransform><ScaleTransform ScaleX="{Binding Percent, Converter={StaticResource Fraction}}"/></Rectangle.RenderTransform>
+      </Rectangle>
+      <DockPanel x:Name="Words" Margin="18,0,16,0">
+        <TextBlock x:Name="Number" Text="{Binding PercentText}" Style="{StaticResource Figure}" FontSize="20" MinWidth="54" FlowDirection="LeftToRight" TextAlignment="Center" Margin="0,0,11,0" AutomationProperties.AutomationId="PercentText"/>
+        <TextBlock x:Name="Bytes" DockPanel.Dock="Right" Text="{Binding BytesText}" Style="{StaticResource Figure}" FontSize="12" FontWeight="Normal" Opacity="0.92" Margin="10,0,0,0" l:TextDir.Of="{Binding BytesText}"/>
+        <TextBlock x:Name="Stage" Text="{Binding StageText}" FontSize="13.5" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="StageText" AutomationProperties.LiveSetting="Polite"/>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</UserControl>

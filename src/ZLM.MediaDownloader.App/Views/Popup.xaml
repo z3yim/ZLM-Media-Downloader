@@ -3,187 +3,114 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:ZLM.MediaDownloader.App"
         xmlns:v="clr-namespace:ZLM.MediaDownloader.App.Views"
-        Title="ZLM Media Downloader" Width="408" SizeToContent="Height" Opacity="0"
+        Title="ZLM Media Downloader" Width="376" SizeToContent="Height" Opacity="0"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
-        ShowInTaskbar="False" ShowActivated="False" Topmost="True" Focusable="False"
-        FontFamily="{DynamicResource UiFont}" Foreground="{DynamicResource Text}" FontSize="{DynamicResource FsSmall}"
+        ShowInTaskbar="False" ShowActivated="False" Topmost="True" Focusable="False" UseLayoutRounding="True"
+        FontFamily="{DynamicResource UiFont}" Foreground="{DynamicResource OnHead}" FontSize="13"
         FlowDirection="{Binding FlowDirection, Source={x:Static l:LocSource.Instance}}">
-  <!-- The desktop popup (DataContext: PopupViewModel). Same colours, fonts and buttons as the main window. The
-       transparent margin around the card holds its shadow; Companion places the window above the taskbar. -->
+  <!-- The desktop popup (DataContext: PopupViewModel): a piece of the window's petrol head, with the same picture and keys.
+       The transparent margin around the card holds its shadow; Companion places the window above the taskbar. -->
   <Window.Resources>
-    <!-- "Instagram · 1080p · 30 fps · 12 MB": each part keeps its own direction, so Arabic units read the right way round -->
-    <DataTemplate x:Key="Part">
-      <StackPanel Orientation="Horizontal">
-        <Ellipse Width="3" Height="3" Fill="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=StackPanel}}" Margin="7,1,7,0" VerticalAlignment="Center"/>
-        <TextBlock Text="{Binding}" l:TextDir.Of="{Binding}"/>
-      </StackPanel>
-    </DataTemplate>
-    <!-- the dot before the first one on every line falls outside the list, which clips it -->
-    <ItemsPanelTemplate x:Key="Row"><WrapPanel Margin="-17,0,0,0"/></ItemsPanelTemplate>
-    <!-- the app's buttons, without the focus: a click here never takes the keyboard from another app -->
-    <Style x:Key="PBtn" TargetType="Button" BasedOn="{StaticResource Btn}">
+    <Style x:Key="Close" TargetType="Button" BasedOn="{StaticResource HeadButton}">
+      <Setter Property="Width" Value="26"/>
+      <Setter Property="Height" Value="26"/>
       <Setter Property="Focusable" Value="False"/>
-      <Setter Property="Padding" Value="10,0"/>
-      <Setter Property="MinHeight" Value="46"/>
-    </Style>
-    <Style x:Key="PSolid" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
-      <Setter Property="Focusable" Value="False"/>
-      <Setter Property="Padding" Value="10,0"/>
-      <Setter Property="MinHeight" Value="46"/>
-    </Style>
-    <Style x:Key="Close" TargetType="Button">
-      <Setter Property="Width" Value="32"/>
-      <Setter Property="Height" Value="32"/>
-      <Setter Property="Focusable" Value="False"/>
-      <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Foreground" Value="{StaticResource StageText}"/>
-      <Setter Property="Background" Value="#8C060C0E"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="16">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#D9060C0E"/></Trigger>
-              <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.7"/></Trigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
+      <Setter Property="HorizontalAlignment" Value="Right"/>
     </Style>
     <Style x:Key="Icon" TargetType="Viewbox">
-      <Setter Property="Width" Value="16"/>
-      <Setter Property="Height" Value="16"/>
+      <Setter Property="Width" Value="17"/>
+      <Setter Property="Height" Value="17"/>
       <Setter Property="Margin" Value="0,0,8,0"/>
     </Style>
+    <!-- "1080p  1:12  29 MB": each part keeps its own direction, so Arabic units read the right way round -->
+    <DataTemplate x:Key="Part"><TextBlock Text="{Binding}" Margin="0,0,9,0" Typography.NumeralAlignment="Tabular" l:TextDir.Of="{Binding}"/></DataTemplate>
+    <ItemsPanelTemplate x:Key="Parts"><WrapPanel/></ItemsPanelTemplate>
     <!-- the picture and the title open the app -->
     <Style x:Key="Bare" TargetType="Button">
       <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+      <Setter Property="Foreground" Value="{DynamicResource OnHead}"/>
       <Setter Property="Focusable" Value="False"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button"><ContentPresenter/></ControlTemplate>
-        </Setter.Value>
-      </Setter>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border Background="Transparent"><ContentPresenter/></Border></ControlTemplate></Setter.Value></Setter>
     </Style>
   </Window.Resources>
 
   <!-- the card's shadow is its own element, so the moving parts of the card do not make it be drawn again -->
   <Grid Margin="16">
     <Grid.RenderTransform><TranslateTransform x:Name="Rise"/></Grid.RenderTransform>
-    <Border CornerRadius="20" Background="{DynamicResource Surface}"><Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="5" Direction="270" Opacity="0.34" Color="Black"/></Border.Effect></Border>
-    <Border x:Name="Card" CornerRadius="20" Background="{DynamicResource Surface}" SizeChanged="KeepRounded">
-    <StackPanel>
-      <!-- the stage, as in the window: the picture, grey until the file arrives, with the app, the title and the facts on it -->
-      <Grid Height="154" Background="#FF0B1214" TextElement.Foreground="{StaticResource StageText}">
-        <Image Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" l:ThumbLoader.Soft="True" l:ThumbLoader.Url="{Binding ThumbnailUrl}"/>
-        <Image Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" l:ThumbLoader.DecodeWidth="752" l:ThumbLoader.Url="{Binding ThumbnailUrl}"/>
-        <Image Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" l:ThumbLoader.DecodeWidth="752" l:ThumbLoader.Gray="True" l:ThumbLoader.Url="{Binding ThumbnailUrl}"
-               Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Working}">
-          <Image.OpacityMask>
-            <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
-              <GradientStop Offset="0" Color="Transparent"/>
-              <GradientStop Offset="{Binding Percent, Converter={StaticResource Fraction}}" Color="Transparent"/>
-              <GradientStop Offset="{Binding Percent, Converter={StaticResource Fraction}}" Color="Black"/>
-              <GradientStop Offset="1" Color="Black"/>
-            </LinearGradientBrush>
-          </Image.OpacityMask>
-        </Image>
-        <Rectangle Fill="{StaticResource StageVeil}"/>
-        <!-- the picture and the title open the app -->
-        <Button Style="{StaticResource Bare}" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Title}"><Rectangle Fill="Transparent"/></Button>
-        <DockPanel Margin="14,11,11,0" VerticalAlignment="Top">
-          <Button DockPanel.Dock="Right" Style="{StaticResource Close}"
-                  Command="{Binding CloseCommand}" ToolTip="{l:T ui.close}" AutomationProperties.Name="{l:T ui.close}" AutomationProperties.AutomationId="PopupClose">
-            <Viewbox Width="15" Height="15"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.close}" StrokeThickness="2.2"/></Viewbox>
-          </Button>
-          <Image Source="{StaticResource Logo.zlm}" Width="26" Height="26" HorizontalAlignment="Left" AutomationProperties.Name="ZLM Media Downloader" IsHitTestVisible="False"/>
-        </DockPanel>
-        <DockPanel Margin="14,0,14,12" VerticalAlignment="Bottom" IsHitTestVisible="False">
-          <TextBlock DockPanel.Dock="Right" Text="{Binding PercentText}" Style="{StaticResource Figure}" FontSize="36" FontWeight="Light" LineHeight="36" LineStackingStrategy="BlockLineHeight" FlowDirection="LeftToRight" VerticalAlignment="Bottom" Margin="12,0,0,0"
-                     Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Working}"/>
-          <l:SiteIcon Width="44" Height="44" OnStage="True" Margin="0,0,12,0" VerticalAlignment="Center" Site="{Binding PlatformId}" Visibility="{Binding ThumbnailUrl, Converter={StaticResource VisNot}}"/>
-          <StackPanel VerticalAlignment="Bottom">
-            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="{DynamicResource FsBody}" LineHeight="22" LineStackingStrategy="BlockLineHeight" MaxHeight="44" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
-                       l:TextDir.Of="{Binding Title}" AutomationProperties.AutomationId="PopupTitle"/>
-            <ItemsControl ItemsSource="{Binding Facts}" ItemTemplate="{StaticResource Part}" ItemsPanel="{StaticResource Row}" ClipToBounds="True" Focusable="False"
-                          Margin="0,4,0,0" TextElement.Foreground="{StaticResource StageMuted}" TextElement.FontSize="{DynamicResource FsCaption}"/>
-          </StackPanel>
-        </DockPanel>
-      </Grid>
-
-      <StackPanel Margin="14,12,14,14">
-      <TextBlock Text="{Binding Note}" Style="{StaticResource MutedText}" Margin="0,0,0,10" Visibility="{Binding Note, Converter={StaticResource Vis}}"/>
-
-      <!-- reading: shown the moment the link is copied; as tall as the two buttons that replace it, so nothing jumps -->
-      <Grid Height="46" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Reading}"
-            AutomationProperties.AutomationId="PopupReading">
-        <ProgressBar Height="4" VerticalAlignment="Center" IsIndeterminate="{Binding IsReading}"/>
-      </Grid>
-
-      <!-- ready: the two downloads -->
-      <UniformGrid Columns="2" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Found}" l:Motion.Reveal="True">
-        <Button Style="{StaticResource PSolid}" Margin="0,0,5,0" Command="{Binding VideoCommand}" AutomationProperties.AutomationId="PopupVideo">
-          <StackPanel Orientation="Horizontal">
-            <Viewbox Style="{StaticResource Icon}"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.video}"/></Viewbox>
-            <TextBlock Text="{l:T ui.video}"/>
-          </StackPanel>
-        </Button>
-        <Button Style="{StaticResource PBtn}" Margin="5,0,0,0" Command="{Binding AudioCommand}" AutomationProperties.AutomationId="PopupAudio">
-          <StackPanel Orientation="Horizontal">
-            <Viewbox FlowDirection="LeftToRight" Style="{StaticResource Icon}"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.audio}"/></Viewbox>
-            <TextBlock Text="{l:T ui.audio}"/>
-          </StackPanel>
-        </Button>
-      </UniformGrid>
-
-      <!-- downloading -->
-      <StackPanel Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Working}" l:Motion.Reveal="True"
-                  AutomationProperties.AutomationId="PopupProgress">
-        <ProgressBar Margin="0,0,0,10" Height="4" Maximum="100" Value="{Binding Percent, Mode=OneWay}" IsIndeterminate="{Binding Indeterminate}"/>
-        <DockPanel>
-          <Button DockPanel.Dock="Right" Style="{StaticResource PBtn}" Foreground="{DynamicResource Danger}" Content="{l:T ui.cancel}"
-                  Command="{Binding CancelCommand}" Margin="12,0,0,0" Padding="16,0" AutomationProperties.AutomationId="PopupCancel"/>
-          <TextBlock DockPanel.Dock="Top" Text="{Binding StageText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"/>
-          <ItemsControl ItemsSource="{Binding Details}" ItemTemplate="{StaticResource Part}" ItemsPanel="{StaticResource Row}" ClipToBounds="True" Focusable="False" Margin="0,2,0,0"
-                        TextElement.Foreground="{DynamicResource Muted}" TextElement.FontSize="{DynamicResource FsCaption}"/>
-        </DockPanel>
-      </StackPanel>
-
-      <!-- done -->
-      <StackPanel Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Done}" l:Motion.Reveal="True"
-                  AutomationProperties.AutomationId="PopupDone">
-        <StackPanel Orientation="Horizontal">
-          <Grid Width="22" Height="22" Margin="0,0,9,0" FlowDirection="LeftToRight">
-            <Ellipse Fill="{DynamicResource SuccessSoft}"/>
-            <Viewbox Width="13" Height="13"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.check}" Stroke="{DynamicResource Success}" StrokeThickness="2.8"/></Viewbox>
-          </Grid>
-          <TextBlock Text="{l:T pop.done}" FontWeight="SemiBold" VerticalAlignment="Center"/>
-        </StackPanel>
-        <TextBlock Text="{Binding SavedName}" Foreground="{DynamicResource Muted}" FontSize="{DynamicResource FsCaption}" TextTrimming="CharacterEllipsis" Margin="31,0,0,0"
-                   l:TextDir.Of="{Binding SavedName}"/>
-        <UniformGrid Columns="2" Margin="0,10,0,0">
-          <Button Style="{StaticResource PSolid}" Margin="0,0,5,0" Command="{Binding OpenFileCommand}" AutomationProperties.AutomationId="PopupOpenFile">
-            <StackPanel Orientation="Horizontal">
-              <Viewbox Style="{StaticResource Icon}"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.play}"/></Viewbox>
-              <TextBlock Text="{l:T ui.open}"/>
+    <Border CornerRadius="10" Background="{DynamicResource Head}"><Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="5" Direction="270" Opacity="0.34" Color="Black"/></Border.Effect></Border>
+    <Border x:Name="Card" CornerRadius="10" Background="{DynamicResource Head}" SizeChanged="KeepRounded">
+      <StackPanel>
+        <!-- reading: shown the moment the link is copied -->
+        <Grid Height="54" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Reading}" AutomationProperties.AutomationId="PopupReading">
+          <Button Style="{StaticResource Bare}" Command="{Binding OpenCommand}" AutomationProperties.Name="{l:T ui.reading}">
+            <StackPanel Orientation="Horizontal" Margin="16,0,44,0">
+              <l:SiteIcon Width="20" Height="20" Margin="0,0,11,0" TextElement.Foreground="{DynamicResource OnHeadMuted}" Site="{Binding PlatformId}"/>
+              <TextBlock Text="{l:T ui.reading}" FontWeight="Medium" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>
-          <Button Style="{StaticResource PBtn}" Margin="5,0,0,0" Command="{Binding OpenFolderCommand}" AutomationProperties.AutomationId="PopupOpenFolder">
-            <StackPanel Orientation="Horizontal">
-              <Viewbox Style="{StaticResource Icon}"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.folder}"/></Viewbox>
-              <TextBlock Text="{l:T ui.folder}"/>
-            </StackPanel>
+          <Border Height="2" VerticalAlignment="Bottom" ClipToBounds="True" FlowDirection="LeftToRight" IsHitTestVisible="False">
+            <Rectangle Width="130" HorizontalAlignment="Left" l:Motion.Scan="True">
+              <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00DDF1F0"/><GradientStop Color="#DDF1F0" Offset="0.5"/><GradientStop Color="#00DDF1F0" Offset="1"/></LinearGradientBrush></Rectangle.Fill>
+            </Rectangle>
+          </Border>
+          <Button Style="{StaticResource Close}" Margin="0,0,10,0" VerticalAlignment="Center" Command="{Binding CloseCommand}" ToolTip="{l:T ui.close}" AutomationProperties.Name="{l:T ui.close}" AutomationProperties.AutomationId="PopupCloseReading">
+            <Viewbox Width="15" Height="15"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.close}"/></Viewbox>
           </Button>
-        </UniformGrid>
-      </StackPanel>
+        </Grid>
 
-      <!-- failed: stays until the user acts (Popup.Arm) -->
-      <v:FailureCard Compact="True" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Failed}" l:Motion.Reveal="True"/>
+        <Grid Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Found|Working|Done|Failed}">
+          <!-- the whole picture in its own shape, flush with the card, and the words beside it -->
+          <Button Style="{StaticResource Bare}" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Title}" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Found|Working|Done}">
+            <DockPanel>
+              <v:MediaPicture x:Name="Pic" DockPanel.Dock="Left" VerticalAlignment="Top" Url="{Binding ThumbnailUrl}" Site="{Binding PlatformId}" Shape="{Binding Shape}"/>
+              <StackPanel Margin="14,11,14,10" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" LineHeight="20" LineStackingStrategy="BlockLineHeight" MaxHeight="40" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Margin="0,0,20,0"
+                           l:TextDir.Of="{Binding Title}" AutomationProperties.AutomationId="PopupTitle">
+                  <TextBlock.TextAlignment><MultiBinding Converter="{StaticResource StartSide}"><Binding Path="Title"/><Binding Path="FlowDirection" Source="{x:Static l:LocSource.Instance}"/></MultiBinding></TextBlock.TextAlignment>
+                </TextBlock>
+                <Grid Margin="0,4,0,0" TextElement.Foreground="{DynamicResource OnHeadMuted}" TextElement.FontSize="11.5">
+                  <ItemsControl ItemsSource="{Binding Facts}" ItemTemplate="{StaticResource Part}" ItemsPanel="{StaticResource Parts}" Focusable="False" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Found}"/>
+                  <ItemsControl ItemsSource="{Binding Details}" ItemTemplate="{StaticResource Part}" ItemsPanel="{StaticResource Parts}" Focusable="False" MinHeight="15" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Working}"/>
+                  <StackPanel Orientation="Horizontal" ToolTip="{Binding SavedName}" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Done}" AutomationProperties.AutomationId="PopupDone">
+                    <Viewbox Width="14" Height="14" Margin="0,0,7,0"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.check}" StrokeThickness="2.6"/></Viewbox>
+                    <TextBlock Text="{l:T pop.done}" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Grid>
+                <TextBlock Text="{Binding Note}" FontSize="11.5" Foreground="{DynamicResource OnHeadMuted}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Note}" Margin="0,4,0,0" Visibility="{Binding Note, Converter={StaticResource Vis}}"/>
+              </StackPanel>
+            </DockPanel>
+          </Button>
+          <!-- failed: stays until the user acts (Popup.Arm) -->
+          <StackPanel Margin="16,12,16,13" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Failed}" AutomationProperties.AutomationId="PopupFailure">
+            <TextBlock Text="{Binding FailTitle}" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,20,0" AutomationProperties.AutomationId="ErrorTitle" AutomationProperties.LiveSetting="Assertive"/>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" MaxHeight="124" Margin="0,3,0,0">
+              <TextBlock Text="{Binding FailText}" FontSize="12" LineHeight="20.4" Foreground="{DynamicResource OnHeadMuted}" TextWrapping="Wrap" AutomationProperties.AutomationId="ErrorText"/>
+            </ScrollViewer>
+          </StackPanel>
+          <Button Style="{StaticResource Close}" Margin="0,5,5,0" VerticalAlignment="Top" Command="{Binding CloseCommand}" ToolTip="{l:T ui.close}" AutomationProperties.Name="{l:T ui.close}" AutomationProperties.AutomationId="PopupClose">
+            <Viewbox Width="15" Height="15"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.close}"/></Viewbox>
+          </Button>
+        </Grid>
+
+        <l:KeyRow Main="1.2" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Found}">
+          <Button Style="{StaticResource PopMainKey}" Click="Pressed" Command="{Binding VideoCommand}" AutomationProperties.Name="{l:T ui.video}" AutomationProperties.AutomationId="PopupVideo">
+            <StackPanel Orientation="Horizontal"><Viewbox Style="{StaticResource Icon}"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.video}"/></Viewbox><TextBlock Text="{l:T ui.video}"/></StackPanel>
+          </Button>
+          <Button x:Name="AudioKey" Style="{StaticResource PopQuietKey}" Click="Pressed" Command="{Binding AudioCommand}" AutomationProperties.Name="{l:T ui.audio}" AutomationProperties.AutomationId="PopupAudio">
+            <StackPanel Orientation="Horizontal"><Viewbox Style="{StaticResource Icon}"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.audio}"/></Viewbox><TextBlock Text="{l:T ui.audio}"/></StackPanel>
+          </Button>
+        </l:KeyRow>
+        <v:RunRow x:Name="Run" Compact="True" l:Motion.Widen="True" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Working}" AutomationProperties.AutomationId="PopupProgress"/>
+        <l:KeyRow Main="1.2" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Done}">
+          <Button Style="{StaticResource PopMainKey}" Command="{Binding OpenFileCommand}" AutomationProperties.Name="{l:T ui.open}" AutomationProperties.AutomationId="PopupOpenFile">
+            <StackPanel Orientation="Horizontal"><Viewbox Style="{StaticResource Icon}"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.play}"/></Viewbox><TextBlock Text="{l:T ui.open}"/></StackPanel>
+          </Button>
+          <Button Style="{StaticResource PopQuietKey}" Command="{Binding OpenFolderCommand}" AutomationProperties.Name="{l:T ui.folder}" AutomationProperties.AutomationId="PopupOpenFolder">
+            <StackPanel Orientation="Horizontal"><Viewbox Style="{StaticResource Icon}"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.folder}"/></Viewbox><TextBlock Text="{l:T ui.folder}"/></StackPanel>
+          </Button>
+        </l:KeyRow>
+        <v:FailureKeys Compact="True" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Failed}"/>
       </StackPanel>
-    </StackPanel>
     </Border>
   </Grid>
 </Window>

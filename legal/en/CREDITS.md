@@ -88,13 +88,6 @@ ZLM Software thanks the authors and developers of every project below. ZLM Softw
 - Project: <https://github.com/google/fonts>
 - In this app: included in the installer
 
-### JetBrains Mono (font for figures, variable TTF) 2.211
-- Authors: The JetBrains Mono Project Authors
-- Copyright: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
-- Licence: OFL-1.1 — <https://openfontlicense.org/open-font-license-official-text/>
-- Project: <https://github.com/google/fonts>
-- In this app: included in the installer
-
 ### Platform logos of YouTube, TikTok, Facebook and Instagram (removed 2026-12-15; the app shows the site names with ZLM Software's own icons) none shipped
 - Authors: Their trademark owners: YouTube (Google), TikTok, Meta (Facebook, Instagram)
 - Licence: Trademarks of their owners; their brand guidelines do not grant this app a licence to show the logos — <https://developers.google.com/youtube/terms/branding-guidelines>

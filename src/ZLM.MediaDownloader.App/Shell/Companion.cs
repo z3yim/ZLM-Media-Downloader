@@ -81,6 +81,10 @@ public sealed class Companion : IDisposable
     private IntPtr Hook(IntPtr hwnd, int msg, IntPtr w, IntPtr l, ref bool handled)
     {
         if (msg == WM_CLIPBOARDUPDATE) _win.Dispatcher.BeginInvoke(OnClipboard);
+#if DEBUG
+        // test builds only: a popup for the link in <data>\test-link.txt (WM_APP + 1), so a test does not touch the clipboard
+        if (msg == 0x8001) _win.Dispatcher.BeginInvoke(() => Find(System.IO.File.ReadAllText(System.IO.Path.Combine(Environment.GetEnvironmentVariable("ZLM_DATA_DIR")!, "test-link.txt")).Trim(), System.Diagnostics.Stopwatch.StartNew()));
+#endif
         return IntPtr.Zero;
     }
 
@@ -122,7 +126,6 @@ public sealed class Companion : IDisposable
         if (running is not null) return;
         vm.LinkRead += v =>
         {
-            FileLog.Info($"Copied link {(v.Failure is { } f ? $"not read ({f.Code})" : "read")} in {took.ElapsedMilliseconds} ms");
             if (!ScreenFree) return;
             // the open window says the same: what was read, or why not
             if (v.Failure is { } why) _vm.Screen.ShowFailure(url, why);
@@ -143,6 +146,10 @@ public sealed class Companion : IDisposable
     private Popup Show(PopupViewModel vm)
     {
         if (_popups.Count == 0 && GetCursorPos(out var at)) _monitor = MonitorFromPoint(at, MONITOR_DEFAULTTOPRIMARY); // the screen the user works on
+#if DEBUG
+        // test builds only: the popups stay on the screen the test window was opened on
+        if (Application.Current.MainWindow is { } test) _monitor = MonitorFromWindow(new WindowInteropHelper(test).Handle, MONITOR_DEFAULTTOPRIMARY);
+#endif
         // room for the new one; a running or failed download stays until the user closes it
         if (_popups.Count(p => !p.IsLeaving) >= MaxPopups) _popups.FirstOrDefault(p => !p.IsLeaving && p.Vm.State is not (PopupState.Working or PopupState.Failed))?.Dismiss();
         var p = new Popup(vm);
@@ -222,6 +229,9 @@ public sealed class Companion : IDisposable
     [DllImport("user32.dll", SetLastError = true)] private static extern bool RemoveClipboardFormatListener(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern bool GetCursorPos(out POINT p);
     [DllImport("user32.dll")] private static extern IntPtr MonitorFromPoint(POINT p, int flags);
+#if DEBUG
+    [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr h, int flags);
+#endif
     [DllImport("user32.dll")] private static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
     [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
 }

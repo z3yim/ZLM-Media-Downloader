@@ -22,15 +22,28 @@ public partial class Popup : Window
         Vm = vm;
         DataContext = vm;
         InitializeComponent();
+        // the whole picture: a wide one 84 high, a square one 96, an upright one 124, each as wide as its own shape makes it
+        System.ComponentModel.DependencyPropertyDescriptor.FromProperty(MediaPicture.RatioProperty, typeof(MediaPicture)).AddValueChanged(Pic, Shape);
+        Shape(this, EventArgs.Empty);
         _hide.Tick += (_, _) => Dismiss();
         vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(PopupViewModel.State)) Arm(); };
         vm.CloseRequested += Dismiss;
         MouseEnter += (_, _) => _hide.Stop();
         MouseLeave += (_, _) => Arm();
-        Closed += (_, _) => { _hide.Stop(); _leaving = true; vm.Detach(); };
+        Closed += (_, _) => { System.ComponentModel.DependencyPropertyDescriptor.FromProperty(MediaPicture.RatioProperty, typeof(MediaPicture)).RemoveValueChanged(Pic, Shape); _hide.Stop(); _leaving = true; vm.Detach(); };
     }
 
     public PopupViewModel Vm { get; }
+
+    private void Shape(object? sender, EventArgs e)
+    {
+        Pic.Height = Pic.IsWide ? 84 : Pic.Ratio > 0.8 ? 96 : 124;
+        Pic.Width = Math.Round(Math.Min(Pic.Height * Pic.Ratio, 160));
+        if (Pic.Ratio > 160 / 84.0) Pic.Height = Math.Round(Pic.Width / Pic.Ratio); // a very wide picture: smaller, still whole
+    }
+
+    /// <summary>The progress grows out of the key that was pressed.</summary>
+    private void Pressed(object sender, RoutedEventArgs e) => Run.SetValue(Motion.FromEndProperty, sender == AudioKey);
 
     /// <summary>The picture ends at the card's round corners.</summary>
     private void KeepRounded(object sender, SizeChangedEventArgs e) => Card.Clip = new System.Windows.Media.RectangleGeometry(new Rect(e.NewSize), Card.CornerRadius.TopLeft, Card.CornerRadius.TopLeft);

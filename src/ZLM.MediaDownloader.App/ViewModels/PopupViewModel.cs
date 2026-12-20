@@ -26,7 +26,7 @@ public sealed partial class PopupViewModel : FailureHost
         Url = url;
         PlatformId = Platform.Detect(url).Id;
         Title = Loc.T("ui.reading");
-        Facts = Parts(Platform.ById(PlatformId).Name);
+        Facts = [];
         State = PopupState.Reading;
         Loc.Changed += Reword;
     }
@@ -39,7 +39,7 @@ public sealed partial class PopupViewModel : FailureHost
         ThumbnailUrl = job.ThumbnailUrl;
         PlatformId = Platform.Detect(job.Request.Url).Id;
         State = PopupState.Working;
-        Facts = Parts(Platform.ById(PlatformId).Name);
+        Facts = [];
         Job = job;
         Loc.Changed += Reword;
     }
@@ -48,6 +48,7 @@ public sealed partial class PopupViewModel : FailureHost
     public string PlatformId { get; }
     [ObservableProperty] public partial string Title { get; set; }
     [ObservableProperty] public partial string? ThumbnailUrl { get; set; }
+    [ObservableProperty] public partial double Shape { get; set; } = 1;
     [ObservableProperty] public partial IReadOnlyList<string> Facts { get; set; }
 
     public event Action? CloseRequested;
@@ -61,7 +62,7 @@ public sealed partial class PopupViewModel : FailureHost
     [ObservableProperty] public partial double Percent { get; set; }
     [ObservableProperty] public partial string? PercentText { get; set; }
     [ObservableProperty] public partial string? StageText { get; set; }
-    [ObservableProperty] public partial bool Indeterminate { get; set; }
+    [ObservableProperty] public partial string? BytesText { get; set; }
     [ObservableProperty] public partial IReadOnlyList<string> Details { get; set; } = [];
     [ObservableProperty] public partial string? SavedName { get; set; }
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(VideoCommand))] public partial bool HasVideo { get; set; } = true;
@@ -71,7 +72,8 @@ public sealed partial class PopupViewModel : FailureHost
 
     /// <summary>The bar moves only while the link is read (a hidden moving bar would still cost CPU).</summary>
     public bool IsReading => State == PopupState.Reading;
-    partial void OnStateChanged(PopupState value) => OnPropertyChanged(nameof(IsReading));
+    public bool IsWorking => State == PopupState.Working;
+    partial void OnStateChanged(PopupState value) { OnPropertyChanged(nameof(IsReading)); OnPropertyChanged(nameof(IsWorking)); }
 
     private static string[] Parts(params string?[] parts) => parts.Where(p => !string.IsNullOrEmpty(p)).Select(p => p!).ToArray();
 
@@ -86,8 +88,9 @@ public sealed partial class PopupViewModel : FailureHost
             _info = await LinkReader.ReadAsync(Url, _gone.Token, browser);
             var f = ScreenViewModel.Facts(_info, Url);
             Title = f.Title;
+            Shape = f.Shape;
             ThumbnailUrl = f.ThumbnailUrl;
-            Facts = Parts(Platform.ById(f.PlatformId).Name, f.ResolutionText, f.FpsText, f.SizeText);
+            Facts = Parts(f.VideoTag, f.DurationText, f.SizeText);
             HasVideo = f.HasVideo; HasAudio = f.HasAudio;
             Note = f.HasVideo && f.HasAudio ? f.CompatNote : f.Note;
             State = PopupState.Found;
@@ -141,8 +144,8 @@ public sealed partial class PopupViewModel : FailureHost
         Percent = p.Percent;
         PercentText = p.PercentText;
         StageText = p.StageText;
-        Indeterminate = p.IsProcessing || j.Waiting || j.Status == JobStatus.Queued;
-        Details = Parts(p.BytesText, p.SpeedText, p.EtaText);
+        BytesText = p.BytesText;
+        Details = Parts(p.SpeedText, p.EtaText);
         switch (j.Status)
         {
             case JobStatus.Completed or JobStatus.Skipped:
