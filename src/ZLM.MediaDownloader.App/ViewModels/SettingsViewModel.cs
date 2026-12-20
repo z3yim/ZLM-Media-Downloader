@@ -13,6 +13,32 @@ public sealed record Choice<TValue>(string LabelKey, TValue Value, string? Text 
     public override string ToString() => Label;
 }
 
+/// <summary>One site in Settings: signed in or not, and the one action that changes it.</summary>
+public sealed partial class SiteRow : ObservableObject
+{
+    public SiteRow(string site)
+    {
+        Site = site;
+        SiteSignIn.Changed += Refresh;
+        Loc.Changed += Refresh;
+    }
+
+    public string Site { get; }
+    public string Id => "SignIn_" + Site;
+    public string Name => Platform.ById(Site).Name;
+    public string State => Loc.T(SiteSignIn.Has(Site) ? "signin.yes" : "signin.no");
+    public string Action => Loc.T(SiteSignIn.Has(Site) ? "signin.out" : "signin.in");
+    public string ActionName => Action + ", " + Name;
+    private void Refresh() => OnPropertyChanged("");
+
+    [RelayCommand]
+    private async Task SwitchAsync()
+    {
+        if (SiteSignIn.Has(Site)) SiteSignIn.SignOut(Site);
+        else if (Views.SignInDialog.Ask(Site, ownOnly: true) is not null) await Views.SignInWindow.SignInAsync(Site);
+    }
+}
+
 /// <summary>The settings sheet behind the gear. Every change is saved and applied at once; there is no Save button.</summary>
 public sealed partial class SettingsViewModel : ObservableObject
 {
@@ -35,14 +61,13 @@ public sealed partial class SettingsViewModel : ObservableObject
         };
     }
 
-    public static IReadOnlyList<string> Designs { get; } = ["aurora", "mica", "studio"];
+    public IReadOnlyList<SiteRow> SignIns { get; } = [.. SiteSignIn.Sites.Keys.Select(s => new SiteRow(s))];
     [ObservableProperty] public partial IReadOnlyList<Choice<int?>> Heights { get; set; } = NewHeights();
     private static Choice<int?>[] NewHeights() =>
         [new("ui.q.best", null), new("", 2160, "2160p"), new("", 1440, "1440p"), new("", 1080, "1080p"), new("", 720, "720p"), new("", 480, "480p")];
     public static IReadOnlyList<string> VideoFormats { get; } = ["mp4", "mkv"];
     public static IReadOnlyList<string> AudioFormats { get; } = ["mp3", "m4a", "flac", "wav"];
 
-    [ObservableProperty] public partial string Design { get; set; } = "aurora";
     [ObservableProperty] public partial string Language { get; set; } = "en";
     [ObservableProperty] public partial string ThemeMode { get; set; } = "system";
     [ObservableProperty] public partial string Folder { get; set; } = "";
@@ -75,7 +100,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     private void Load(AppSettings s)
     {
         _loading = true;
-        Design = Designs.Contains(s.Design) ? s.Design : "aurora";
         Language = Loc.Language;
         ThemeMode = s.Theme;
         Folder = s.DownloadFolder;
@@ -97,7 +121,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (proxy is not null && !Uri.TryCreate(proxy, UriKind.Absolute, out _)) return; // keep typing; saved once it is a valid address
         Services.Save(s => s with
         {
-            Design = Design, Language = Language, Theme = ThemeMode, DownloadFolder = Folder, DefaultMaxHeight = Height.Value,
+            Language = Language, Theme = ThemeMode, DownloadFolder = Folder, DefaultMaxHeight = Height.Value,
             DefaultContainer = VideoFormat, VideoCompatible = Compatible, DefaultAudioFormat = AudioFormat, Proxy = proxy,
             ClipboardMonitor = Detect, MinimizeToTray = ToTray, NotifyFound = NotifyFound, NotifyDone = NotifyDone, NotifyFailed = NotifyFailed,
             RateLimit = string.IsNullOrWhiteSpace(RateLimit) ? null : RateLimit.Trim(),
@@ -105,7 +129,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             AutoUpdateEngines = AutoEngines,
         });
         if (e.PropertyName == nameof(Language)) Loc.SetLanguage(Language);
-        if (e.PropertyName is nameof(Design) or nameof(ThemeMode)) Theme.Apply();
+        if (e.PropertyName is nameof(Language) or nameof(ThemeMode)) Theme.Apply(); // the text sizes follow the language
     }
 
     [RelayCommand] private void ChooseFolder() { if (Ui.PickFolder(Folder) is { } f) Folder = f; }

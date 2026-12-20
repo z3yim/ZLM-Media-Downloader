@@ -1,0 +1,65 @@
+using ZLM.MediaDownloader.App.ViewModels;
+using ZLM.MediaDownloader.Core;
+using ZLM.MediaDownloader.Engines.YtDlp;
+
+namespace ZLM.MediaDownloader.App;
+
+/// <summary>
+/// The one way a link is read, for the screen and the popups (UI thread): from the last minutes' results, together with
+/// a reading of the same link already under way, or by the engine. Uses the site's sign-in only after the site asked for it.
+/// </summary>
+public static class LinkReader
+{
+    private sealed class Run { public required Task<MediaInfo> Reading; public required CancellationTokenSource Stop; public int Waiting; }
+    private static readonly Dictionary<string, Run> Runs = [];
+
+    /// <param name="browser">A browser the user chose for this link ("firefox"), or null.</param>
+    /// <exception cref="AnalyzeException">Every failure, with its cause.</exception>
+    public static async Task<MediaInfo> ReadAsync(string url, CancellationToken ct, string? browser = null)
+    {
+        if (browser is null && MediaCache.Get(url) is { } known) return known;
+        var key = url + "|" + browser;
+        if (!Runs.TryGetValue(key, out var run))
+        {
+            var stop = new CancellationTokenSource();
+            Runs[key] = run = new Run { Stop = stop, Reading = StartAsync(url, browser, stop.Token) };
+            _ = run.Reading.ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted); // logged there; everyone may have left before it failed
+        }
+        run.Waiting++;
+        try { return await run.Reading.WaitAsync(ct); }
+        finally
+        {
+            if (--run.Waiting == 0)
+            {
+                if (Runs.GetValueOrDefault(key) == run) Runs.Remove(key);
+                if (!run.Reading.IsCompleted) run.Stop.Cancel(); // nobody is waiting any more
+            }
+        }
+    }
+
+    private static async Task<MediaInfo> StartAsync(string url, string? browser, CancellationToken ct)
+    {
+        var site = Platform.Detect(url).Id;
+        try
+        {
+            await EngineCare.Current.EnsureReadyAsync(ct);
+            var s = Services.S;
+            var cookies = browser ?? SiteSignIn.CookiesFor(site);
+            MediaInfo info;
+            try { info = await Task.Run(() => Services.Media.AnalyzeAsync(url, ct, s.Proxy, s.ForceIpVersion, cookies), ct); }
+            catch (AnalyzeException e) when (cookies is null && ErrorClassifier.NeedsSignIn(e.Code) && SiteSignIn.Ask(site) is { } session)
+            {
+                info = await Task.Run(() => Services.Media.AnalyzeAsync(url, ct, s.Proxy, s.ForceIpVersion, session), ct);
+            }
+            if (info.IsPlaylist) throw new AnalyzeException(ErrorCode.Playlist, "playlist");
+            MediaCache.Put(url, info);
+            return info;
+        }
+        catch (AnalyzeException e)
+        {
+            FileLog.Info($"Link not read ({site}, {e.Code}): {UrlText.HideLinks(e.Message)}");
+            EngineCare.Current.CheckAfter(e.Code);
+            throw;
+        }
+    }
+}

@@ -18,7 +18,7 @@ public static class DialogKit
         w.SetResourceReference(Window.BackgroundProperty, "Surface");
         w.SetResourceReference(Window.ForegroundProperty, "Text");
         w.SetResourceReference(Window.FontFamilyProperty, "UiFont");
-        w.FontSize = 14;
+        w.SetResourceReference(Window.FontSizeProperty, "FsBody");
         if (Application.Current.MainWindow is { IsVisible: true } owner && owner != w) w.Owner = owner;
         else w.WindowStartupLocation = WindowStartupLocation.CenterScreen;
         return w;
@@ -27,9 +27,13 @@ public static class DialogKit
     public static TextBlock Text(string s, bool muted = false)
     {
         var t = new TextBlock { Text = s, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) };
+        t.SetResourceReference(TextBlock.LineHeightProperty, "LhBody");
         if (muted) t.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
         return t;
     }
+
+    public static Button Link(string text) =>
+        new() { Content = text, Style = (Style)Application.Current.FindResource("LinkButton"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-6, 0, 0, 8) };
 
     public static StackPanel Buttons(params Button[] buttons)
     {
@@ -38,12 +42,8 @@ public static class DialogKit
         return p;
     }
 
-    public static Button Button(string text, bool primary = false)
-    {
-        var b = new Button { Content = text, Padding = new Thickness(14, 6, 14, 6) };
-        if (primary) b.Style = (Style)Application.Current.FindResource("PrimaryButton");
-        return b;
-    }
+    public static Button Button(string text, bool primary = false) =>
+        new() { Content = text, Style = (Style)Application.Current.FindResource(primary ? "PrimaryButton" : "Btn") };
 }
 
 /// <summary>Explicit, per-download consent before yt-dlp may read a browser's cookies. ZLM never stores them.</summary>
@@ -95,7 +95,7 @@ public static class LegalDialogs
         System.Windows.Automation.AutomationProperties.SetAutomationId(yes, "ConsentAccept");
         System.Windows.Automation.AutomationProperties.SetAutomationId(no, "ConsentDecline");
         var title = DialogKit.Text(Loc.T("consent.title"));
-        title.FontSize = 19; title.FontWeight = FontWeights.SemiBold;
+        title.SetResourceReference(TextBlock.FontSizeProperty, "FsTitle"); title.FontWeight = FontWeights.Bold;
         w.Content = new StackPanel
         {
             Margin = new Thickness(20),
@@ -161,8 +161,8 @@ public static class LegalDialogs
             var t = new TextBlock
             {
                 TextWrapping = TextWrapping.Wrap,
-                FontSize = level switch { 1 => 20, 2 => 16, _ => 14 },
-                FontWeight = level > 0 ? FontWeights.SemiBold : FontWeights.Normal,
+                FontSize = level switch { 1 => 20, 2 => 16, _ => 14 } + (Loc.IsRtl ? 1 : 0),
+                FontWeight = level > 0 ? FontWeights.Bold : FontWeights.Normal,
                 Margin = level switch { 1 => new Thickness(0, 0, 0, 8), 2 => new Thickness(0, 14, 0, 6), 3 => new Thickness(0, 10, 0, 4), _ => bullet ? new Thickness(14, 0, 0, 6) : new Thickness(0, 0, 0, 8) },
             };
             if (bullet) t.Inlines.Add(new System.Windows.Documents.Run("•  "));

@@ -9,6 +9,8 @@ public sealed record MediaFormat(string Id, string Ext, int? Width, int? Height,
     public bool HasAudio => ACodec is not null and not "none";
     /// <summary>H.264 video, which every player decodes (unlike AV1 and VP9).</summary>
     public bool IsH264 => VCodec is { } v && (v.StartsWith("avc1", StringComparison.Ordinal) || v.StartsWith("h264", StringComparison.Ordinal));
+    /// <summary>The shorter side, as in "1080p": the same for a wide and an upright (1080×1920) video.</summary>
+    public int? Lines => Width is > 0 && Height is > 0 ? Math.Min(Width.Value, Height.Value) : Height is > 0 ? Height : null;
     public bool Watermarked => Note?.Contains("watermark", StringComparison.OrdinalIgnoreCase) == true;
 }
 
@@ -19,7 +21,7 @@ public sealed record MediaInfo(
     bool IsPlaylist, IReadOnlyList<MediaFormat> Formats, IReadOnlyList<PlaylistEntry> Entries,
     IReadOnlyList<string> SubtitleLanguages, IReadOnlyList<string> AutoSubtitleLanguages, string? UploadDate, bool IsLive)
 {
-    public IEnumerable<int> Heights => Formats.Where(f => f.HasVideo && f.Height is > 0).Select(f => f.Height!.Value).Distinct().OrderDescending();
+    public IEnumerable<int> Heights => Formats.Where(f => f.HasVideo && f.Lines is not null).Select(f => f.Lines!.Value).Distinct().OrderDescending();
     public IEnumerable<string> AudioLanguages => Formats.Where(f => f.HasAudio && !string.IsNullOrEmpty(f.Language)).Select(f => f.Language!).Distinct();
     public bool HasUnwatermarkedVideo => Formats.Any(f => f.HasVideo && !f.Watermarked);
     public bool HasWatermarkedVariant => Formats.Any(f => f.Watermarked);
@@ -28,8 +30,24 @@ public sealed record MediaInfo(
     public string? Json { get; init; }
     /// <summary>When <see cref="Json"/> was read; its stream links expire after a while.</summary>
     public DateTimeOffset ReadAt { get; init; } = DateTimeOffset.UtcNow;
-    /// <summary>Read with the user's browser cookies: such JSON is never written to disk.</summary>
-    public bool WithCookies { get; init; }
+    /// <summary>The browser profile whose cookies it was read with; null = without any account.</summary>
+    public string? CookiesFrom { get; init; }
+    /// <summary>The alternative engine that read it; null = yt-dlp.</summary>
+    public string? Engine { get; init; }
+    /// <summary>Read with the user's cookies: such JSON is never written to disk.</summary>
+    public bool WithCookies => CookiesFrom is not null;
+    /// <summary>False only when the site clearly offers sound or photos alone (a TikTok photo post); unknown counts as yes.</summary>
+    public bool MayHaveVideo => Formats.Count == 0 || Formats.Any(f => f.VCodec != "none");
+    /// <summary>False only when every stream clearly has no sound.</summary>
+    public bool MayHaveAudio => Formats.Count == 0 || Formats.Any(f => f.ACodec != "none");
+
+    /// <summary>The videos a limit leaves to choose from, as the download does: up to it, or the smallest above when there are none.</summary>
+    public List<MediaFormat> VideoUpTo(int? maxHeight)
+    {
+        var all = Formats.Where(f => f.HasVideo && f.Lines is not null).ToList();
+        var within = all.Where(f => maxHeight is null || f.Lines <= maxHeight).ToList();
+        return within.Count > 0 ? within : all.Where(f => f.Lines == all.Min(x => x.Lines)).ToList();
+    }
 
     /// <summary>Best size estimate for best video+audio within maxHeight.</summary>
     public (long? Bytes, bool Estimate) EstimateSize(int? maxHeight, bool audioOnly, Func<MediaFormat, bool>? videoFilter = null)
@@ -40,8 +58,8 @@ public sealed record MediaInfo(
             : f.Tbr is > 0 && Duration is > 0 ? ((long)(f.Tbr.Value * 125 * Duration.Value), true) : (null, false);
         var audio = Formats.Where(f => f.HasAudio && !f.HasVideo).OrderByDescending(f => f.Tbr ?? 0).FirstOrDefault();
         if (audioOnly) return Of(audio ?? Formats.Where(f => f.HasAudio).OrderByDescending(f => f.Tbr ?? 0).FirstOrDefault());
-        var video = Formats.Where(f => f.HasVideo && !f.Watermarked && (maxHeight is null || f.Height <= maxHeight) && (videoFilter is null || videoFilter(f)))
-            .OrderByDescending(f => f.Height ?? 0).ThenByDescending(f => f.Size is not null).ThenByDescending(f => f.Tbr ?? 0).FirstOrDefault();
+        var video = (maxHeight is null ? Formats.Where(f => f.HasVideo) : VideoUpTo(maxHeight)).Where(f => !f.Watermarked && (videoFilter is null || videoFilter(f)))
+            .OrderByDescending(f => f.Lines ?? 0).ThenByDescending(f => f.Size is not null).ThenByDescending(f => f.Tbr ?? 0).FirstOrDefault();
         if (video is null) return (null, false);
         if (video.HasAudio || audio is null) return Of(video);
         var (v, ve) = Of(video);

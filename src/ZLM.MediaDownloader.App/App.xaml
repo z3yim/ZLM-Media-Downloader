@@ -4,7 +4,7 @@
              ShutdownMode="OnExplicitShutdown">
   <Application.Resources>
     <ResourceDictionary>
-      <!-- Theme.Apply() puts the Fluent dictionary first and the active design's colours second -->
+      <!-- Theme.Apply() puts the Fluent dictionary first and the colours and text sizes second -->
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/PresentationFramework.Fluent;component/Themes/Fluent.Light.xaml"/>
         <ResourceDictionary Source="Themes/Brand.xaml"/>

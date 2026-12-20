@@ -10,8 +10,8 @@ namespace ZLM.MediaDownloader.App.Views;
 
 /// <summary>
 /// The window keeps Windows' real caption buttons (so clicks, Snap layouts and accessibility are Windows' own), but
-/// a design that paints the whole window hides them. This bar then draws them at the exact place Windows reports,
-/// with the hover state taken from the non-client mouse messages. The Mica design shows the real ones through.
+/// the app paints the whole window over them. This bar draws them at the exact place Windows reports, with the hover
+/// state taken from the non-client mouse messages.
 /// </summary>
 public partial class TitleBar
 {
@@ -25,7 +25,6 @@ public partial class TitleBar
         InitializeComponent();
         Loaded += (_, _) => Attach();
         _leave.Tick += (_, _) => { if (!OverCaption()) Hover(0); };
-        Theme.Changed += Paint;
     }
 
     private void Attach()
@@ -37,7 +36,6 @@ public partial class TitleBar
         w.SizeChanged += (_, _) => Place();
         w.DpiChanged += (_, _) => Place();
         Place();
-        Paint();
     }
 
     /// <summary>Size and place the drawn buttons on Windows' own (DWMWA_CAPTION_BUTTON_BOUNDS).</summary>
@@ -55,9 +53,6 @@ public partial class TitleBar
         Caption.Margin = new Thickness(0, Math.Max(0, r.Top / dpi.DpiScaleY - inset), 0, 0);
         Bar.Margin = new Thickness(16, 0, width + 8, 0);
     }
-
-    /// <summary>The Mica design leaves the title area open, so Windows' own buttons show; the others paint over it.</summary>
-    private void Paint() => Caption.Visibility = Theme.Design == "mica" && Theme.MicaSupported ? Visibility.Collapsed : Visibility.Visible;
 
     private IntPtr Hook(IntPtr hwnd, int msg, IntPtr w, IntPtr l, ref bool handled)
     {

@@ -25,15 +25,18 @@ CommunityToolkit.Mvvm 8.4.2
   Copyright (c) .NET Foundation and Contributors. MIT License.
   https://github.com/CommunityToolkit/dotnet
 
-Readex Pro (Aurora design)
-  Copyright 2018 The Readex Pro Project Authors. SIL Open Font License 1.1 (licenses\OFL-ReadexPro.txt),
-  Reserved Font Name "RevReading Lexend". https://github.com/ThomasJockin/readexpro
-  Static weights were generated from the variable font; they stay under the OFL and the
-  family name is unchanged (only "RevReading Lexend" is reserved).
+Microsoft.Web.WebView2 1.0.4370.26 (shows a site's own sign-in page)
+  Copyright (C) Microsoft Corporation. All rights reserved. BSD 3-Clause licence
+  (licenses\WEBVIEW2-LICENSE.txt); notices: licenses\WEBVIEW2-NOTICE.txt.
+  https://www.nuget.org/packages/Microsoft.Web.WebView2
 
-IBM Plex Sans Arabic (Studio design)
-  Copyright 2017 IBM Corp. SIL Open Font License 1.1 (licenses\OFL-IBMPlexSansArabic.txt),
-  Reserved Font Name "Plex". https://github.com/IBM/plex
+Alexandria 5.100 (interface font, unmodified)
+  Copyright 2022 The Alexandria Project Authors. SIL Open Font License 1.1
+  (licenses\OFL-Alexandria.txt). https://github.com/Gue3bara/Alexandria
+
+JetBrains Mono 2.211 (font for figures, unmodified)
+  Copyright 2020 The JetBrains Mono Project Authors. SIL Open Font License 1.1
+  (licenses\OFL-JetBrainsMono.txt). https://github.com/JetBrains/JetBrainsMono
 
 Inno Setup 6.7.3 (setup and uninstall program)
   Copyright (C) 1997-2026 Jordan Russell. All rights reserved.
@@ -42,8 +45,8 @@ Inno Setup 6.7.3 (setup and uninstall program)
 
 Site names
   The app names YouTube, TikTok, Facebook and Instagram in plain text, only to say which
-  sites it works with. It does not include or show their logos. The names are trademarks
-  of their owners. ZLM Media Downloader is not affiliated with, endorsed or sponsored by them.
+  sites it works with. It does not include or show their logos: the icons next
+  to the names are original drawings by ZLM Software. The names are trademarks of their owners. ZLM Media Downloader is not affiliated with, endorsed or sponsored by them.
 
 Downloaded on first use, not included in the installer
 ------------------------------------------------------
@@ -77,5 +80,5 @@ Microsoft.Data.Sqlite (storage project and tests)
 
 Fonts and icons
 ---------------
-The Mica design uses Segoe UI and the window buttons use Segoe Fluent Icons, which ship with
-Windows and are not included in this package. The other fonts are listed above.
+The window buttons use Segoe Fluent Icons, which ships with Windows and is not included in
+this package. The other fonts are listed above.

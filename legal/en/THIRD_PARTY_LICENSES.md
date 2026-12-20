@@ -1,6 +1,6 @@
 # ZLM Media Downloader — Third-Party Licenses
 
-Version 1.2 · Effective 2026-12-17
+Version 1.3 · Effective 2026-12-20
 Copyright © 2026 ZLM Software
 
 ZLM Media Downloader is free software under the MIT License (the LICENSE file in the app folder). It uses the components below. Each one stays under its own licence, and nothing in the app's Terms of Use limits the rights those licences give you. The full notices are in THIRD-PARTY-NOTICES.txt and the licenses folder, both in the app's installation folder.
@@ -12,13 +12,14 @@ ZLM Media Downloader is free software under the MIT License (the LICENSE file in
 - **D3DCompiler_47_cor3.dll** (part of WPF) — Microsoft Windows SDK License Terms (distributable code). https://learn.microsoft.com/legal/windows-sdk/license
 - **About the Microsoft files** — Which .NET file has which licence comes from Microsoft's own list: https://github.com/dotnet/core/blob/main/license-information-windows.md. ZLM Software includes these files unmodified and only as part of the app, and keeps Microsoft's notices in them. Microsoft does not make, endorse or support ZLM Media Downloader.
 - **CommunityToolkit.Mvvm 8.4.2** — Copyright (c) .NET Foundation and Contributors. MIT License. https://github.com/CommunityToolkit/dotnet
-- **Readex Pro** (font of the Aurora design) — Copyright 2018 The Readex Pro Project Authors. SIL Open Font License 1.1, Reserved Font Name "RevReading Lexend" (licenses\OFL-ReadexPro.txt). The static weights were generated from the variable font and stay under the same licence. https://github.com/ThomasJockin/readexpro
-- **IBM Plex Sans Arabic** (font of the Studio design) — Copyright 2017 IBM Corp. SIL Open Font License 1.1, Reserved Font Name "Plex" (licenses\OFL-IBMPlexSansArabic.txt). https://github.com/IBM/plex
+- **Microsoft.Web.WebView2 1.0.4370.26** (shows a site's own sign-in page) — Copyright (C) Microsoft Corporation. All rights reserved. BSD 3-Clause licence (licenses\WEBVIEW2-LICENSE.txt, notices in licenses\WEBVIEW2-NOTICE.txt). https://www.nuget.org/packages/Microsoft.Web.WebView2
+- **Alexandria 5.100** (interface font) — Copyright 2022 The Alexandria Project Authors. SIL Open Font License 1.1 (licenses\OFL-Alexandria.txt). Included unmodified. https://github.com/Gue3bara/Alexandria
+- **JetBrains Mono 2.211** (font for figures) — Copyright 2020 The JetBrains Mono Project Authors. SIL Open Font License 1.1 (licenses\OFL-JetBrainsMono.txt). Included unmodified. https://github.com/JetBrains/JetBrainsMono
 - **Inno Setup 6.7.3** (the setup and uninstall program) — Copyright (C) 1997-2026 Jordan Russell. Portions Copyright (C) 2000-2026 Martijn Laan. Inno Setup License. https://jrsoftware.org/files/is/license.txt
 
 ## Site names
 
-The app names YouTube, TikTok, Facebook and Instagram in plain text, only to say which sites it works with. It does not include or show their logos. These names are trademarks of their owners.
+The app names YouTube, TikTok, Facebook and Instagram in plain text, only to say which sites it works with. It does not include or show their logos: the icons next to the names are original drawings by ZLM Software. These names are trademarks of their owners.
 
 ## Downloaded by the app on first use (not in the installer)
 
@@ -30,10 +31,11 @@ The app downloads these programs directly from their official GitHub releases, c
 
 ## Provided by Windows (not included)
 
-- **Segoe UI and Segoe Fluent Icons** — used by the Mica design and the window buttons. They come with Windows and are not included in the app.
+- **Segoe Fluent Icons** — used by the window buttons. It comes with Windows and is not included in the app.
+- **Microsoft Edge WebView2 Runtime** — used only by the sign-in window. It is part of Windows 11 (and of Microsoft Edge on Windows 10); the app does not install or download it.
 
 ## In the source code only (not in the app)
 
 - **Microsoft.Data.Sqlite** (storage project and tests) — Copyright (c) .NET Foundation and Contributors. MIT License. https://github.com/dotnet/efcore
 
-ZLM Media Downloader · Third-Party Licenses · Version 1.2 · Copyright © 2026 ZLM Software
+ZLM Media Downloader · Third-Party Licenses · Version 1.3 · Copyright © 2026 ZLM Software

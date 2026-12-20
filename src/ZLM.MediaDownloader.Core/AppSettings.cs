@@ -10,8 +10,7 @@ public sealed record AppSettings
 {
     public string Language { get; init; } = "auto";         // auto ar en
     public string Theme { get; init; } = "system";          // system light dark
-    public string Design { get; init; } = "aurora";         // aurora mica studio
-    /// <summary>Settings layout version; 2 = the single-screen app (migration in the app's start-up).</summary>
+    /// <summary>Settings layout version; 2 = the single-screen app, 3 = its one design (migration in the app's start-up).</summary>
     public int UiVersion { get; init; }
     public string DownloadFolder { get; init; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "ZLM");
     public int MaxConcurrent { get; init; } = 3;
@@ -147,21 +146,45 @@ public sealed class SettingsStore(AppPaths paths)
     public AppSettings Current { get; private set; } = new();
     public event Action<AppSettings>? Changed;
 
-    public AppSettings Load() => Current = Read(paths.Settings);
+    /// <summary>The file could not be written (full disk, no access). The change still applies until the app closes.</summary>
+    public event Action<Exception>? SaveFailed;
 
-    /// <summary>Reads a settings file without creating or changing anything; missing or damaged gives the defaults.</summary>
-    public static AppSettings Read(string file)
+    public AppSettings Load()
     {
-        try { return File.Exists(file) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(file), Json) ?? new() : new(); }
-        catch (JsonException) { return new(); } // a damaged file never blocks start-up; defaults are used
+        Current = Read(paths.Settings);
+        if (File.Exists(paths.Settings) && File.Exists(paths.Settings + ".bak") && ReadOne(paths.Settings) is null)
+            try { File.Copy(paths.Settings + ".bak", paths.Settings, overwrite: true); } // a good file again, before the next save makes a copy of it
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        return Current;
+    }
+
+    /// <summary>
+    /// Reads a settings file without creating or changing anything. One damaged by a power loss or a failing disk gives the
+    /// copy kept from the save before (<see cref="Save"/>); without any readable file, the defaults. Never blocks the start.
+    /// </summary>
+    public static AppSettings Read(string file) => ReadOne(file) ?? ReadOne(file + ".bak") ?? new();
+
+    private static AppSettings? ReadOne(string file)
+    {
+        for (var i = 0; i < 5 && File.Exists(file); i++)
+            try { return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(file), Json); }
+            catch (JsonException) { return null; }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Thread.Sleep(100); } // held for a moment (a backup, an antivirus)
+        return null;
     }
 
     public void Save(AppSettings s)
     {
         Current = Validate(s);
         var tmp = paths.Settings + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(Current, Json));
-        File.Move(tmp, paths.Settings, overwrite: true);
+        try
+        {
+            using (var f = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough)) // on the disk before it takes the old one's place
+                f.Write(JsonSerializer.SerializeToUtf8Bytes(Current, Json));
+            if (File.Exists(paths.Settings)) File.Replace(tmp, paths.Settings, paths.Settings + ".bak", ignoreMetadataErrors: true);
+            else File.Move(tmp, paths.Settings);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { SaveFailed?.Invoke(e); }
         Changed?.Invoke(Current);
     }
 

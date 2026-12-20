@@ -63,7 +63,7 @@ public class AdvancedTests
         Assert.Contains("--split-chapters", a);
         Assert.Contains("--no-mtime", a);
         Assert.Equal(2, a.Count(x => x == "--add-header")); // the line without ':' is ignored
-        Assert.Equal("youtube:player_client=web", a[a.ToList().LastIndexOf("--extractor-args") + 1]); // the user's comes after ZLM's default and wins
+        Assert.Equal("youtube:player_client=web", a[a.ToList().LastIndexOf("--extractor-args") + 1]); // the user's own
         Assert.Equal("res:720", a[a.ToList().LastIndexOf("--format-sort") + 1]); // the last one wins in yt-dlp, so the user's choice applies
         Assert.True(a.ToList().IndexOf("--no-check-certificates") < a.ToList().IndexOf("--"));
         Assert.Equal("https://example.com/v", a[^1]);

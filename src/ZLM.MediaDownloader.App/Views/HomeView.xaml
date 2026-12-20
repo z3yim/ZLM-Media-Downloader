@@ -1,0 +1,346 @@
+<UserControl x:Class="ZLM.MediaDownloader.App.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:ZLM.MediaDownloader.App"
+             xmlns:v="clr-namespace:ZLM.MediaDownloader.App.Views"
+             FontFamily="{DynamicResource UiFont}" Foreground="{DynamicResource Text}" FontSize="{DynamicResource FsBody}">
+  <!-- The one screen. The video's picture is the stage: it takes all the room that is free and lights the window around it.
+       Above it the link, below it one row that is the two downloads, then the progress, then the saved file. The stage is
+       grey while the file arrives and fills with colour from below. Only the stage gives way on a small screen, so the
+       buttons stay in view. DataContext: MainViewModel. -->
+  <UserControl.Resources>
+    <Style x:Key="Key" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource StageMuted}"/>
+      <Setter Property="FontSize" Value="{DynamicResource FsCaption}"/>
+    </Style>
+    <Style x:Key="Val" TargetType="TextBlock" BasedOn="{StaticResource Figure}">
+      <Setter Property="FontSize" Value="16"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Margin" Value="0,2,0,0"/>
+      <Setter Property="FlowDirection" Value="LeftToRight"/>
+      <Setter Property="HorizontalAlignment" Value="Left"/>
+    </Style>
+    <Style x:Key="Fact" TargetType="StackPanel">
+      <Setter Property="Margin" Value="0,12,30,0"/>
+    </Style>
+    <Style x:Key="StageNote" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+      <Setter Property="Foreground" Value="{StaticResource StageMuted}"/>
+      <Setter Property="Margin" Value="0,8,0,0"/>
+    </Style>
+    <!-- the waiting stage's ground over the horizon, so the colour rises from below (a layer, not an OpacityMask: that costs 60 MB on a large screen) -->
+    <LinearGradientBrush x:Key="StageDusk" StartPoint="0,1" EndPoint="0,0"><GradientStop Offset="0" Color="#000B1214"/><GradientStop Offset="0.26" Color="#8F0B1214"/><GradientStop Offset="0.58" Color="#FF0B1214"/></LinearGradientBrush>
+    <!-- the picture melts into its own light on the side of the words -->
+    <LinearGradientBrush x:Key="PictureEdge" StartPoint="0,0" EndPoint="1,0"><GradientStop Offset="0" Color="Transparent"/><GradientStop Offset="0.3" Color="Black"/></LinearGradientBrush>
+    <!-- the row under the stage: the same height in every state, so nothing jumps -->
+    <Style x:Key="Dock" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Surface}"/>
+      <Setter Property="CornerRadius" Value="20"/>
+      <Setter Property="MinHeight" Value="78"/>
+    </Style>
+    <!-- the two downloads: what it is, and what exactly will arrive -->
+    <Style x:Key="Choice" TargetType="Button" BasedOn="{StaticResource Btn}">
+      <Style.Resources>
+        <CornerRadius x:Key="BtnRadius">20</CornerRadius>
+        <CornerRadius x:Key="BtnRing">23</CornerRadius>
+      </Style.Resources>
+      <Setter Property="Background" Value="{DynamicResource Surface}"/>
+      <Setter Property="MinHeight" Value="78"/>
+      <Setter Property="Padding" Value="16,0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+    </Style>
+    <Style x:Key="ChoiceName" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="{DynamicResource FsTitle}"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <Style x:Key="ChoiceHint" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="{DynamicResource FsCaption}"/>
+      <Setter Property="FontWeight" Value="Normal"/>
+      <Setter Property="Opacity" Value="0.86"/>
+      <Setter Property="Margin" Value="0,2,0,0"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <Style x:Key="SiteMark" TargetType="l:SiteIcon">
+      <Setter Property="Width" Value="56"/>
+      <Setter Property="Height" Value="56"/>
+    </Style>
+    <Style x:Key="SiteName" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="Margin" Value="0,10,0,0"/>
+    </Style>
+  </UserControl.Resources>
+
+  <Grid>
+    <Rectangle Fill="{DynamicResource Bg}"/>
+    <!-- the light in the window: the video's own colours once there is a video, the four sites' before -->
+    <Image Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="{DynamicResource RoomLight}" IsHitTestVisible="False" l:ThumbLoader.Soft="True" l:ThumbLoader.Url="{Binding Screen.ThumbnailUrl}"
+           Visibility="{Binding Screen.HasMedia, Converter={StaticResource Vis}}"/>
+    <Grid FlowDirection="LeftToRight" IsHitTestVisible="False" Visibility="{Binding Screen.IsStart, Converter={StaticResource Vis}}"><Rectangle Fill="{DynamicResource Horizon}"/><Rectangle Fill="{DynamicResource Dusk}"/></Grid>
+
+    <ScrollViewer Margin="0,48,0,0" l:Zoom.Base="1180,700" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+      <ScrollViewer.Style>
+        <Style TargetType="ScrollViewer" BasedOn="{StaticResource {x:Type ScrollViewer}}"><Style.Triggers><DataTrigger Binding="{Binding ShowSettings}" Value="True"><Setter Property="Opacity" Value="0.25"/></DataTrigger></Style.Triggers></Style>
+      </ScrollViewer.Style>
+      <Grid MaxWidth="1180" Margin="28,4,28,24" DataContext="{Binding Screen}">
+        <Grid.RowDefinitions>
+          <RowDefinition>
+            <RowDefinition.Style>
+              <Style TargetType="RowDefinition">
+                <Setter Property="Height" Value="Auto"/>
+                <Style.Triggers><DataTrigger Binding="{Binding IsStart}" Value="True"><Setter Property="Height" Value="0.8*"/></DataTrigger></Style.Triggers>
+              </Style>
+            </RowDefinition.Style>
+          </RowDefinition>
+          <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="{l:T ui.ask}" FontSize="{DynamicResource FsHero}" FontWeight="Bold" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,12,0,26"
+                   Visibility="{Binding IsStart, Converter={StaticResource Vis}}"/>
+
+        <!-- The link -->
+        <Border Grid.Row="1" CornerRadius="22" BorderThickness="1.5" Background="{DynamicResource Surface}" Padding="11,8,8,8" MinHeight="64">
+          <Border.Style>
+            <Style TargetType="Border">
+              <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}"/>
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsStart}" Value="True"><Setter Property="MaxWidth" Value="780"/></DataTrigger>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+              </Style.Triggers>
+            </Style>
+          </Border.Style>
+          <DockPanel>
+            <!-- which site the link belongs to, as soon as it is there -->
+            <Grid DockPanel.Dock="Left" Width="42" Height="42" Margin="0,0,12,0" VerticalAlignment="Center">
+              <l:SiteIcon x:Name="LinkSite" Width="42" Height="42" Site="{Binding Url, Converter={StaticResource SiteOf}}"/>
+              <Viewbox Width="24" Height="24" Visibility="{Binding Site, ElementName=LinkSite, Converter={StaticResource VisNot}}"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.link}" Stroke="{DynamicResource Muted}"/></Viewbox>
+            </Grid>
+            <!-- the main action while there is no link; afterwards the downloads are -->
+            <Button DockPanel.Dock="Right" MinHeight="46" Padding="22,0" Command="{Binding PasteCommand}" AutomationProperties.Name="{l:T ui.paste}" AutomationProperties.AutomationId="PasteButton">
+              <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+                  <Style.Resources>
+                    <CornerRadius x:Key="BtnRadius">15</CornerRadius>
+                    <CornerRadius x:Key="BtnRing">18</CornerRadius>
+                  </Style.Resources>
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding HasUrl}" Value="True"><Setter Property="Background" Value="{DynamicResource Surface2}"/><Setter Property="Foreground" Value="{DynamicResource Text}"/></DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Button.Style>
+              <StackPanel Orientation="Horizontal">
+                <Viewbox Width="17" Height="17"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.paste}" StrokeThickness="1.9"/></Viewbox>
+                <TextBlock Text="{l:T ui.paste}" Margin="9,0,0,0" FontSize="{DynamicResource FsBody}"/>
+              </StackPanel>
+            </Button>
+            <Grid Margin="0,0,14,0">
+              <TextBlock Text="{l:T ui.placeholder}" Foreground="{DynamicResource Muted}" FontSize="{DynamicResource FsBody}" VerticalAlignment="Center" IsHitTestVisible="False"
+                         Visibility="{Binding HasUrl, Converter={StaticResource VisNot}}"/>
+              <TextBox Style="{StaticResource BareBox}" Text="{Binding Url, UpdateSourceTrigger=PropertyChanged}" FontSize="15" FontFamily="{DynamicResource UiFont}"
+                       AutomationProperties.Name="{l:T ui.placeholder}" AutomationProperties.AutomationId="UrlBox"/>
+            </Grid>
+          </DockPanel>
+        </Border>
+
+        <StackPanel Grid.Row="2">
+          <TextBlock Text="{l:T ui.hint}" Style="{StaticResource MutedText}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,16,0,0" Visibility="{Binding IsStart, Converter={StaticResource Vis}}"/>
+          <TextBlock Text="{Binding Notice}" Style="{StaticResource MutedText}" HorizontalAlignment="Center" Margin="0,12,0,0" AutomationProperties.AutomationId="Notice" AutomationProperties.LiveSetting="Polite"
+                     Visibility="{Binding Notice, Converter={StaticResource Vis}}"/>
+          <!-- What went wrong, and what helps; right under the link, so Retry is on screen in the smallest window too -->
+          <v:FailureCard Margin="0,14,0,0" Visibility="{Binding Failure, Converter={StaticResource Vis}}" l:Motion.Reveal="True"/>
+        </StackPanel>
+
+        <!-- Before a link: the four sites it works with, along the horizon -->
+        <UniformGrid Grid.Row="3" Columns="4" VerticalAlignment="Bottom" Margin="0,24,0,16" FlowDirection="LeftToRight" IsHitTestVisible="False" Visibility="{Binding IsStart, Converter={StaticResource Vis}}">
+          <StackPanel><l:SiteIcon Style="{StaticResource SiteMark}" Site="youtube"/><TextBlock Style="{StaticResource SiteName}" Text="YouTube"/></StackPanel>
+          <StackPanel><l:SiteIcon Style="{StaticResource SiteMark}" Site="tiktok"/><TextBlock Style="{StaticResource SiteName}" Text="TikTok"/></StackPanel>
+          <StackPanel><l:SiteIcon Style="{StaticResource SiteMark}" Site="facebook"/><TextBlock Style="{StaticResource SiteName}" Text="Facebook"/></StackPanel>
+          <StackPanel><l:SiteIcon Style="{StaticResource SiteMark}" Site="instagram"/><TextBlock Style="{StaticResource SiteName}" Text="Instagram"/></StackPanel>
+        </UniformGrid>
+
+        <!-- A link but no video yet: the stage waits, with the site it belongs to -->
+        <Border Grid.Row="3" CornerRadius="26" Background="#FF0B1214" MinHeight="120" Margin="0,14,0,0" SizeChanged="KeepRounded" TextElement.Foreground="{StaticResource StageText}">
+          <Border.Style>
+            <Style TargetType="Border">
+              <Setter Property="Visibility" Value="{Binding HasUrl, Converter={StaticResource Vis}}"/>
+              <Style.Triggers><DataTrigger Binding="{Binding HasMedia}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+            </Style>
+          </Border.Style>
+          <Grid>
+            <Rectangle Fill="{DynamicResource Horizon}" FlowDirection="LeftToRight"/>
+            <Rectangle Fill="{StaticResource StageDusk}"/>
+            <StackPanel VerticalAlignment="Center" Margin="20,14">
+              <l:SiteIcon Width="80" Height="80" OnStage="True" HorizontalAlignment="Center" Site="{Binding Url, Converter={StaticResource SiteOf}}"/>
+              <StackPanel Visibility="{Binding IsAnalyzing, Converter={StaticResource Vis}}" AutomationProperties.AutomationId="Reading">
+                <TextBlock Text="{l:T ui.reading}" FontSize="{DynamicResource FsTitle}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,18,0,14" AutomationProperties.LiveSetting="Polite"/>
+                <ProgressBar IsIndeterminate="{Binding IsAnalyzing}" Foreground="{StaticResource StageAccent}" Height="4" Width="240"/>
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- The video -->
+        <Border Grid.Row="3" CornerRadius="26" Background="#FF0B1214" Margin="0,14,0,0" SizeChanged="KeepRounded" TextElement.Foreground="{StaticResource StageText}"
+                Visibility="{Binding HasMedia, Converter={StaticResource Vis}}" l:Motion.Reveal="True" AutomationProperties.AutomationId="MediaCard">
+          <Grid>
+            <!-- a Canvas asks for no room of its own: the picture fills the stage and never pushes the buttons down -->
+            <Canvas x:Name="Room">
+              <Grid Width="{Binding ActualWidth, ElementName=Room}" Height="{Binding ActualHeight, ElementName=Room}">
+                <Image Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" l:ThumbLoader.Soft="True" l:ThumbLoader.Url="{Binding ThumbnailUrl}"/>
+                <l:SiteIcon Width="84" Height="84" OnStage="True" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="90,0" Site="{Binding PlatformId}"/>
+                <Grid HorizontalAlignment="Right" VerticalAlignment="Top" OpacityMask="{StaticResource PictureEdge}"><Image Stretch="Uniform" HorizontalAlignment="Right" VerticalAlignment="Top" l:ThumbLoader.DecodeWidth="1280" l:ThumbLoader.Url="{Binding ThumbnailUrl}"/></Grid>
+                <!-- black and white above the part not yet downloaded, and a line of light where the colour has come to -->
+                <Grid Visibility="{Binding IsWorking, Converter={StaticResource Vis}}">
+                  <Grid>
+                    <Grid.OpacityMask>
+                      <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
+                        <GradientStop Offset="0" Color="Transparent"/>
+                        <GradientStop Offset="{Binding Percent, Converter={StaticResource Fraction}}" Color="Transparent"/>
+                        <GradientStop Offset="{Binding Percent, Converter={StaticResource Fraction}}" Color="Black"/>
+                        <GradientStop Offset="1" Color="Black"/>
+                      </LinearGradientBrush>
+                    </Grid.OpacityMask>
+                    <Rectangle Fill="#FF0B1214"/>
+                    <Image Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" l:ThumbLoader.Soft="True" l:ThumbLoader.Gray="True" l:ThumbLoader.Url="{Binding ThumbnailUrl}"/>
+                    <Grid HorizontalAlignment="Right" VerticalAlignment="Top" OpacityMask="{StaticResource PictureEdge}"><Image Stretch="Uniform" HorizontalAlignment="Right" VerticalAlignment="Top" l:ThumbLoader.DecodeWidth="1280" l:ThumbLoader.Gray="True" l:ThumbLoader.Url="{Binding ThumbnailUrl}"/></Grid>
+                  </Grid>
+                  <Rectangle RenderTransformOrigin="0.5,1">
+                    <Rectangle.RenderTransform><ScaleTransform ScaleY="{Binding Percent, Converter={StaticResource Fraction}}"/></Rectangle.RenderTransform>
+                    <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Offset="0" Color="#80FFFFFF"/><GradientStop Offset="0.1" Color="#00FFFFFF"/></LinearGradientBrush></Rectangle.Fill>
+                  </Rectangle>
+                </Grid>
+              </Grid>
+            </Canvas>
+
+            <Grid Margin="28,22,28,24">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="150"/></Grid.ColumnDefinitions>
+              <Grid VerticalAlignment="Bottom" HorizontalAlignment="Left" MaxWidth="560">
+              <Grid Margin="-28,-90,-220,-24" OpacityMask="{StaticResource ShadeTop}"><Rectangle Fill="{StaticResource ShadeSide}" RenderTransformOrigin="0.5,0.5"><Rectangle.RenderTransform><ScaleTransform ScaleX="-1"/></Rectangle.RenderTransform></Rectangle></Grid>
+              <StackPanel>
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Left" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding PlatformId, Converter={StaticResource PlatformName}}"/>
+                  <TextBlock Text="{Binding Uploader}" FontSize="14" Foreground="{StaticResource StageMuted}" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+                <TextBlock Text="{Binding Title}" l:TextDir.Of="{Binding Title}" FontSize="{DynamicResource FsDisplay}" FontWeight="Bold" TextWrapping="Wrap"
+                           LineHeight="33" LineStackingStrategy="BlockLineHeight" MaxHeight="{DynamicResource TitleHeight}" TextTrimming="CharacterEllipsis" Margin="0,6,0,0" ToolTip="{Binding Title}" AutomationProperties.AutomationId="MediaTitle"/>
+                <WrapPanel>
+                  <StackPanel Style="{StaticResource Fact}" Visibility="{Binding ResolutionText, Converter={StaticResource Vis}}">
+                    <TextBlock Style="{StaticResource Key}" Text="{l:T ui.l.quality}"/>
+                    <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight" HorizontalAlignment="Left">
+                      <TextBlock Style="{StaticResource Val}" Text="{Binding ResolutionText}"/>
+                      <TextBlock Style="{StaticResource Val}" Text=" HDR" Foreground="{StaticResource StageAccent}" Visibility="{Binding IsHdr, Converter={StaticResource Vis}}"/>
+                    </StackPanel>
+                  </StackPanel>
+                  <StackPanel Style="{StaticResource Fact}" Visibility="{Binding FpsText, Converter={StaticResource Vis}}">
+                    <TextBlock Style="{StaticResource Key}" Text="{l:T ui.l.fps}"/>
+                    <TextBlock Style="{StaticResource Val}" Text="{Binding FpsText}" l:TextDir.Of="{Binding FpsText}"/>
+                  </StackPanel>
+                  <StackPanel Style="{StaticResource Fact}" Visibility="{Binding DurationText, Converter={StaticResource Vis}}">
+                    <TextBlock Style="{StaticResource Key}" Text="{l:T ui.l.length}"/>
+                    <TextBlock Style="{StaticResource Val}" Text="{Binding DurationText}"/>
+                  </StackPanel>
+                  <StackPanel Style="{StaticResource Fact}" Visibility="{Binding SizeText, Converter={StaticResource Vis}}">
+                    <TextBlock Style="{StaticResource Key}" Text="{l:T ui.l.size}"/>
+                    <TextBlock Style="{StaticResource Val}" Text="{Binding SizeText}" l:TextDir.Of="{Binding SizeText}"/>
+                  </StackPanel>
+                </WrapPanel>
+                <TextBlock Text="{Binding Note}" Style="{StaticResource StageNote}" Visibility="{Binding Note, Converter={StaticResource Vis}}" AutomationProperties.AutomationId="MediaNote"/>
+                <TextBlock Text="{Binding CompatNote}" Style="{StaticResource StageNote}" Visibility="{Binding CompatNote, Converter={StaticResource Vis}}"/>
+              </StackPanel>
+              </Grid>
+              <Grid Grid.Column="1" VerticalAlignment="Bottom" Visibility="{Binding IsWorking, Converter={StaticResource Vis}}">
+                <Grid Margin="-50,-70,-28,-24" OpacityMask="{StaticResource ShadeTop}"><Rectangle Fill="{StaticResource ShadeNear}"/></Grid>
+              <TextBlock Text="{Binding PercentText}" Style="{StaticResource Figure}" FontSize="60" FontWeight="Light" LineHeight="60" LineStackingStrategy="BlockLineHeight" FlowDirection="LeftToRight" HorizontalAlignment="Right"
+                         AutomationProperties.AutomationId="PercentText"/>
+              </Grid>
+            </Grid>
+          </Grid>
+        </Border>
+
+        <!-- Choose -->
+        <Grid Grid.Row="4" Margin="0,14,0,0" Visibility="{Binding IsReady, Converter={StaticResource Vis}}">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="1.3*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <Button Style="{StaticResource Choice}" Background="{DynamicResource Accent}" Foreground="{DynamicResource OnAccent}" Command="{Binding DownloadVideoCommand}" ToolTip="{Binding VideoHint}"
+                  AutomationProperties.AutomationId="DownloadVideo" AutomationProperties.Name="{l:T ui.video}" AutomationProperties.HelpText="{Binding VideoHint}">
+            <DockPanel>
+              <Grid Width="46" Height="46" Margin="0,0,14,0" VerticalAlignment="Center">
+                <Ellipse Fill="{DynamicResource OnAccent}" Opacity="0.14"/>
+                <Viewbox Width="23" Height="23"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.video}"/></Viewbox>
+              </Grid>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource ChoiceName}" Text="{l:T ui.video}"/>
+                <TextBlock Style="{StaticResource ChoiceHint}" Text="{Binding VideoHint}" Visibility="{Binding VideoHint, Converter={StaticResource Vis}}"/>
+              </StackPanel>
+            </DockPanel>
+          </Button>
+          <Button Grid.Column="2" Style="{StaticResource Choice}" Command="{Binding DownloadAudioCommand}" ToolTip="{Binding AudioHint}"
+                  AutomationProperties.AutomationId="DownloadAudio" AutomationProperties.Name="{l:T ui.audio}" AutomationProperties.HelpText="{Binding AudioHint}">
+            <DockPanel>
+              <Grid Width="46" Height="46" Margin="0,0,14,0" VerticalAlignment="Center">
+                <Ellipse Fill="{DynamicResource AccentSoft}"/>
+                <Viewbox FlowDirection="LeftToRight" Width="23" Height="23"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.audio}" Stroke="{DynamicResource Accent}"/></Viewbox>
+              </Grid>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource ChoiceName}" Text="{l:T ui.audio}"/>
+                <TextBlock Style="{StaticResource ChoiceHint}" Text="{Binding AudioHint}" Visibility="{Binding AudioHint, Converter={StaticResource Vis}}"/>
+              </StackPanel>
+            </DockPanel>
+          </Button>
+        </Grid>
+
+        <!-- Downloading -->
+        <Border Grid.Row="4" Style="{StaticResource Dock}" Margin="0,14,0,0" Padding="22,10,16,10" Visibility="{Binding IsWorking, Converter={StaticResource Vis}}" AutomationProperties.AutomationId="ProgressPanel">
+          <DockPanel VerticalAlignment="Center">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Foreground="{DynamicResource Danger}" Content="{l:T ui.cancel}" VerticalAlignment="Center" Margin="22,0,0,0" MinHeight="46"
+                    Command="{Binding CancelCommand}" AutomationProperties.AutomationId="CancelButton"/>
+            <StackPanel VerticalAlignment="Center">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" TextElement.Foreground="{DynamicResource Muted}" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding BytesText}" Style="{StaticResource Figure}" FontSize="12.5" l:TextDir.Of="{Binding BytesText}"/>
+                  <TextBlock Text="{Binding SpeedText}" Style="{StaticResource Figure}" FontSize="12.5" Margin="18,0,0,0" l:TextDir.Of="{Binding SpeedText}" Visibility="{Binding SpeedText, Converter={StaticResource Vis}}"/>
+                  <TextBlock Text="{Binding EtaText}" Style="{StaticResource Figure}" FontSize="12.5" Margin="18,0,0,0" l:TextDir.Of="{Binding EtaText}" Visibility="{Binding EtaText, Converter={StaticResource Vis}}"/>
+                </StackPanel>
+                <TextBlock Text="{Binding StageText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,16,0" AutomationProperties.AutomationId="StageText" AutomationProperties.LiveSetting="Polite"/>
+              </DockPanel>
+              <Grid Height="6" Margin="0,11,0,2">
+                <Border CornerRadius="3" Background="{DynamicResource Surface2}"/>
+                <Border CornerRadius="3" Background="{DynamicResource Accent}" RenderTransformOrigin="0,0.5">
+                  <Border.RenderTransform><ScaleTransform ScaleX="{Binding Percent, Converter={StaticResource Fraction}}"/></Border.RenderTransform>
+                </Border>
+              </Grid>
+            </StackPanel>
+          </DockPanel>
+        </Border>
+
+        <!-- Saved -->
+        <Border Grid.Row="4" Style="{StaticResource Dock}" Margin="0,14,0,0" Padding="18,10,16,10" Visibility="{Binding IsDone, Converter={StaticResource Vis}}" AutomationProperties.AutomationId="DonePanel">
+          <DockPanel VerticalAlignment="Center">
+            <Grid DockPanel.Dock="Left" FlowDirection="LeftToRight" Width="46" Height="46" Margin="0,0,14,0" VerticalAlignment="Center">
+              <Ellipse Fill="{DynamicResource SuccessSoft}"/>
+              <Viewbox Width="24" Height="24"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.check}" Stroke="{DynamicResource Success}" StrokeThickness="2.4"/></Viewbox>
+            </Grid>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+              <Button Style="{StaticResource PrimaryButton}" MinHeight="46" Content="{l:T ui.open}" Command="{Binding OpenFileCommand}" Margin="0,0,8,0" AutomationProperties.AutomationId="OpenFile"/>
+              <Button Style="{StaticResource Btn}" MinHeight="46" Content="{l:T ui.folder}" Command="{Binding OpenFolderCommand}" AutomationProperties.AutomationId="OpenFolder"/>
+            </StackPanel>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{Binding SavedName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" l:TextDir.Of="{Binding SavedName}" ToolTip="{Binding SavedName}"/>
+              <TextBlock Text="{Binding SavedWhere}" Style="{StaticResource MutedText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+            </StackPanel>
+          </DockPanel>
+        </Border>
+        <TextBlock Grid.Row="4" Text="{Binding OthersText}" FontSize="{DynamicResource FsCaption}" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-20" Visibility="{Binding OthersText, Converter={StaticResource Vis}}"/>
+      </Grid>
+    </ScrollViewer>
+
+    <!-- Settings: a sheet over the screen -->
+    <Grid Visibility="{Binding ShowSettings, Converter={StaticResource Vis}}">
+      <Rectangle Fill="{DynamicResource Shade}" MouseLeftButtonDown="CloseSettings"/>
+      <Border MaxWidth="820" MaxHeight="560" Margin="20,52,20,20" CornerRadius="26" Background="{DynamicResource Surface}" SizeChanged="KeepRounded" l:Motion.Reveal="True">
+        <v:SettingsPanel/>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

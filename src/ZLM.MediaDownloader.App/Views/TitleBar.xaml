@@ -18,7 +18,7 @@
     </Style>
   </UserControl.Resources>
   <Grid>
-    <!-- Windows' own buttons do the work (clicks, Snap layouts); these only draw them where a design paints over them -->
+    <!-- Windows' own buttons do the work (clicks, Snap layouts); these only draw them, because the window paints over them -->
     <StackPanel x:Name="Caption" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" IsHitTestVisible="False" Height="32">
       <Border x:Name="MinBtn" Style="{StaticResource Cap}" Width="46"><TextBlock Style="{StaticResource CapGlyph}" Text="&#xE921;"/></Border>
       <Border x:Name="MaxBtn" Style="{StaticResource Cap}" Width="46"><TextBlock x:Name="MaxGlyph" Style="{StaticResource CapGlyph}" Text="&#xE922;"/></Border>
@@ -31,7 +31,7 @@
       </Button>
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center" IsHitTestVisible="False">
         <Image Source="{StaticResource Logo.zlm}" Width="22" Height="22"/>
-        <TextBlock Text="ZLM Media Downloader" Margin="10,0,0,0" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource Text}"/>
+        <TextBlock Text="ZLM Media Downloader" Margin="10,0,0,0" FontSize="13" FontWeight="SemiBold" FontFamily="{DynamicResource UiFont}" VerticalAlignment="Center" Foreground="{DynamicResource Text}"/>
       </StackPanel>
     </DockPanel>
   </Grid>

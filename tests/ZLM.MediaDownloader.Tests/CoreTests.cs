@@ -37,7 +37,7 @@ public class ClassifierAndParsingTests
     public void Classifies_errors(string line, ErrorCode expected) => Assert.Equal(expected, ErrorClassifier.Classify([line]));
 
     [Fact]
-    public void Only_network_errors_are_retried()
+    public void Only_passing_errors_are_retried_by_themselves()
     {
         Assert.True(ErrorClassifier.IsTransient(ErrorCode.Network));
         Assert.False(ErrorClassifier.IsTransient(ErrorCode.DiskFull));

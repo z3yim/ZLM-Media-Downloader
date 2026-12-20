@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace ZLM.MediaDownloader.App.ViewModels;
 
-/// <summary>What every design binds to: the screen, the settings sheet and the engines' state.</summary>
+/// <summary>What the window binds to: the screen, the settings sheet and the engines' state.</summary>
 public sealed partial class MainViewModel : ObservableObject
 {
     public ScreenViewModel Screen { get; } = new();

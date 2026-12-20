@@ -33,6 +33,8 @@
     <!-- ZLM-LEGAL-1: legal\ ships next to the exe (and so in the installer) and is read offline by the app -->
     <None Include="..\..\legal\**\*" CopyToOutputDirectory="PreserveNewest" Link="legal\%(RecursiveDir)%(Filename)%(Extension)" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <!-- The site's own sign-in page (Views/SignIn.cs); the Evergreen runtime is part of Windows 11 and of Edge -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
   </ItemGroup>
 
   <!-- Release gate (ZLM-LEGAL-1 §6): publish fails when check-legal.py finds a problem in legal\.

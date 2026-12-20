@@ -39,7 +39,9 @@ public static class ProcessRunner
             await p.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
             throw;
         }
-        await Task.WhenAll(outTask, errTask).ConfigureAwait(false);
+        // when an engine crashed, a program it had started may still hold its output: what it wrote is read, then nobody waits for that program
+        var read = Task.WhenAll(outTask, errTask);
+        if (await Task.WhenAny(read, Task.Delay(TimeSpan.FromSeconds(10), ct)).ConfigureAwait(false) == read) await read.ConfigureAwait(false);
         return p.ExitCode;
     }
 
@@ -53,6 +55,10 @@ public static class ProcessRunner
 
     private static async Task Pump(StreamReader reader, Action<string>? sink)
     {
-        while (await reader.ReadLineAsync().ConfigureAwait(false) is { } line) sink?.Invoke(line);
+        Exception? wrong = null;
+        while (await reader.ReadLineAsync().ConfigureAwait(false) is { } line)
+            try { if (wrong is null) sink?.Invoke(line); }
+            catch (Exception e) { wrong = e; } // read on: an engine whose output nobody reads never ends
+        if (wrong is not null) throw new InvalidOperationException(wrong.Message, wrong);
     }
 }

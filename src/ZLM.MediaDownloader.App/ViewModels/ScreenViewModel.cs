@@ -14,13 +14,13 @@ public enum ScreenState { Empty, Analyzing, Ready, Working, Done }
 public sealed record JobFacts(bool IsProcessing, double Percent, string PercentText, string StageText, string? BytesText, string? SpeedText, string? EtaText);
 
 public sealed record MediaFacts(string Title, string? Uploader, string? ThumbnailUrl, string PlatformId, string? DurationText, string? ResolutionBadge,
-    string? ResolutionText, string? FpsText, bool IsHdr, string? SizeText, string VideoHint, string? CompatNote, string AudioHint, string? Note);
+    string? ResolutionText, string? FpsText, bool IsHdr, string? SizeText, string VideoHint, string? CompatNote, string AudioHint, string? Note, bool HasVideo, bool HasAudio);
 
 /// <summary>
-/// The one screen, shared by every design: paste → automatic analysis → two download buttons → progress → open.
-/// Designs only bind to this; they hold no logic. Nothing is kept after the app closes.
+/// The one screen: paste → automatic analysis → two download buttons → progress → open.
+/// The view only binds to this; it holds no logic. Nothing is kept after the app closes.
 /// </summary>
-public sealed partial class ScreenViewModel : ObservableObject
+public sealed partial class ScreenViewModel : FailureHost
 {
     private readonly DispatcherTimer _debounce = new() { Interval = TimeSpan.FromMilliseconds(350) };
     private int _typed; // length of the link box text at the last change
@@ -28,22 +28,20 @@ public sealed partial class ScreenViewModel : ObservableObject
     private DownloadJob? _failed; // the screen's last download, when it failed
     private CancellationTokenSource? _cts;
     private string? _analyzed;      // the link the shown media belongs to
-    private string? _cookies;       // browser name, only after the user chose it for this link
     private MediaInfo? _info;
 
     public ScreenViewModel()
     {
         _debounce.Tick += (_, _) => { _debounce.Stop(); _ = AnalyzeAsync(); };
         Services.Queue.ActiveCountChanged += () => Application.Current.Dispatcher.BeginInvoke(UpdateOthers);
-        Loc.Changed += () => { DescribeMedia(); DescribeJob(); UpdateOthers(); };
+        Loc.Changed += () => { DescribeMedia(); DescribeJob(); UpdateOthers(); Reword(); };
         Services.Settings.Changed += _ => Application.Current.Dispatcher.BeginInvoke(DescribeMedia); // quality choice changes the button's line
     }
 
     [ObservableProperty] public partial string Url { get; set; } = "";
     [ObservableProperty] public partial ScreenState State { get; set; }
-    [ObservableProperty] public partial string? Error { get; set; }
-    [ObservableProperty] public partial bool CanUseCookies { get; set; }
-    [ObservableProperty] public partial bool CanRetry { get; set; }
+    /// <summary>A short line that is not a failure: the clipboard is empty, the download was cancelled.</summary>
+    [ObservableProperty] public partial string? Notice { get; set; }
 
     // the media
     [ObservableProperty] public partial string? Title { get; set; }
@@ -58,8 +56,10 @@ public sealed partial class ScreenViewModel : ObservableObject
     [ObservableProperty] public partial string? SizeText { get; set; }
     [ObservableProperty] public partial string? VideoHint { get; set; }
     [ObservableProperty] public partial string? AudioHint { get; set; }
-    [ObservableProperty] public partial string? Note { get; set; }             // TikTok watermark note
-    [ObservableProperty] public partial string? CompatNote { get; set; }       // what "maximum compatibility" will give, for designs without a line under the button
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(DownloadVideoCommand))] public partial bool HasVideo { get; set; } = true;
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(DownloadAudioCommand))] public partial bool HasAudio { get; set; } = true;
+    [ObservableProperty] public partial string? Note { get; set; }             // TikTok watermark note, or what the post does not have
+    [ObservableProperty] public partial string? CompatNote { get; set; }       // what "maximum compatibility" will give
 
     // the current download
     [ObservableProperty] public partial DownloadJob? Job { get; set; }
@@ -74,7 +74,8 @@ public sealed partial class ScreenViewModel : ObservableObject
     [ObservableProperty] public partial string? SavedWhere { get; set; }
     [ObservableProperty] public partial string? OthersText { get; set; }
 
-    public bool IsStart => State is ScreenState.Empty or ScreenState.Analyzing;
+    /// <summary>Nothing asked for yet: the four sites are shown.</summary>
+    public bool IsStart => State == ScreenState.Empty && !HasUrl;
     public bool IsAnalyzing => State == ScreenState.Analyzing;
     public bool HasMedia => State is ScreenState.Ready or ScreenState.Working or ScreenState.Done;
     public bool IsReady => State == ScreenState.Ready;
@@ -90,6 +91,7 @@ public sealed partial class ScreenViewModel : ObservableObject
     partial void OnUrlChanged(string value)
     {
         OnPropertyChanged(nameof(HasUrl));
+        OnPropertyChanged(nameof(IsStart));
         _debounce.Stop();
         var pasted = value.Length - _typed > 1; // a paste lands as one change; typing comes a character at a time
         _typed = value.Length;
@@ -97,11 +99,11 @@ public sealed partial class ScreenViewModel : ObservableObject
         var links = UrlText.Extract(value);
         if (links.Count == 0)
         {
-            if (string.IsNullOrWhiteSpace(value)) { Error = null; if (State is ScreenState.Analyzing) { _cts?.Cancel(); State = ScreenState.Empty; } }
-            else Error = Loc.T("err.InvalidUrl");
+            if (string.IsNullOrWhiteSpace(value)) { Failure = null; Notice = null; if (State is ScreenState.Analyzing) { _cts?.Cancel(); State = ScreenState.Empty; } }
+            else { Notice = null; Failure = new Failure(FailStage.Link, ErrorCode.InvalidUrl); }
             return;
         }
-        if (links[0] == _analyzed && HasMedia) return; // same link: keep what is shown
+        if (links[0] == _analyzed && State is ScreenState.Ready or ScreenState.Working) return; // same link: keep what is shown (after a download: offer both again)
         if (pasted) { _ = AnalyzeAsync(); return; }
         _debounce.Start(); // typing: analyse once the text settles
     }
@@ -112,7 +114,7 @@ public sealed partial class ScreenViewModel : ObservableObject
         string text;
         try { text = Clipboard.ContainsText() ? Clipboard.GetText().Trim() : ""; }
         catch (System.Runtime.InteropServices.COMException) { text = ""; } // another app holds the clipboard
-        if (text.Length == 0) { Error = Loc.T("err.clipboardempty"); return; }
+        if (text.Length == 0) { Notice = Loc.T("err.clipboardempty"); return; }
         TakeLink(text);
     }
 
@@ -132,14 +134,11 @@ public sealed partial class ScreenViewModel : ObservableObject
         _ = AnalyzeAsync();
     }
 
-    /// <summary>Shows media that was already analysed (from a notification) without reading the link again.</summary>
+    /// <summary>Shows media that was already analysed (from a popup) without reading the link again.</summary>
     public void Show(string url, MediaInfo info)
     {
         if (IsBusy) return;
-        _debounce.Stop();
-        _cts?.Cancel();
-        _cookies = null;
-        Job = null; Error = null; CanUseCookies = false; CanRetry = false; _failed = null;
+        Clear();
         _analyzed = url;
         _info = info;
         DescribeMedia();
@@ -147,80 +146,80 @@ public sealed partial class ScreenViewModel : ObservableObject
         Url = url; // same link as the shown media: not read again
     }
 
-    private async Task AnalyzeAsync()
+    /// <summary>A copied link that could not be read: the same words and actions as in its popup, without reading it twice.</summary>
+    public void ShowFailure(string url, Failure failure)
+    {
+        if (IsBusy) return;
+        Clear();
+        _analyzed = null;
+        _info = null;
+        State = ScreenState.Empty;
+        _taking = true;
+        try { Url = url; } finally { _taking = false; }
+        Failure = failure;
+    }
+
+    private void Clear()
+    {
+        _debounce.Stop();
+        _cts?.Cancel();
+        Job = null; Failure = null; Notice = null; _failed = null;
+    }
+
+    private async Task AnalyzeAsync(string? browser = null)
     {
         var links = UrlText.Extract(Url);
         if (links.Count == 0) return;
         var url = links[0];
-        _cts?.Cancel();
+        Clear(); // a new link replaces the old one on screen; a running download keeps going
         var cts = _cts = new CancellationTokenSource();
-        if (url != _analyzed) _cookies = null;
-        Error = null; CanUseCookies = false; CanRetry = false; _failed = null;
-        Job = null; // a new link replaces the old one on screen; a running download keeps going
         State = ScreenState.Analyzing;
         try
         {
-            var s = Services.S;
-            var info = _cookies is null ? MediaCache.Get(url) : null; // read moments ago (a copied link's popup): not read again
-            info ??= await Task.Run(() => Services.YtDlp.AnalyzeAsync(url, cts.Token, s.Proxy, s.ForceIpVersion, _cookies));
+            var info = await LinkReader.ReadAsync(url, cts.Token, browser);
             if (cts.IsCancellationRequested) return;
-            MediaCache.Put(url, info);
-            if (info.IsPlaylist) { Fail(Loc.T("ui.playlist")); return; }
             _analyzed = url;
             _info = info;
             DescribeMedia();
             State = ScreenState.Ready;
         }
+        catch (OperationCanceledException) { }
         catch (AnalyzeException e) when (!cts.IsCancellationRequested)
         {
-            Fail(Ui.ErrorText(e.Code, e.Message));
-            CanUseCookies = e.Code is ErrorCode.LoginRequired or ErrorCode.BotCheck or ErrorCode.Private && _cookies is null;
-            CanRetry = e.Code is ErrorCode.Network or ErrorCode.RateLimited or ErrorCode.BotCheck or ErrorCode.Unknown;
-            FileLog.Info($"Analyze failed ({e.Code})");
+            _info = null;
+            State = ScreenState.Empty;
+            Failure = new Failure(FailStage.Read, e.Code, e.Message);
         }
-        catch (OperationCanceledException) { }
-        catch (Exception e) when (!cts.IsCancellationRequested && e is System.ComponentModel.Win32Exception or IOException or System.Text.Json.JsonException)
+        catch (AnalyzeException) { } // another link took its place
+    }
+
+    protected override string? FailedUrl => _failed?.Request.Url ?? UrlText.Extract(Url).FirstOrDefault();
+
+    /// <summary>Retry: the download again as it was asked for, or only the reading of the link.</summary>
+    protected override Task AgainAsync(string? browser)
+    {
+        if (_failed is not { IsFinished: true } f || State != ScreenState.Ready) return AnalyzeAsync(browser);
+        _failed = null;
+        Failure = null;
+        Job = Requeue(f, browser);
+        State = ScreenState.Working;
+        DescribeJob(); // it may have ended already, retried from its popup
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// A failed download again, as it was asked for (link, kind, quality, format, folder); what was already downloaded is
+    /// kept and continued. Retried from two places (the screen and its popup) it is still one download.
+    /// </summary>
+    public static DownloadJob Requeue(DownloadJob old, string? browser = null)
+    {
+        if (old.RetriedAs is { } again) return again.Status is JobStatus.Failed or JobStatus.Cancelled ? Requeue(again, browser) : again;
+        var cookies = browser ?? old.Request.CookiesFromBrowser ?? SiteSignIn.CookiesFor(old.Platform.Id);
+        return old.RetriedAs = Services.Queue.Enqueue(old.Request with { CookiesFromBrowser = cookies }, j =>
         {
-            Fail(Loc.F("err.engine", e.Message));
-            FileLog.Error("Analyze", e);
-        }
-    }
-
-    private void Fail(string message)
-    {
-        _info = null;
-        Error = message;
-        State = ScreenState.Empty;
-    }
-
-    [RelayCommand]
-    private Task Retry()
-    {
-        if (_failed is { IsFinished: true } f && State == ScreenState.Ready)
-        {
-            _failed = null;
-            CanRetry = false;
-            try { Job = Requeue(f); } catch (ArgumentException e) { Error = e.Message; return Task.CompletedTask; }
-            Error = null;
-            State = ScreenState.Working;
-            return Task.CompletedTask;
-        }
-        _analyzed = null;
-        return AnalyzeAsync();
-    }
-
-    /// <summary>A failed download again, as it was asked for (link, kind, quality, format, folder); what was already downloaded is kept and continued.</summary>
-    public static DownloadJob Requeue(DownloadJob old) => Services.Queue.Enqueue(old.Request, j =>
-    {
-        j.Title = old.Title; j.Uploader = old.Uploader; j.ThumbnailUrl = old.ThumbnailUrl; j.Duration = old.Duration;
-        j.MediaId = old.MediaId; j.FormatLabel = old.FormatLabel;
-    });
-
-    [RelayCommand]
-    private async Task UseCookiesAsync()
-    {
-        _cookies = Views.CookiesDialog.Ask();
-        if (_cookies is not null) { _analyzed = null; await AnalyzeAsync(); }
+            j.Title = old.Title; j.Uploader = old.Uploader; j.ThumbnailUrl = old.ThumbnailUrl; j.Duration = old.Duration;
+            j.MediaId = old.MediaId; j.FormatLabel = old.FormatLabel;
+        });
     }
 
     /// <summary>Card text for the analysed media, in the current language.</summary>
@@ -230,6 +229,7 @@ public sealed partial class ScreenViewModel : ObservableObject
         var f = Facts(info, info.WebpageUrl.Length > 0 ? info.WebpageUrl : _analyzed ?? Url);
         Title = f.Title; Uploader = f.Uploader; ThumbnailUrl = f.ThumbnailUrl; PlatformId = f.PlatformId; DurationText = f.DurationText;
         IsHdr = f.IsHdr; ResolutionText = f.ResolutionText; ResolutionBadge = f.ResolutionBadge; FpsText = f.FpsText;
+        HasVideo = f.HasVideo; HasAudio = f.HasAudio;
         VideoHint = f.VideoHint; CompatNote = f.CompatNote; SizeText = f.SizeText; AudioHint = f.AudioHint; Note = f.Note;
     }
 
@@ -239,9 +239,9 @@ public sealed partial class ScreenViewModel : ObservableObject
         var s = Services.S;
         var platformId = Platform.Detect(link).Id;
         var cap = s.DefaultMaxHeight;
-        var video = info.Formats.Where(f => f.HasVideo && f.Height is > 0 && (cap is null || f.Height <= cap)).ToList();
-        var h = video.Count > 0 ? video.Max(f => f.Height!.Value) : (int?)null;
-        var top = video.Where(f => f.Height == h).ToList();
+        var video = info.VideoUpTo(cap);
+        var h = video.Count > 0 ? video.Max(f => f.Lines!.Value) : (int?)null;
+        var top = video.Where(f => f.Lines == h).ToList();
         var fps = top.Count > 0 ? (int)Math.Round(top.Max(f => f.Fps ?? 0)) : 0;
         var hdr = top.Any(f => f.DynamicRange is { } d && d != "SDR");
         var (bytes, est) = info.EstimateSize(cap, audioOnly: false);
@@ -255,39 +255,43 @@ public sealed partial class ScreenViewModel : ObservableObject
             var codecsKnown = video.Any(f => f.VCodec is not null);
             if (compat.Count > 0)
             {
-                var hc = compat.Max(f => f.Height!.Value);
-                var fc = (int)Math.Round(compat.Where(f => f.Height == hc).Max(f => f.Fps ?? 0));
+                var hc = compat.Max(f => f.Lines!.Value);
+                var fc = (int)Math.Round(compat.Where(f => f.Lines == hc).Max(f => f.Fps ?? 0));
                 videoHint = Loc.F("ui.video.compat", $"{hc}p" + (fc > 30 ? fc.ToString(System.Globalization.CultureInfo.InvariantCulture) : ""))
                     + (hc < h ? " " + Loc.F("ui.compat.lower", $"{h}p") : "");
                 (bytes, est) = info.EstimateSize(cap, audioOnly: false, f => f.IsH264);
             }
             else videoHint = Loc.T(codecsKnown ? "ui.video.compat.convert" : "ui.video.compat.plain");
         }
+        if (!info.MayHaveVideo) videoHint = Loc.T("ui.novideo");
         return new MediaFacts(info.Title, info.Uploader, BestThumbnail(info, link), platformId, Fmt.Duration(info.Duration),
             h switch { >= 4320 => "8K", >= 2160 => "4K", >= 1440 => "2K", >= 1080 => "Full HD", >= 720 => "HD", { } x => $"{x}p", _ => null },
             h is { } hh ? $"{hh}p" : null, fps > 0 ? Loc.F("ui.fps", fps) : null, hdr, bytes is null ? null : Fmt.Size(bytes, est),
-            videoHint, s.VideoCompatible ? videoHint : null, Loc.F("ui.audio.sub", s.DefaultAudioFormat.ToUpperInvariant()),
-            platformId == "tiktok" ? Loc.T(info.HasUnwatermarkedVideo ? "tiktok.nowm" : "tiktok.onlywm") : null);
+            videoHint, s.VideoCompatible && info.MayHaveVideo ? videoHint : null, info.MayHaveAudio ? Loc.F("ui.audio.sub", s.DefaultAudioFormat.ToUpperInvariant()) : Loc.T("ui.noaudio"),
+            !info.MayHaveVideo ? Loc.T("ui.novideo") : !info.MayHaveAudio ? Loc.T("ui.noaudio")
+                : platformId == "tiktok" ? Loc.T(info.HasUnwatermarkedVideo ? "tiktok.nowm" : "tiktok.onlywm") : null, info.MayHaveVideo, info.MayHaveAudio);
     }
 
     /// <summary>YouTube: the full-size picture from its image server (the one yt-dlp reports is often WebP or small).</summary>
     private static string? BestThumbnail(MediaInfo info, string link) =>
         YtDlpClient.YouTubeId(link) is { } id ? $"https://i.ytimg.com/vi/{id}/maxresdefault.jpg" : info.Thumbnail;
 
-    [RelayCommand] private void DownloadVideo() => Start(audio: false);
-    [RelayCommand] private void DownloadAudio() => Start(audio: true);
+    [RelayCommand(CanExecute = nameof(HasVideo))] private void DownloadVideo() => Start(audio: false);
+    [RelayCommand(CanExecute = nameof(HasAudio))] private void DownloadAudio() => Start(audio: true);
 
     private void Start(bool audio)
     {
         if (_info is not { } info || State != ScreenState.Ready) return;
-        try { Job = Enqueue(info, _analyzed!, audio, _cookies); }
-        catch (ArgumentException e) { Error = e.Message; return; }
-        Error = null;
+        Notice = null;
+        _failed = null;
+        try { Job = Enqueue(info, _analyzed!, audio); }
+        catch (ArgumentException e) { Failure = new Failure(FailStage.Start, ErrorCode.Unknown, e.Message); return; } // a refused option in the settings
+        Failure = null;
         State = ScreenState.Working;
     }
 
     /// <summary>Starts a download of analysed media with the user's current choices (the screen's buttons and the popup's).</summary>
-    public static DownloadJob Enqueue(MediaInfo info, string analyzed, bool audio, string? cookies)
+    public static DownloadJob Enqueue(MediaInfo info, string analyzed, bool audio)
     {
         var s = Services.S;
         var link = info.WebpageUrl.Length > 0 ? info.WebpageUrl : analyzed;
@@ -297,8 +301,8 @@ public sealed partial class ScreenViewModel : ObservableObject
             Kind = audio ? DownloadKind.AudioOnly : DownloadKind.VideoAudio,
             MaxHeight = s.DefaultMaxHeight, Container = s.DefaultContainer, AudioFormat = s.DefaultAudioFormat, AudioQuality = "0",
             Compatible = !audio && s.VideoCompatible,
-            CookiesFromBrowser = cookies, NoPlaylist = true, PreferNoWatermark = true,
-            InfoJsonPath = cookies is null ? MediaCache.JsonFile(info) : null, // starts from the analysis instead of reading the site again
+            CookiesFromBrowser = info.CookiesFrom, Engine = info.Engine, NoPlaylist = true, PreferNoWatermark = true,
+            InfoJsonPath = MediaCache.JsonFile(info), // starts from the analysis instead of reading the site again
         };
         return Services.Queue.Enqueue(r, j =>
         {
@@ -334,10 +338,9 @@ public sealed partial class ScreenViewModel : ObservableObject
         else if (j.Status is JobStatus.Failed or JobStatus.Cancelled && State == ScreenState.Working)
         {
             State = ScreenState.Ready; // the buttons come back so the user can try again
-            Error = j.Status == JobStatus.Cancelled ? Loc.T("ui.cancelled") : Ui.ErrorText(j.Error, j.ErrorText);
-            _failed = j.Status == JobStatus.Failed ? j : null; // Retry repeats this download: same link, kind and quality
-            CanRetry = _failed is not null;
-            CanUseCookies = j.Error is ErrorCode.LoginRequired or ErrorCode.BotCheck or ErrorCode.Private && _cookies is null;
+            if (j.Status == JobStatus.Cancelled) { Notice = Loc.T("ui.cancelled"); return; }
+            _failed = j; // Retry repeats this download: same link, kind and quality
+            Failure = new Failure(j.FailedAt, j.Error, j.ErrorText);
         }
     }
 
@@ -346,7 +349,7 @@ public sealed partial class ScreenViewModel : ObservableObject
     {
         var processing = j.Status == JobStatus.Processing;
         var percent = processing ? 100 : j.Percent ?? 0;
-        var stage = j.Status switch
+        var stage = j.Waiting ? Loc.T("ui.waiting") : j.Status switch
         {
             JobStatus.Queued => Loc.T("ui.starting"),
             JobStatus.Processing => j.Stage switch

@@ -1,6 +1,6 @@
 # ZLM Media Downloader — تراخيص الأطراف الثالثة
 
-الإصدار 1.2 · تاريخ السريان 2026-12-17
+الإصدار 1.3 · تاريخ السريان 2026-12-20
 Copyright © 2026 ZLM Software
 
 ZLM Media Downloader برنامج حر بترخيص MIT (ملف LICENSE في مجلد التطبيق). ويستخدم المكونات التالية، ويبقى كل منها خاضعًا لترخيصه الخاص، ولا شيء في شروط استخدام التطبيق يقيّد الحقوق التي تمنحها تلك التراخيص. والإشعارات الكاملة في الملف THIRD-PARTY-NOTICES.txt والمجلد licenses، وكلاهما في مجلد تثبيت التطبيق.
@@ -12,13 +12,14 @@ ZLM Media Downloader برنامج حر بترخيص MIT (ملف LICENSE في م�
 - **الملف D3DCompiler_47_cor3.dll** (جزء من WPF) — شروط ترخيص Microsoft Windows SDK (الشيفرة القابلة للتوزيع). https://learn.microsoft.com/legal/windows-sdk/license
 - **عن ملفات Microsoft** — تحديد ترخيص كل ملف من ملفات .NET مأخوذ من قائمة Microsoft نفسها: https://github.com/dotnet/core/blob/main/license-information-windows.md. وتضم ZLM Software هذه الملفات دون تعديل وجزءًا من التطبيق فقط، وتُبقي إشعارات Microsoft فيها. وMicrosoft لا تصنع ZLM Media Downloader ولا تؤيده ولا تدعمه.
 - **CommunityToolkit.Mvvm 8.4.2** — Copyright (c) .NET Foundation and Contributors. ترخيص MIT. https://github.com/CommunityToolkit/dotnet
-- **خط Readex Pro** (خط تصميم Aurora) — Copyright 2018 The Readex Pro Project Authors. ترخيص SIL Open Font License 1.1، والاسم المحجوز للخط "RevReading Lexend" (licenses\OFL-ReadexPro.txt). وقد وُلّدت الأوزان الثابتة من الخط المتغير، وتبقى بالترخيص نفسه. https://github.com/ThomasJockin/readexpro
-- **خط IBM Plex Sans Arabic** (خط تصميم Studio) — Copyright 2017 IBM Corp. ترخيص SIL Open Font License 1.1، والاسم المحجوز للخط "Plex" (licenses\OFL-IBMPlexSansArabic.txt). https://github.com/IBM/plex
+- **Microsoft.Web.WebView2 1.0.4370.26** (يعرض صفحة تسجيل الدخول الخاصة بالموقع) — Copyright (C) Microsoft Corporation. All rights reserved. ترخيص BSD 3-Clause (licenses\WEBVIEW2-LICENSE.txt، والإشعارات في licenses\WEBVIEW2-NOTICE.txt). https://www.nuget.org/packages/Microsoft.Web.WebView2
+- **خط Alexandria 5.100** (خط الواجهة) — Copyright 2022 The Alexandria Project Authors. ترخيص SIL Open Font License 1.1 (licenses\OFL-Alexandria.txt). مضمّن دون تعديل. https://github.com/Gue3bara/Alexandria
+- **خط JetBrains Mono 2.211** (خط الأرقام) — Copyright 2020 The JetBrains Mono Project Authors. ترخيص SIL Open Font License 1.1 (licenses\OFL-JetBrainsMono.txt). مضمّن دون تعديل. https://github.com/JetBrains/JetBrainsMono
 - **Inno Setup 6.7.3** (برنامج التثبيت والإزالة) — Copyright (C) 1997-2026 Jordan Russell. Portions Copyright (C) 2000-2026 Martijn Laan. ترخيص Inno Setup License. https://jrsoftware.org/files/is/license.txt
 
 ## أسماء المواقع
 
-يذكر التطبيق أسماء YouTube وTikTok وFacebook وInstagram نصًا عاديًا، فقط لبيان المواقع التي يعمل معها، ولا يضم شعاراتها ولا يعرضها. وهذه الأسماء علامات تجارية لأصحابها.
+يذكر التطبيق أسماء YouTube وTikTok وFacebook وInstagram نصًا عاديًا، فقط لبيان المواقع التي يعمل معها، ولا يضم شعاراتها ولا يعرضها: الأيقونات بجانب الأسماء رسوم أصلية من ZLM Software. وهذه الأسماء علامات تجارية لأصحابها.
 
 ## ينزّلها التطبيق عند أول استخدام (ليست في المثبّت)
 
@@ -30,10 +31,11 @@ ZLM Media Downloader برنامج حر بترخيص MIT (ملف LICENSE في م�
 
 ## يوفّرها Windows (غير مضمَّنة)
 
-- **خطا Segoe UI وSegoe Fluent Icons** — يستخدمهما تصميم Mica وأزرار النافذة. ويأتيان مع Windows، ولا يضمّهما التطبيق.
+- **خط Segoe Fluent Icons** — تستخدمه أزرار النافذة. ويأتي مع Windows، ولا يضمّه التطبيق.
+- **بيئة Microsoft Edge WebView2 Runtime** — تستخدمها نافذة تسجيل الدخول فقط. وهي جزء من Windows 11 (ومن Microsoft Edge على Windows 10)، ولا يثبّتها التطبيق ولا ينزّلها.
 
 ## في الشيفرة المصدرية فقط (ليست في التطبيق)
 
 - **Microsoft.Data.Sqlite** (مشروع التخزين والاختبارات) — Copyright (c) .NET Foundation and Contributors. ترخيص MIT. https://github.com/dotnet/efcore
 
-ZLM Media Downloader · تراخيص الأطراف الثالثة · الإصدار 1.2 · Copyright © 2026 ZLM Software
+ZLM Media Downloader · تراخيص الأطراف الثالثة · الإصدار 1.3 · Copyright © 2026 ZLM Software

@@ -5,10 +5,11 @@ using System.Windows.Media;
 namespace ZLM.MediaDownloader.App;
 
 /// <summary>
-/// l:Zoom.Base="W,H" on a design's ScrollViewer: its content grows with the window as one piece (text, icons, logos,
+/// l:Zoom.Base="W,H" on a ScrollViewer: its content grows with the window as one piece (text, icons, logos,
 /// picture and spacing together) once the window is larger than W×H, and returns to its own size below that.
 /// Sizes are in device-independent pixels, so any resolution and DPI give the same proportions. Text, icons and
-/// logos are vectors and stay sharp at any scale.
+/// logos are vectors and stay sharp at any scale. The content is at least as tall as the view, so its star rows
+/// share out the free space; it scrolls only when its fixed parts alone are taller.
 /// </summary>
 public static class Zoom
 {
@@ -37,5 +38,6 @@ public static class Zoom
         var s = ScaleFor(GetBase(sv), sv.ActualWidth, sv.ActualHeight);
         if (content.LayoutTransform is ScaleTransform t) { t.ScaleX = s; t.ScaleY = s; }
         else content.LayoutTransform = new ScaleTransform(s, s);
+        content.MinHeight = Math.Max(0, Math.Floor(sv.ActualHeight / s) - content.Margin.Top - content.Margin.Bottom);
     }
 }

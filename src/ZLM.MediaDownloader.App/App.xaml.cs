@@ -18,13 +18,13 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        // a test copy with its own data folder (ZLM_DATA_DIR) runs beside an installed copy
-        var tag = string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ZLM_DATA_DIR")) ? "" : ".dev";
+        // a test copy with its own data folder (ZLM_DATA_DIR) runs beside an installed copy, and beside one with another folder
+        var tag = Environment.GetEnvironmentVariable("ZLM_DATA_DIR") is { Length: > 0 } own ? "." + Path.GetFileName(Path.TrimEndingDirectorySeparator(own)) : "";
         _single = new Mutex(true, @"Local\ZLM.MediaDownloader.Single" + tag, out var first);
         _wake = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\ZLM.MediaDownloader.Wake" + tag);
         if (!first) { _wake.Set(); Shutdown(); return; } // bring the running copy to the front instead
 
-        DispatcherUnhandledException += (_, ex) => { FileLog.Error("Unhandled UI exception", ex.Exception); Ui.Error(Loc.F("err.crash", ex.Exception.Message)); ex.Handled = true; };
+        DispatcherUnhandledException += OnUnhandled;
         AppDomain.CurrentDomain.UnhandledException += (_, ex) => FileLog.Error("Fatal", ex.ExceptionObject as Exception);
         TaskScheduler.UnobservedTaskException += (_, ex) => { FileLog.Error("Background task", ex.Exception); ex.SetObserved(); };
 
@@ -62,6 +62,24 @@ public partial class App : Application
 
         new Thread(() => { while (_wake.WaitOne()) Dispatcher.BeginInvoke(() => win.Bring()); }) { IsBackground = true }.Start();
         Dispatcher.BeginInvoke(DispatcherPriority.Background, () => vm.Engines.AutoAsync());
+    }
+
+    private string? _told;
+
+    /// <summary>One action went wrong: it is logged and said once, and the app goes on. Before there is a window there is nothing to go on with.</summary>
+    private void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs ex)
+    {
+        ex.Handled = true;
+        FileLog.Error("Unhandled UI exception", ex.Exception);
+        var text = Loc.F("err.crash", ex.Exception.Message);
+        var started = _companion is not null;
+        if (text != _told) // the same one again (a timer, a redraw) must not bury the user in messages
+        {
+            _told = text;
+            try { Ui.Error(text); }
+            catch (Exception e) when (e is InvalidOperationException or System.Windows.Markup.XamlParseException) { FileLog.Error("Error message", e); }
+        }
+        if (!started && !Exiting) Shutdown(1);
     }
 
     /// <summary>

@@ -7,7 +7,7 @@
 #define AppName "ZLM Media Downloader"
 ; AppVersion and Publish can be overridden: ISCC /DAppVersion=1.0.1 /DPublish=... (used for the upgrade test)
 #ifndef AppVersion
-  #define AppVersion "1.1.6"
+  #define AppVersion "1.1.7"
 #endif
 #define AppExe "ZLMMediaDownloader.exe"
 ; the app's single-instance mutex (App.xaml.cs)
@@ -65,28 +65,35 @@ SetupLogging=yes
 Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
+[LangOptions]
+; the ZLM interface font (OFL 1.1), loaded for this process only (LoadFont): nothing is added to Windows' fonts
+DialogFontName=Alexandria
+WelcomeFontName=Alexandria
+
 [CustomMessages]
 arabic.DataQuestion=ماذا تريد أن تفعل ببيانات التطبيق؟
 arabic.KeepData=الاحتفاظ بالإعدادات والمحركات (موصى به)
 arabic.KeepDataNote=تُستخدم مرة أخرى إن أعدت تثبيت التطبيق.
 arabic.RemoveData=إزالة كل شيء
-arabic.RemoveDataNote=تُحذف الإعدادات والمحركات المنزّلة والسجلات والملفات المؤقتة نهائيًا.
+arabic.RemoveDataNote=تُحذف الإعدادات والمحركات المنزّلة وعمليات تسجيل الدخول والسجلات والملفات المؤقتة نهائيًا.
 arabic.MediaKept=الفيديوهات والملفات الصوتية التي نزّلتها لا تُحذف أبدًا.
 arabic.UninstallButton=إزالة
-arabic.ConfirmRemove=هل تريد حذف كل بيانات ZLM Media Downloader نهائيًا؟%n%n%1%n%nستُحذف الإعدادات والمحركات والسجلات والملفات المؤقتة، ولا يمكن استعادتها. تبقى الفيديوهات والملفات الصوتية التي نزّلتها.
+arabic.ConfirmRemove=هل تريد حذف كل بيانات ZLM Media Downloader نهائيًا؟%n%n%1%n%nستُحذف الإعدادات والمحركات وعمليات تسجيل الدخول والسجلات والملفات المؤقتة، ولا يمكن استعادتها. تبقى الفيديوهات والملفات الصوتية التي نزّلتها.
 english.DataQuestion=What should happen to the app's data?
 english.KeepData=Keep my settings and engines (recommended)
 english.KeepDataNote=They are used again if you reinstall the app.
 english.RemoveData=Remove everything
-english.RemoveDataNote=Settings, downloaded engines, logs and temporary files are deleted for good.
+english.RemoveDataNote=Settings, downloaded engines, sign-ins, logs and temporary files are deleted for good.
 english.MediaKept=The videos and audio files you downloaded are never deleted.
 english.UninstallButton=Uninstall
-english.ConfirmRemove=Delete all of ZLM Media Downloader's data for good?%n%n%1%n%nSettings, engines, logs and temporary files are deleted and cannot be restored. The videos and audio files you downloaded are kept.
+english.ConfirmRemove=Delete all of ZLM Media Downloader's data for good?%n%n%1%n%nSettings, engines, sign-ins, logs and temporary files are deleted and cannot be restored. The videos and audio files you downloaded are kept.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
+; first, so that Setup can take it out for its own window without unpacking the rest
+Source: "..\src\ZLM.MediaDownloader.App\Fonts\Alexandria-wght.ttf"; DestDir: "{app}"; DestName: "zlm-ui.ttf"; Flags: ignoreversion
 ; includes legal\ (Terms, Privacy, Disclaimer, Third-party licences, Credits; en + ar), copied there by the app build (ZLM-LEGAL-1)
 Source: "{#Publish}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; the ZLM logo shown by the uninstaller's data choice
@@ -123,13 +130,34 @@ var
   Relaunch: Boolean;   // a silent update started while the app was open
   RemoveAll: Boolean;  // the uninstaller's "Remove everything" choice
 
-// The app's updater starts Setup with /SILENT /ZLMSTATE=window|tray and then closes itself (1.1.5 and older pass no
-// ZLMSTATE: they were open with their window). Setup waits for it to close, so it is never reported as running.
+function AddFontResourceEx(Name: String; Flags: DWORD; Reserved: DWORD): Integer; external 'AddFontResourceExW@gdi32.dll stdcall';
+function RemoveFontResourceEx(Name: String; Flags: DWORD; Reserved: DWORD): Boolean; external 'RemoveFontResourceExW@gdi32.dll stdcall';
+
+// For this process only (FR_PRIVATE). Without it Windows shows its own font: never a reason to stop.
+procedure LoadFont(const FileName: String);
+begin
+  if AddFontResourceEx(FileName, $10, 0) = 0 then Log('ZLM: the interface font could not be loaded');
+end;
+
+function HasParam(const Name: String): Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 1 to ParamCount do
+    if CompareText(ParamStr(I), Name) = 0 then Result := True;
+end;
+
+// The app's updater starts Setup with /SILENT /ZLMSTATE=window|tray and then closes itself. 1.1.5 and older pass only
+// /RESTARTAPPLICATIONS (they were open with their window), and may be gone before Setup can see them. Setup waits for the
+// app to close, so it is never reported as running.
 function InitializeSetup(): Boolean;
 var
   I: Integer;
 begin
-  Relaunch := WizardSilent and (CheckForMutexes('{#AppMutexName}') or (ExpandConstant('{param:ZLMSTATE|}') <> ''));
+  Relaunch := WizardSilent and (CheckForMutexes('{#AppMutexName}') or (ExpandConstant('{param:ZLMSTATE|}') <> '') or HasParam('/RESTARTAPPLICATIONS'));
+  ExtractTemporaryFile('zlm-ui.ttf');
+  LoadFont(ExpandConstant('{tmp}\zlm-ui.ttf'));
   I := 0;
   while WizardSilent and CheckForMutexes('{#AppMutexName}') and (I < 60) do
   begin
@@ -176,11 +204,13 @@ begin
   Data := DataFolder();
   if not DirExists(Data) or IsReparsePoint(Data) then Exit;
   DelTree(Data + '\engines', True, True, True);
+  DelTree(Data + '\signin', True, True, True); // the sign-ins made inside the app
   DelTree(Data + '\logs', True, True, True);
   DelTree(Data + '\cache', True, True, True);
   DelTree(Data + '\temp', True, True, True);
   DeleteFile(Data + '\settings.json');
   DeleteFile(Data + '\settings.json.tmp');
+  DeleteFile(Data + '\settings.json.bak');
   DelTree(Data + '\zlm.db*', False, True, False);
   DelTree(Data + '\*.dmp', False, True, False);
   RemoveDir(Data); // only when nothing else is left in it
@@ -285,7 +315,12 @@ begin
   // a silent uninstall keeps the data; the choice is asked after Windows' "Are you sure" and before anything is removed
   if (CurUninstallStep = usAppMutexCheck) and not UninstallSilent and DirExists(DataFolder()) then
   begin
-    if not AskData() then Abort;
+    LoadFont(ExpandConstant('{app}\zlm-ui.ttf'));
+    try
+      if not AskData() then Abort;
+    finally
+      RemoveFontResourceEx(ExpandConstant('{app}\zlm-ui.ttf'), $10, 0); // or the file could not be deleted
+    end;
     Log(Format('ZLM: remove all data = %d', [Ord(RemoveAll)]));
   end;
   if (CurUninstallStep = usPostUninstall) and RemoveAll then RemoveAppData();

@@ -33,8 +33,14 @@ public sealed partial class DownloadJob : ObservableObject
     [ObservableProperty] public partial int? Eta { get; set; }
     [ObservableProperty] public partial double? Percent { get; set; }
     [ObservableProperty] public partial string? OutputPath { get; set; }
+    /// <summary>The connection or the site failed and the download is waiting to go on by itself.</summary>
+    [ObservableProperty] public partial bool Waiting { get; set; }
     [ObservableProperty] public partial ErrorCode Error { get; set; }
     [ObservableProperty] public partial string? ErrorText { get; set; }
+    /// <summary>Where it stopped, when it failed.</summary>
+    public FailStage FailedAt { get; set; }
+    /// <summary>The download that took its place when the user tried again.</summary>
+    public DownloadJob? RetriedAs { get; set; }
     [ObservableProperty] public partial int Attempts { get; set; }
     [ObservableProperty] public partial int QueuePosition { get; set; }
     [ObservableProperty] public partial DateTimeOffset? CompletedAt { get; set; }

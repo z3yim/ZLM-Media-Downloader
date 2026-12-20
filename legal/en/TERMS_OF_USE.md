@@ -1,6 +1,6 @@
 # ZLM Media Downloader — Terms of Use
 
-Version 1.2 · Effective 2026-12-17
+Version 1.3 · Effective 2026-12-20
 Copyright © 2026 ZLM Software
 
 These Terms apply to your use of ZLM Media Downloader ("the app") for Windows, published by ZLM Software. The app asks you to accept them the first time you start it. If you do not accept them, the app closes without changing anything, and you should not use it.
@@ -9,7 +9,7 @@ These Terms apply to your use of ZLM Media Downloader ("the app") for Windows, p
 
 - The app is a desktop front end for the open-source programs yt-dlp, FFmpeg and Deno. When you paste a link and choose a format, these programs fetch the media from the website that published it and save it on your PC.
 - The app does not host, store, mirror, sell or provide any video, music, channel or other content. ZLM Software has no control over what websites publish.
-- The app is an independent project. It is not affiliated with, endorsed or sponsored by YouTube, Google, TikTok, ByteDance, Facebook, Instagram, Meta or any other platform. Their names and marks belong to their owners. The app shows only their names, as plain text, to say which sites it works with, and does not show their logos.
+- The app is an independent project. It is not affiliated with, endorsed or sponsored by YouTube, Google, TikTok, ByteDance, Facebook, Instagram, Meta or any other platform. Their names and marks belong to their owners. The app shows only their names, as plain text next to icons drawn by ZLM Software, to say which sites it works with, and does not show their logos.
 
 ## 2. Licence
 
@@ -45,9 +45,10 @@ These Terms apply to your use of ZLM Media Downloader ("the app") for Windows, p
 - Download or spread unlawful content, or use the app to harass people or to collect other people's personal data.
 - Overload or disrupt a website, for example with automated mass downloading that its terms do not allow.
 
-## 7. Browser cookies
+## 7. Sign-ins and browser cookies
 
-- Some content can be seen only when you are signed in. In that case the app offers "Use my browser's sign-in". Nothing is read until you choose a browser and allow it, and the permission applies to that one link only.
+- Some content can be seen only when you are signed in, and a site may ask for a sign-in before it answers. In that case the app offers to open the site's own sign-in page, or to use a browser's sign-in. Both are optional. A sign-in made in the app is kept on your PC until you sign out in Settings; permission to use a browser's sign-in applies to that one link only.
+- A site may limit or suspend an account that downloads, under its own terms. Whether to sign in is your decision.
 - Use this only with your own browser and your own account, and only for content you are allowed to download. How the app handles cookies is described in the Privacy Policy.
 
 ## 8. Engines and updates
@@ -85,4 +86,4 @@ These Terms are governed by the laws of the United Arab Emirates, without affect
 
 Questions or concerns: open an issue at https://github.com/z3yim/ZLM-Media-Downloader/issues. Intellectual property reports: use the "Intellectual property report" form in the same place. Please do not post personal details in public issues.
 
-ZLM Media Downloader · Terms of Use · Version 1.2 · Copyright © 2026 ZLM Software
+ZLM Media Downloader · Terms of Use · Version 1.3 · Copyright © 2026 ZLM Software

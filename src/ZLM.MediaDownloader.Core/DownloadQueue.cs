@@ -129,7 +129,8 @@ public sealed class DownloadQueue(DownloadRunner runner, IJobStore store, Func<A
         var lastUi = DateTime.MinValue;
         var progress = new InlineProgress<DownloadProgress>(p =>
         {
-            if (j.Status == JobStatus.Processing) j.Status = JobStatus.Downloading;
+            j.Waiting = false;
+            if (j.Status == JobStatus.Processing) { j.Status = JobStatus.Downloading; j.Stage = null; }
             var now = DateTime.UtcNow;
             if ((now - lastUi).TotalMilliseconds < 200 && p.Status == "downloading") return; // keep the UI calm
             lastUi = now;
@@ -144,13 +145,14 @@ public sealed class DownloadQueue(DownloadRunner runner, IJobStore store, Func<A
         {
             var outcome = await runner(j.Request, progress, st =>
             {
+                if (st.Status == "started" && st.PostProcessor == "ThumbnailsConvertor") return; // the cover, before anything is downloaded
                 if (st.Status == "started") { j.Status = JobStatus.Processing; j.Stage = st.PostProcessor; }
                 else if (st.Status == YtDlpClient.InfoStatus)
                 {
                     if (string.IsNullOrWhiteSpace(j.Title) && !string.IsNullOrWhiteSpace(st.Title)) j.Title = st.Title;
                     if (string.IsNullOrEmpty(j.ThumbnailUrl) && st.PostProcessor.StartsWith("http", StringComparison.OrdinalIgnoreCase)) j.ThumbnailUrl = st.PostProcessor;
                 }
-            }, j.AppendLog, r.Cts.Token).ConfigureAwait(false);
+            }, l => { j.AppendLog(l); if (l.Contains(". Retrying", StringComparison.Ordinal)) j.Waiting = true; }, r.Cts.Token).ConfigureAwait(false);
 
             if (outcome.Success)
             {
@@ -162,11 +164,13 @@ public sealed class DownloadQueue(DownloadRunner runner, IJobStore store, Func<A
             }
             else
             {
+                j.FailedAt = Failure.StageOf(j.Request.Kind, j.Stage, j.DownloadedBytes, outcome.Error);
                 j.Error = outcome.Error;
                 j.ErrorText = outcome.ErrorText;
                 if (ErrorClassifier.IsTransient(outcome.Error) && j.Attempts <= settings().AutoRetries)
                 {
                     j.AppendLog($"[ZLM] Network problem, retrying automatically ({j.Attempts}/{settings().AutoRetries})…");
+                    j.Waiting = true;
                     await Task.Delay(RetryDelay * j.Attempts, r.Cts.Token).ConfigureAwait(false);
                     j.Status = JobStatus.Queued;
                 }
@@ -180,7 +184,9 @@ public sealed class DownloadQueue(DownloadRunner runner, IJobStore store, Func<A
         }
         catch (Exception e)
         {
-            j.Error = e is AnalyzeException ae ? ae.Code : ErrorCode.Unknown;
+            var code = e is AnalyzeException ae ? ae.Code : e is System.ComponentModel.Win32Exception ? ErrorCode.EngineBroken : e is UnauthorizedAccessException ? ErrorCode.SaveDenied : ErrorCode.Unknown;
+            j.FailedAt = Failure.StageOf(j.Request.Kind, j.Stage, j.DownloadedBytes, code);
+            j.Error = code;
             j.ErrorText = e.Message;
             j.Status = JobStatus.Failed;
             j.AppendLog("[ZLM] " + e.Message);
@@ -189,6 +195,7 @@ public sealed class DownloadQueue(DownloadRunner runner, IJobStore store, Func<A
         {
             lock (_gate) _running.Remove(j);
             r.Cts.Dispose();
+            j.Waiting = false;
             j.Speed = null;
             j.Eta = null;
             j.Stage = null;

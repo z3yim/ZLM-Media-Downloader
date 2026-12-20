@@ -53,18 +53,37 @@ public sealed class PlatformName : IValueConverter
     public object ConvertBack(object? v, Type t, object? p, CultureInfo c) => throw new NotSupportedException();
 }
 
-/// <summary>Right-to-left for text that starts in Arabic script, so a title's ellipsis and punctuation land on the right side.</summary>
-public sealed class TextDir : IValueConverter
+/// <summary>A link → the supported site it belongs to ("youtube"), or null: shown while the link is typed, before it is read.</summary>
+public sealed class SiteOf : IValueConverter
 {
-    public object Convert(object? value, Type t, object? p, CultureInfo c)
+    public object? Convert(object? value, Type t, object? p, CultureInfo c) =>
+        Core.Platform.Detect(value as string ?? "") is var pl && pl != Core.Platform.Other ? pl.Id : null;
+    public object ConvertBack(object? v, Type t, object? p, CultureInfo c) => throw new NotSupportedException();
+}
+
+/// <summary>Right-to-left for text that starts in Arabic script, so a title's ellipsis and punctuation land on the right side.</summary>
+public static class TextDir
+{
+    public static readonly DependencyProperty OfProperty = DependencyProperty.RegisterAttached("Of", typeof(string), typeof(TextDir), new PropertyMetadata(null, OnText));
+    public static void SetOf(FrameworkElement e, string? text) => e.SetValue(OfProperty, text);
+    public static string? GetOf(FrameworkElement e) => (string?)e.GetValue(OfProperty);
+
+    private static void OnText(DependencyObject d, DependencyPropertyChangedEventArgs a)
     {
-        if (value is string s)
-            foreach (var ch in s)
-            {
-                if (ch is >= '֐' and <= 'ࣿ' or >= 'יִ' and <= 'ﻼ') return FlowDirection.RightToLeft;
-                if (char.IsLetter(ch)) return FlowDirection.LeftToRight;
-            }
+        var e = (FrameworkElement)d;
+        var dir = Of((string?)a.NewValue);
+        // both values in turn: set to the value it already inherits, WPF skips its own note of the direction and draws the text the old way
+        e.FlowDirection = dir == FlowDirection.RightToLeft ? FlowDirection.LeftToRight : FlowDirection.RightToLeft;
+        e.FlowDirection = dir;
+    }
+
+    private static FlowDirection Of(string? text)
+    {
+        foreach (var ch in text ?? "")
+        {
+            if (ch is >= '\u0590' and <= '\u08FF' or >= '\uFB1D' and <= '\uFEFC') return FlowDirection.RightToLeft;
+            if (char.IsLetter(ch)) return FlowDirection.LeftToRight;
+        }
         return Loc.IsRtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
     }
-    public object ConvertBack(object? v, Type t, object? p, CultureInfo c) => throw new NotSupportedException();
 }

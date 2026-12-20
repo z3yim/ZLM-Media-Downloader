@@ -2,6 +2,56 @@
 
 All notable changes to ZLM Media Downloader. Format: Keep a Changelog; versions: SemVer.
 
+## [1.1.7] - 2026-12-20
+
+Reliability update, and one interface in place of three.
+
+### Changed
+- One interface replaces Aurora, Mica and Studio: the window, the popup and Settings look alike, light or dark, Arabic or
+  English. Your settings are carried over. The fonts are now Alexandria and JetBrains Mono.
+- Every failure, on every site, says which step failed (reading, starting, video, audio, merging, converting, saving, the
+  engine) and why, with the same card and the same buttons in the window and in the popup.
+- Try again is offered whenever repeating can help. It repeats only what failed, with the same link, kind, quality and
+  format, and continues a partly downloaded file. Clicking it several times starts one attempt.
+- The engines look after themselves: a daily check, an extra one after a technical failure (at most hourly), signature and
+  SHA-256 checks and a trial run before a new one is used, never during a download. The last good engine comes back by
+  itself if the new one fails, and damaged or missing engines are repaired from their official source.
+- The window can be made smaller and opens within small screens and large Windows scales.
+- A new look: the video's picture fills the window and takes its colour back from below as the download advances, in the
+  popup too. Settings are sorted into seven sections. On small screens and at large Windows scales only the picture
+  shrinks, so the buttons stay in view without scrolling.
+- The four sites have redrawn ZLM icons (a player, a phone, people, a photo) in colours that are easier to tell apart.
+  They are not the sites' logos, whose owners' rules do not allow them in this app.
+
+### Added
+- When a site asks for a sign-in, the failure card offers it: the site's own page, in a separate window, only after you
+  agree. Settings > Sign-ins removes it.
+
+### Removed
+- The app no longer asks yt-dlp for an extra YouTube player client (tv_simply, which YouTube now refuses anyway). Which
+  clients are used is left to the official engine, which is updated daily without a new version of the app. When YouTube
+  asks to confirm you are not a robot, the card says so and offers Try again and the sign-in.
+
+### Fixed
+- Downloading the sound of a link after its video could delete the saved video when the site has no separate sound track.
+  Every download now works in a temporary folder of its own and only adds files to yours: an existing file is never
+  replaced, changed or removed. If its name is taken by a different file, the new one gets "(2)".
+- The same link downloaded twice at the same moment, or as video and sound together, no longer shares unfinished files.
+- A quality limit counted the height of upright videos, so "1080p" saved a smaller picture than the 1080 x 1920 on offer.
+  Upright videos are now named by their shorter side too: 720 x 1280 is 720p, not 1280p.
+- Maximum compatibility takes the highest H.264 resolution the site has; it could take 720p with 1080p on offer.
+- Highest quality no longer prefers MP4 streams over better ones of the same size, the sound included.
+- After a dropped connection, trying again could end in "Conversion failed" because of a half-saved cover picture.
+- A dropped connection could be reported as a file that could not be converted.
+- A link pasted again after its download had finished was not offered again.
+- A damaged engine stopped downloads until it was repaired by hand, and a damaged record stopped engine updates.
+- Settings damaged by a power loss came back as the defaults; now the copy from the save before is used. A settings file
+  that cannot be written (full disk) no longer interrupts the app.
+- Sizes and speeds could read in the wrong order in Arabic when the app was started in Arabic.
+- A temporary file damaged on disk made every new try of that download fail.
+- Deleted TikTok posts were reported as blocked in your country.
+- After an update started from 1.1.5 or earlier, the app now opens again too.
+
 ## [1.1.6] - 2026-12-17
 
 Performance and stability update. The three designs, the sites, quality, formats, engines and updates are unchanged.

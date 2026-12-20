@@ -1,6 +1,6 @@
 # Credits & Acknowledgments — ZLM Media Downloader
 
-ZLM Media Downloader · Terms version 1.2 · Copyright © 2026 ZLM Software
+ZLM Media Downloader · Terms version 1.3 · Copyright © 2026 ZLM Software
 
 ZLM Media Downloader is free: no price, no ads, no subscriptions and no paid features.
 
@@ -58,6 +58,13 @@ ZLM Software thanks the authors and developers of every project below. ZLM Softw
 - Project: <https://github.com/CommunityToolkit/dotnet>
 - In this app: included in the installer
 
+### Microsoft.Web.WebView2 (Core and WPF controls, WebView2Loader.dll) 1.0.4370.26
+- Authors: Microsoft Corporation
+- Copyright: Copyright (C) Microsoft Corporation. All rights reserved.
+- Licence: BSD-3-Clause — <https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4370.26/License>
+- Project: <https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4370.26>
+- In this app: included in the installer
+
 ### Inno Setup setup and uninstall runtime (inside ZLM-Media-Downloader-<ver>-setup.exe) 6.7.3 (Inno Setup 6 on the build PC, 2026-12-15)
 - Authors: Jordan Russell and Martijn Laan
 - Copyright: Copyright (C) 1997-2026 Jordan Russell. All rights reserved. Portions Copyright (C) 2000-2026 Martijn Laan. All rights reserved.
@@ -74,18 +81,18 @@ ZLM Software thanks the authors and developers of every project below. ZLM Softw
 
 ## Fonts, artwork and data
 
-### Readex Pro font (Light, Regular, Medium, SemiBold static instances) 1.205
-- Authors: Thomas Jockin and Nadine Chahine (The Readex Pro Project Authors)
-- Copyright: Copyright 2018 The Readex Pro Project Authors (https://github.com/ThomasJockin/readexpro), with Reserved Font Name “RevReading Lexend”.
-- Licence: OFL-1.1 — <https://github.com/ThomasJockin/readexpro/blob/master/OFL.txt>
-- Project: <https://github.com/ThomasJockin/readexpro>
+### Alexandria (interface font, variable TTF) 5.100
+- Authors: The Alexandria Project Authors (Mohamed Gaber, Julieta Ulanovsky)
+- Copyright: Copyright 2022 The Alexandria Project Authors (https://github.com/Gue3bara/Alexandria)
+- Licence: OFL-1.1 — <https://openfontlicense.org/open-font-license-official-text/>
+- Project: <https://github.com/google/fonts>
 - In this app: included in the installer
 
-### IBM Plex Sans Arabic font (Regular, Medium, SemiBold) 1.101
-- Authors: IBM Corp.
-- Copyright: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
-- Licence: OFL-1.1 — <https://github.com/IBM/plex/blob/@ibm/plex-sans-arabic@1.1.0/packages/plex-sans-arabic/LICENSE.txt>
-- Project: <https://github.com/IBM/plex>
+### JetBrains Mono (font for figures, variable TTF) 2.211
+- Authors: The JetBrains Mono Project Authors
+- Copyright: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+- Licence: OFL-1.1 — <https://openfontlicense.org/open-font-license-official-text/>
+- Project: <https://github.com/google/fonts>
 - In this app: included in the installer
 
 ### Platform logos of YouTube, TikTok, Facebook and Instagram (removed 2026-12-15; the app shows the site names with ZLM Software's own icons) none shipped

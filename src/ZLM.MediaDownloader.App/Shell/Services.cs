@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using Microsoft.Win32;
 using ZLM.MediaDownloader.Core;
+using ZLM.MediaDownloader.App.ViewModels;
 using ZLM.MediaDownloader.Engines;
 using ZLM.MediaDownloader.Engines.Engines;
 using ZLM.MediaDownloader.Engines.YtDlp;
@@ -18,7 +19,7 @@ public static class Services
     public static SettingsStore Settings { get; private set; } = null!;
     public static HttpClient Http { get; } = new() { Timeout = TimeSpan.FromMinutes(30) };
     public static EngineManager Engines { get; private set; } = null!;
-    public static YtDlpClient YtDlp { get; private set; } = null!;
+    public static MediaEngines Media { get; private set; } = null!;
     public static MemoryJobStore Store { get; private set; } = null!;
     public static DownloadQueue Queue { get; private set; } = null!;
     public static UpdateService Updates { get; private set; } = null!;
@@ -31,28 +32,55 @@ public static class Services
         Paths = new AppPaths();
         Settings = new SettingsStore(Paths);
         Settings.Load();
+        var told = false;
+        Settings.SaveFailed += e =>
+        {
+            FileLog.Error("Settings not saved", e);
+            if (told) return;
+            told = true;
+            Application.Current.Dispatcher.BeginInvoke(() => Ui.Error(Loc.F("err.settings", e.Message)));
+        };
         Cache = new CacheManager(Paths);
         Cache.CleanAll(); // leftovers of the last session, also after a crash
         FileLog.Init(Paths.Logs);
         Migrate();
-        Engines = new EngineManager(Paths, Http) { YtDlpChannel = S.YtDlpChannel, YtDlpPinnedTag = S.YtDlpPinnedTag };
-        YtDlp = new YtDlpClient(Engines, Paths, Http);
+        Engines = new EngineManager(Paths, Http) { YtDlpChannel = S.YtDlpChannel, YtDlpPinnedTag = S.YtDlpPinnedTag, MayInstall = () => S.AutoUpdateEngines };
+        Media = new MediaEngines(new YtDlpClient(Engines, Paths, Http)); // an alternative engine would be named here, after it
         Store = new MemoryJobStore();
         Updates = new UpdateService(Http, AppInfo.UpdateRepository);
-        Queue = new DownloadQueue(YtDlp.DownloadAsync, Store, () => Settings.Current, a => Application.Current.Dispatcher.BeginInvoke(a));
+        Engines.Recover(); // an engine update that a power loss cut short
+        Engines.RolledBack += (id, tag) => FileLog.Error($"Engine {id} {tag} proved faulty; the previous version is back");
+        Engines.Repaired += (id, from) => FileLog.Info($"Engine {id} was damaged or missing; repaired from {from}");
+        Queue = new DownloadQueue(DownloadAsync, Store, () => Settings.Current, a => Application.Current.Dispatcher.BeginInvoke(a));
         Settings.Changed += s => { Engines.YtDlpChannel = s.YtDlpChannel; Engines.YtDlpPinnedTag = s.YtDlpPinnedTag; Queue.Pump(); };
     }
 
+    /// <summary>A download; when the site asks for a sign-in on the way and the user has one for it, once more with it.</summary>
+    private static async Task<DownloadOutcome> DownloadAsync(DownloadRequest r, IProgress<DownloadProgress> progress, Action<StageInfo> stage, Action<string> log, CancellationToken ct)
+    {
+        var o = await Media.DownloadAsync(r, progress, stage, log, ct).ConfigureAwait(false);
+        if (!o.Success && !o.Skipped)
+        {
+            FileLog.Info($"Download failed ({Platform.Detect(r.Url).Id}, {o.Error}): {UrlText.HideLinks(o.ErrorText ?? "")}");
+            EngineCare.Current.CheckAfter(o.Error);
+            if (r.CookiesFromBrowser is null && ErrorClassifier.NeedsSignIn(o.Error) && SiteSignIn.Ask(Platform.Detect(r.Url).Id) is { } session)
+                return await Media.DownloadAsync(r with { CookiesFromBrowser = session, InfoJsonPath = null }, progress, stage, log, ct).ConfigureAwait(false);
+        }
+        return o;
+    }
+
     /// <summary>
-    /// Version 2 is the single-screen app: highest quality by default, the Aurora design, and options from the old pages
+    /// Version 2 is the single-screen app: highest quality by default, and options from the old pages
     /// that no longer have a place (advanced yt-dlp options, before/after programs, tray, clipboard watch) switched off.
+    /// Version 3 has one design: the old choice (Aurora, Mica or Studio) leaves the file; everything else stays as it was.
     /// </summary>
     private static void Migrate()
     {
-        if (S.UiVersion >= 2) return;
+        if (S.UiVersion >= 3) return;
+        if (S.UiVersion == 2) { Save(s => s with { UiVersion = 3 }); return; }
         Save(s => s with
         {
-            UiVersion = 2, Design = "aurora", DefaultMaxHeight = null, DefaultKind = DownloadKind.VideoAudio,
+            UiVersion = 3, DefaultMaxHeight = null, DefaultKind = DownloadKind.VideoAudio,
             DefaultContainer = s.DefaultContainer is "mp4" or "mkv" ? s.DefaultContainer : "mp4",
             DefaultAudioFormat = s.DefaultAudioFormat is "mp3" or "m4a" or "flac" or "wav" ? s.DefaultAudioFormat : "mp3",
             ShowAdvanced = false, BeforeProgram = null, AfterProgram = null, MinimizeToTray = false, ClipboardMonitor = false,
@@ -109,7 +137,4 @@ public static class Ui
         var d = new OpenFolderDialog { InitialDirectory = Directory.Exists(start) ? start : null };
         return d.ShowDialog(Application.Current.MainWindow) == true ? d.FolderName : null;
     }
-
-    public static string ErrorText(ErrorCode code, string? raw) =>
-        code is ErrorCode.Unknown or ErrorCode.None ? Loc.T("err.Unknown") + (raw is null ? "" : $" ({raw})") : Loc.T("err." + code);
 }

@@ -25,7 +25,6 @@ public sealed class Companion : IDisposable
     private readonly MainViewModel _vm;
     private readonly HwndSource _source;
     private readonly Tray _tray;
-    private readonly CancellationTokenSource _stop = new();
     private readonly List<Popup> _popups = [];       // oldest first, stacked from the taskbar up
     private readonly HashSet<long> _ours = [];       // downloads whose popup was closed while they ran
     private bool _listening;
@@ -101,49 +100,35 @@ public sealed class Companion : IDisposable
         if (url == _last && now - _lastAt < SameCopy) return; // the same copy, reported again
         _last = url;
         _lastAt = now;
-        var screen = _vm.Screen;
-        if (url == screen.ShownLink || url == screen.Url.Trim() || _popups.Any(p => p.Vm.Url == url && !p.IsLeaving)) return; // already offered
+        if (_popups.FirstOrDefault(p => p.Vm.Url == url && !p.IsLeaving) is { } open)
+        {
+            open.Vm.RetryCommand.Execute(null); // already offered; one that failed tries again
+            return;
+        }
         if (Services.S.NotifyFound) Find(url, took);
-        else if (!screen.IsBusy) screen.TakeLink(url); // no popups: it waits on the screen
+        else if (!_vm.Screen.IsBusy && url != _vm.Screen.ShownLink) _vm.Screen.TakeLink(url); // no popups: it waits on the screen
     }
 
     /// <summary>
     /// Shows the popup at once and reads the link behind it; the popup fills in when the link is read. Closing the popup
-    /// (or a newer link pushing it out) stops the reading. A link read in the last minutes is not read again.
+    /// stops the reading. A link read in the last minutes is not read again, and one that is being downloaded shows that download.
     /// </summary>
-    private async void Find(string url, System.Diagnostics.Stopwatch took)
+    private void Find(string url, System.Diagnostics.Stopwatch took)
     {
-        if (!EngineCare.Ready) return;
-        var vm = new PopupViewModel(url);
-        using var cts = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
-        var popup = Show(vm, cts);
-        popup.ContentRendered += (_, _) => FileLog.Info($"Copied link: recognised in {took.ElapsedMilliseconds} ms… popup drawn");
-        MediaInfo info;
-        try
+        var running = Services.Queue.Jobs.FirstOrDefault(j => !j.IsFinished && j.Url == url);
+        var vm = running is null ? new PopupViewModel(url) : new PopupViewModel(running);
+        var popup = Show(vm);
+        popup.ContentRendered += (_, _) => FileLog.Info($"Copied link: popup drawn in {took.ElapsedMilliseconds} ms");
+        if (running is not null) return;
+        vm.LinkRead += v =>
         {
-            var s = Services.S;
-            info = MediaCache.Get(url) ?? await Task.Run(() => Services.YtDlp.AnalyzeAsync(url, cts.Token, s.Proxy, s.ForceIpVersion, null));
-            MediaCache.Put(url, info);
-            FileLog.Info($"Copied link read in {took.ElapsedMilliseconds} ms");
-        }
-        catch (OperationCanceledException) { return; } // the popup went away
-        catch (Exception e) when (e is AnalyzeException or System.ComponentModel.Win32Exception or IOException or System.Text.Json.JsonException)
-        {
-            FileLog.Info($"Copied link not read ({(e as AnalyzeException)?.Code.ToString() ?? e.GetType().Name})");
-            if (cts.IsCancellationRequested || App.Exiting) return;
-            vm.Fail(e is AnalyzeException a ? Ui.ErrorText(a.Code, a.Message) : Loc.F("err.engine", e.Message));
-            if (ScreenFree && e is AnalyzeException) _vm.Screen.TakeLink(url); // the open screen says why, and offers cookies
-            return;
-        }
-        if (cts.IsCancellationRequested || App.Exiting) return;
-        if (info.IsPlaylist)
-        {
-            vm.Fail(Loc.T("ui.playlist"));
-            if (ScreenFree) _vm.Screen.TakeLink(url); // the screen asks for one video
-            return;
-        }
-        if (ScreenFree) _vm.Screen.Show(url, info); // already read: not read again
-        vm.Fill(info);
+            FileLog.Info($"Copied link {(v.Failure is { } f ? $"not read ({f.Code})" : "read")} in {took.ElapsedMilliseconds} ms");
+            if (!ScreenFree) return;
+            // the open window says the same: what was read, or why not
+            if (v.Failure is { } why) _vm.Screen.ShowFailure(url, why);
+            else if (v.Info is { } info) _vm.Screen.Show(url, info);
+        };
+        _ = vm.ReadAsync();
     }
 
     private void Finished(DownloadJob j)
@@ -155,12 +140,12 @@ public sealed class Companion : IDisposable
             Show(new PopupViewModel(j));
     }
 
-    private Popup Show(PopupViewModel vm, CancellationTokenSource? reading = null)
+    private Popup Show(PopupViewModel vm)
     {
         if (_popups.Count == 0 && GetCursorPos(out var at)) _monitor = MonitorFromPoint(at, MONITOR_DEFAULTTOPRIMARY); // the screen the user works on
-        if (_popups.Count(p => !p.IsLeaving) >= MaxPopups) _popups.FirstOrDefault(p => !p.IsLeaving && p.Vm.State != PopupState.Working)?.Dismiss();
+        // room for the new one; a running or failed download stays until the user closes it
+        if (_popups.Count(p => !p.IsLeaving) >= MaxPopups) _popups.FirstOrDefault(p => !p.IsLeaving && p.Vm.State is not (PopupState.Working or PopupState.Failed))?.Dismiss();
         var p = new Popup(vm);
-        if (reading is not null) p.Leaving += () => { try { reading.Cancel(); } catch (ObjectDisposedException) { } }; // gone: stop reading its link
         vm.OpenRequested += OnOpen;
         // onto the right screen before it is drawn, so it takes that screen's scale
         p.SourceInitialized += (_, _) => { var w = Work(); SetWindowPos(p.Handle, HWND_TOPMOST, w.Left, w.Top, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE); };
@@ -193,13 +178,14 @@ public sealed class Companion : IDisposable
     {
         if (_popups.Count == 0) return;
         var work = Work();
-        var y = work.Bottom; // device pixels
+        int y = work.Bottom, right = work.Right; // device pixels
         foreach (var p in _popups.Where(p => p.ActualHeight > 0))
         {
             var s = VisualTreeHelper.GetDpi(p).DpiScaleX;
             int w = (int)Math.Round(p.ActualWidth * s), h = (int)Math.Round(p.ActualHeight * s);
+            if (y - h < work.Top && y != work.Bottom) { y = work.Bottom; right -= w - (int)Math.Round(22 * s); } // the column is full: another beside it
             y -= h;
-            SetWindowPos(p.Handle, HWND_TOPMOST, work.Right - w, y, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE);
+            SetWindowPos(p.Handle, HWND_TOPMOST, Math.Max(work.Left, right - w), Math.Max(work.Top, y), 0, 0, SWP_NOSIZE | SWP_NOACTIVATE);
             y += (int)Math.Round(22 * s); // the windows share their transparent shadow margins: 10 px between cards
         }
     }
@@ -217,7 +203,6 @@ public sealed class Companion : IDisposable
 
     public void Dispose()
     {
-        _stop.Cancel();
         Services.Settings.Changed -= OnSettings;
         Services.Queue.JobFinished -= OnFinished;
         if (_listening) RemoveClipboardFormatListener(_source.Handle);

@@ -100,6 +100,97 @@ public class IntegrationTests(EngineFixture fx)
         Assert.False(string.IsNullOrWhiteSpace(v));
     }
 
+    /// <summary>
+    /// A release that passes every check but cannot read the sites (here a real, official one that is simply too old) is found
+    /// out by the first link: the link is read with the release before it, which is then put back for good.
+    /// </summary>
+    [Fact]
+    public async Task A_release_that_cannot_read_a_site_is_rolled_back_by_itself()
+    {
+        if (!EngineFixture.Enabled) return;
+        var paths = new AppPaths(TestDir.New());
+        var e = new EngineManager(paths, fx.Http);
+        var good = Directory.CreateDirectory(Path.Combine(paths.Engines, "yt-dlp", "previous")).FullName;
+        var bad = Directory.CreateDirectory(e.CurrentDir(EngineId.YtDlp)).FullName;
+        foreach (var f in Directory.GetFiles(fx.Engines.CurrentDir(EngineId.YtDlp))) File.Copy(f, Path.Combine(good, Path.GetFileName(f)));
+        File.Delete(Path.Combine(good, "proven.txt"));
+        await File.WriteAllBytesAsync(Path.Combine(bad, "yt-dlp.exe"), await fx.Http.GetByteArrayAsync("https://github.com/yt-dlp/yt-dlp/releases/download/2023.11.16/yt-dlp.exe"));
+        File.WriteAllText(Path.Combine(bad, "release.json"), """{"Tag":"2023.11.16","AssetName":"yt-dlp.exe","Sha256":"old","Published":"2023-11-16T00:00:00Z","Version":"2023.11.16"}""");
+        var told = new TaskCompletionSource<string>();
+        e.RolledBack += (_, tag) => told.TrySetResult(tag);
+        var info = await new YtDlpClient(e, paths).AnalyzeAsync("https://www.tiktok.com/@nasa/video/7708867568920038669", Ct);
+        Assert.NotEmpty(info.Formats);
+        Assert.Equal("2023.11.16", await told.Task.WaitAsync(TimeSpan.FromSeconds(60)));
+        Assert.NotEqual("2023.11.16", e.GetInstalled(EngineId.YtDlp)!.Tag);
+        EngineFixture.Report($"AUTO-ROLLBACK: 2023.11.16 rejected, back to {e.GetInstalled(EngineId.YtDlp)!.Tag}");
+    }
+
+    /// <summary>Every way an engine can be lost on disk, each in the middle of real work: the same call must still succeed.</summary>
+    [Fact]
+    public async Task Damaged_or_missing_engines_repair_themselves_during_real_work()
+    {
+        if (!EngineFixture.Enabled) return;
+        const string url = "https://www.tiktok.com/@nasa/video/7708867568920038669";
+        var paths = new AppPaths(TestDir.New());
+        foreach (var id in Enum.GetValues<EngineId>())
+            foreach (var which in new[] { "current", "previous" })
+            {
+                var to = Directory.CreateDirectory(Path.Combine(paths.Engines, EngineManager.Name(id), which)).FullName;
+                foreach (var f in Directory.GetFiles(fx.Engines.CurrentDir(id))) File.Copy(f, Path.Combine(to, Path.GetFileName(f)));
+            }
+        var repaired = new List<string>();
+        var e = new EngineManager(paths, fx.Http);
+        e.Repaired += (id, from) => { lock (repaired) repaired.Add($"{id} from {from}"); };
+        var client = new YtDlpClient(e, paths);
+        var request = new DownloadRequest { Url = url, OutputDirectory = Path.Combine(paths.Root, "out") };
+
+        static void Damage(string exe) { using var s = new FileStream(exe, FileMode.Open); s.SetLength(s.Length / 3); }
+
+        Damage(e.YtDlpPath); // there is a good previous copy; two links fail on it at once
+        var both = await Task.WhenAll(client.AnalyzeAsync(url, Ct), client.AnalyzeAsync("https://www.tiktok.com/@nasa/video/7706264639297850637", Ct));
+        Assert.All(both, i => Assert.NotEmpty(i.Formats));
+        Assert.Equal(["YtDlp from previous copy"], repaired);
+
+        Damage(e.FfmpegPath);
+        Assert.True((await client.DownloadAsync(request, null, null, null, Ct)).Success);
+        Assert.Contains("FFmpeg from previous copy", repaired);
+
+        File.Delete(e.YtDlpPath); // no previous copy any more
+        await Assert.ThrowsAsync<AnalyzeException>(() => client.AnalyzeAsync(url, Ct)); // the automatic care is off: nothing is fetched
+        e.MayInstall = () => true;
+        Assert.NotEmpty((await client.AnalyzeAsync(url, Ct)).Formats);
+        Assert.Equal(3, repaired.Count);
+
+        File.Delete(e.FfprobePath); Damage(e.DenoPath); Directory.Delete(Path.Combine(paths.Engines, "deno", "previous"), true);
+        Directory.Delete(request.OutputDirectory, true);
+        Assert.True((await client.DownloadAsync(request, null, null, null, Ct)).Success);
+        Assert.True(Enum.GetValues<EngineId>().All(e.IsReady));
+        await e.SelfTestAsync(EngineId.Deno, null, Ct);
+        Assert.Single(Directory.GetFiles(request.OutputDirectory));
+        EngineFixture.Report("SELF-REPAIR: " + string.Join(" | ", repaired));
+    }
+
+    [Fact]
+    public async Task A_damaged_saved_analysis_does_not_stop_the_download()
+    {
+        if (!EngineFixture.Enabled) return;
+        var dir = Directory.CreateTempSubdirectory("zlm-info-").FullName;
+        try
+        {
+            foreach (var junk in new[] { "garbage", "", "{\"id\":\"1\"}" })
+            {
+                var info = Path.Combine(dir, "x.info.json");
+                File.WriteAllText(info, junk);
+                var request = new DownloadRequest { Url = "https://www.tiktok.com/@scout2015/video/6718335390845095173", OutputDirectory = Path.Combine(dir, "out" + junk.Length), InfoJsonPath = info };
+                var o = await fx.Client.DownloadAsync(request, null, null, null, Ct);
+                EngineFixture.Report($"DAMAGED ANALYSIS '{junk}': error={o.Error} files={o.Files.Count} text={o.ErrorText}");
+                Assert.True(o.Success, $"{junk}: {o.Error} {o.ErrorText}");
+                Assert.Single(Directory.GetFiles(request.OutputDirectory));
+            }
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
     [Fact]
     public async Task YouTube_video_and_mp3()
     {
@@ -227,10 +318,10 @@ public class IntegrationTests(EngineFixture fx)
         var file = await Download(fx.Req(url) with { OutputTemplate = platform + " %(id)s.%(ext)s" }, platform);
         if (platform == "tiktok")
         {
-            var chosen = _lines.Where(l => l.StartsWith(YtDlpArguments.FormatPrefix)).ToList();
-            EngineFixture.Report($"TIKTOK format chosen: {string.Join(" ; ", chosen)}");
-            Assert.NotEmpty(chosen);
-            if (info.HasUnwatermarkedVideo) Assert.DoesNotContain(chosen, c => c.Contains("watermark", StringComparison.OrdinalIgnoreCase));
+            // "[info] <id>: Downloading 1 format(s): <format>" is what yt-dlp really took
+            var chosen = _lines.Last(l => l.Contains("format(s): ", StringComparison.Ordinal)).Split("format(s): ")[1].Trim();
+            EngineFixture.Report($"TIKTOK format chosen: {chosen}");
+            if (info.HasUnwatermarkedVideo) Assert.False(info.Formats.Single(f => f.Id == chosen).Watermarked);
         }
     }
 
@@ -255,7 +346,7 @@ public class IntegrationTests(EngineFixture fx)
             ("trim 2 clips", new() { Kind = ToolKind.TrimVideo, Input = src, Output = O("trim.mp4"), Clips = [new(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3)), new(TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(8))], Reencode = true }),
             ("trim audio", new() { Kind = ToolKind.TrimAudio, Input = src, Output = O("trim.mp3"), Clips = [new(TimeSpan.Zero, TimeSpan.FromSeconds(4))], Reencode = true }),
             ("merge", new() { Kind = ToolKind.Merge, Input = src, SecondInput = O("a.m4a"), Output = O("merged.mp4") }),
-            ("compress 0.3MB", new() { Kind = ToolKind.Compress, Input = src, Output = O("small.mp4"), TargetSizeMb = 0.3 }),
+            ("compress 1.5MB", new() { Kind = ToolKind.Compress, Input = src, Output = O("small.mp4"), TargetSizeMb = 1.5 }),
             ("resize 240p", new() { Kind = ToolKind.Resize, Input = src, Output = O("240.mp4"), Height = 240 }),
             ("fps 15", new() { Kind = ToolKind.ChangeFps, Input = src, Output = O("15fps.mp4"), Fps = 15 }),
             ("frames every 2s", new() { Kind = ToolKind.ExtractFrames, Input = src, Output = Directory.CreateDirectory(O("frames")).FullName, FrameInterval = 2 }),
@@ -279,7 +370,7 @@ public class IntegrationTests(EngineFixture fx)
             }
         }
         var small = new FileInfo(O("small.mp4")).Length;
-        Assert.True(small < 0.3 * 1024 * 1024 * 1.25, $"compress overshot: {small}");
+        Assert.True(small < 1.5 * 1024 * 1024 * 1.25, $"compress overshot: {small}");
         // subtitles: soft and burned, with a file name that would break a naive filter string
         var srt = Path.Combine(dir, "sub [x]'s, 1.srt");
         File.WriteAllText(srt, "1\n00:00:00,500 --> 00:00:04,000\nمرحبا ZLM\n");

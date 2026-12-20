@@ -19,13 +19,13 @@ Copy a link, see the video, choose video or audio. Free, with no ads, no subscri
 <img src="https://img.shields.io/badge/Facebook-0866FF?style=flat-square" alt="Facebook">
 <img src="https://img.shields.io/badge/Instagram-E4405F?style=flat-square" alt="Instagram">
 
-[![Download for Windows](https://img.shields.io/badge/%E2%AC%87_Download_for_Windows-1.1.6-0A5C63?style=for-the-badge&logo=windows&logoColor=white&labelColor=0E7C86)](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.6/ZLM-Media-Downloader-1.1.6-setup.exe)
+[![Download for Windows](https://img.shields.io/badge/%E2%AC%87_Download_for_Windows-1.1.7-0A5C63?style=for-the-badge&logo=windows&logoColor=white&labelColor=0E7C86)](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.7/ZLM-Media-Downloader-1.1.7-setup.exe)
 
 [English](#english) · [العربية](#arabic) · [Legal disclaimer](#legal-disclaimer) · [Security](#security)
 
 </div>
 
-![ZLM Media Downloader, Aurora design, dark, with a video ready to download](docs/screenshots/aurora-dark-en.png)
+![ZLM Media Downloader, dark, with a video ready to download](docs/screenshots/ready-dark-en.png)
 
 ---
 
@@ -34,9 +34,9 @@ Copy a link, see the video, choose video or audio. Free, with no ads, no subscri
 ## English
 
 > [!IMPORTANT]
-> **1.1.6 is recommended for all users.** A copied link's popup appears at once, downloads start sooner, a failed download
-> can be repeated with one click, and the app uses far less memory next to the clock.
-> If your copy says the public release channel is not set up, install 1.1.6 once from the button above; later updates
+> **1.1.7 is recommended for all users.** Every failure says what went wrong and offers **Try again** in the same place,
+> in the window and in the popup. The app looks after its download engines by itself, and has one new interface.
+> If your copy says the public release channel is not set up, install 1.1.7 once from the button above; later updates
 > then install from inside the app. Updates stay signed and checked with SHA-256.
 
 ### What it does
@@ -50,29 +50,28 @@ approximate size. Then one click downloads the video or the audio, with the prog
 |---|---|
 | **One screen** | The link box, the video's details and two buttons, **Download video** and **Download audio**. Progress and **Cancel** show in place, then **Open file** and **Open folder**. |
 | **Four platforms** | YouTube, TikTok, Facebook and Instagram. |
-| **Three designs** | In light and dark, switched at once in Settings: **Aurora** is lit by the colours of the video; **Mica** uses the Windows 11 material; **Studio** puts the picture and the details side by side. |
+| **Light and dark** | One calm interface for the window, the popup and Settings, light, dark or as Windows is set. |
+| **Try again, always in reach** | When reading, downloading, merging, converting or saving fails, the card says which step failed and why. **Try again** repeats only that, with the same choices, and continues a file that was partly downloaded. |
+| **Engines that look after themselves** | A daily check in the background; a new engine is verified and tested before it is used, never during a download, and the last good one comes back by itself if the new one fails. Damaged engines are repaired from their official source. |
 | **Arabic and English** | With a full right-to-left layout in Arabic. |
 | **Highest quality or Maximum compatibility** | Highest quality takes the best video the site offers, 4K and 60 fps included. Maximum compatibility gives an MP4 with H.264 video and AAC audio that every player opens: taken from the site when offered, and converted with FFmpeg only when the site has no H.264. |
 | **Detect copied links** | Off by default: see [Copied links](#copied-links). |
 | **Minimize next to the clock** | Off by default: see [Next to the clock](#next-to-the-clock). |
 | **Desktop popup** | See [The desktop popup](#the-desktop-popup). |
 | **Cleanup when you close the app** | See [Privacy and cleanup](#privacy-and-cleanup). |
-| **Updates you can trust** | The app checks this repository's releases and installs an update only if its ZLM Software publisher signature and SHA-256 match. The download engines can update once a day, never during a download. |
+| **Updates you can trust** | The app checks this repository's releases and installs an update only if its ZLM Software publisher signature and SHA-256 match. |
 
 ### Screenshots
-| Aurora, dark, English | Aurora, light, Arabic |
+| Dark, English | Light, Arabic |
 |---|---|
-| ![Aurora dark English](docs/screenshots/aurora-dark-en.png) | ![Aurora light Arabic](docs/screenshots/aurora-light-ar.png) |
-| The video's preview after the link is read: picture, channel, title, quality, frame rate and size. | The same screen in Arabic and light mode, laid out right to left. |
-| **Mica, light, English** | **Mica, dark, Arabic** |
-| ![Mica light English](docs/screenshots/mica-light-en.png) | ![Mica dark Arabic](docs/screenshots/mica-dark-ar.png) |
-| Mica follows the Windows 11 look. | The dark Mica theme. |
-| **Studio, dark, English** | **Studio, light, Arabic** |
-| ![Studio dark English](docs/screenshots/studio-dark-en.png) | ![Studio light Arabic](docs/screenshots/studio-light-ar.png) |
-| Studio puts a large picture beside the details. | Studio in Arabic and light mode. |
-| **Downloading** | **Settings** |
-| ![Download in progress](docs/screenshots/downloading-en.png) | ![Settings, English](docs/screenshots/settings-en.png) |
-| Progress, size, speed and time left, with Cancel, in place. | Design, language, appearance, folder and quality in one panel. |
+| ![A video ready to download, dark, English](docs/screenshots/ready-dark-en.png) | ![A video ready to download, light, Arabic](docs/screenshots/ready-light-ar.png) |
+| The picture, channel, title, quality, frame rate, length and size, once the link is read. | The same screen in Arabic, laid out right to left. |
+| **Downloading** | **Finished** |
+| ![Download in progress, Arabic](docs/screenshots/downloading-dark-ar.png) | ![Finished download](docs/screenshots/done-light-en.png) |
+| The picture fills with colour as the file arrives. | Open the file or its folder. |
+| **When something fails** | **Settings** |
+| ![A failed download with Try again](docs/screenshots/retry-dark-en.png) | ![Settings, English](docs/screenshots/settings-en.png) |
+| The step that failed, the reason, and Try again. | Language, appearance, folder, quality and formats in one panel. |
 
 **The desktop popup**
 
@@ -80,12 +79,14 @@ approximate size. Then one click downloads the video or the audio, with the prog
 |---|---|
 | ![Popup, English](docs/screenshots/popup-en.png) | ![Popup downloading, English](docs/screenshots/popup-progress-en.png) |
 | ![Popup, Arabic](docs/screenshots/popup-ar.png) | ![Popup downloading, Arabic](docs/screenshots/popup-progress-ar.png) |
+| **A failure in the popup** | **The same in Arabic** |
+| ![Popup with Try again](docs/screenshots/popup-retry-en.png) | ![Popup with Try again, Arabic](docs/screenshots/popup-retry-ar.png) |
 
 <sub>The video in the screenshots is <i>Big Buck Bunny</i>, © Blender Foundation, licensed under
 <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> (<a href="https://peach.blender.org/">peach.blender.org</a>).</sub>
 
 ### ⬇️ Install (new users)
-1. Download [`ZLM-Media-Downloader-1.1.6-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.6/ZLM-Media-Downloader-1.1.6-setup.exe)
+1. Download [`ZLM-Media-Downloader-1.1.7-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.7/ZLM-Media-Downloader-1.1.7-setup.exe)
    with the button above, or from the [latest release](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
 2. Optional: check its SHA-256 (see [Security](#security)).
 3. Run it. It installs for your Windows account only and needs no administrator rights.
@@ -97,8 +98,7 @@ approximate size. Then one click downloads the video or the audio, with the prog
 
 ### 🔄 Update (existing users)
 - Use **Settings › Check for updates**, or run the new installer. With Check for updates the app closes itself and
-  updates. From 1.1.6 on it then opens again as it was (with its window, or next to the clock); after updating from
-  1.1.5 or earlier, open it from the Start menu. If you run the installer yourself while
+  updates, then opens again as it was: with its window, or next to the clock. If you run the installer yourself while
   the app is open and it says the app is still running, close the app and choose **OK**.
 - Your settings, engines and downloads are kept. No uninstall is needed.
 
@@ -135,10 +135,10 @@ When you copy a supported link, a small card slides up at once at the bottom rig
 - **Download video / Download audio:** starts the download in the background without opening the main window. Progress
   and **Cancel** show in the card, then **Open file** and **Open folder**.
 - **Failures:** a dropped connection is retried by itself up to 3 times, with growing pauses, keeping what was already
-  downloaded. If it still fails, the card shows the reason and **Try again**, and stays until you retry or close it.
-  **Try again** repeats the same download (link, kind, quality, format). The main window offers it too.
+  downloaded. If it still fails, the card shows the step, the reason and **Try again**, and stays until you retry or close
+  it. The main window shows the same card with the same buttons.
 - **Opening the app:** click the picture or the title to open the app on that video.
-- **Look:** it follows your design, theme and language.
+- **Look:** it follows your theme and language, and grows with what it has to say.
 - **Focus:** it never takes the focus from the app you are using, and it stays above other windows.
 - **Hiding:**
   - it hides after 15 seconds untouched, but waits while the mouse is over it;
@@ -158,6 +158,13 @@ When you copy a supported link, a small card slides up at once at the bottom rig
 - It never touches your downloads, engines, settings or anything outside its own folder.
 - Settings never hold passwords or cookies.
 - Access to a browser's cookies is used only if you allow it for one download.
+
+### When a site asks you to sign in
+Sometimes a site asks for a sign-in, or asks a connection to prove it is not a robot. The app does not get around such
+checks. The failure card then offers **Sign in to YouTube** (or the site in question):
+- After you agree, the site's own sign-in page opens in a separate window with its own storage. Your browsers are not read.
+- The app never sees or stores your password. The sign-in is kept on this PC only, protected by Windows, and is used only
+  when that site asks for one. **Settings › Sign-ins** removes it at any time.
 
 <a id="requirements"></a>
 
@@ -222,7 +229,9 @@ When you copy a supported link, a small card slides up at once at the bottom rig
     [licence information](https://github.com/dotnet/core/blob/main/license-information-windows.md);
   - [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet): MIT;
   - the [Inno Setup](https://jrsoftware.org/) setup and uninstall program: Inno Setup License;
-  - the fonts Readex Pro and IBM Plex Sans Arabic: SIL Open Font License 1.1. Their licence texts are installed in the
+  - [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2), which shows a site's own sign-in page:
+    BSD 3-Clause;
+  - the fonts Alexandria and JetBrains Mono: SIL Open Font License 1.1. Their licence texts are installed in the
     app's `licenses` folder.
   - Segoe UI and Segoe Fluent Icons come with Windows and are not included.
 - **Source code only:** the test and storage project uses
@@ -245,7 +254,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 ## العربية
 
 > [!IMPORTANT]
-> **الإصدار 1.1.6 يُنصح به لجميع المستخدمين.** تظهر نافذة الرابط المنسوخ فورًا، ويبدأ التنزيل أسرع، ويمكن إعادة التنزيل الفاشل بضغطة واحدة، ويستهلك التطبيق ذاكرة أقل بكثير بجانب الساعة. إذا ظهرت في نسختك رسالة أن قناة الإصدارات العامة غير معدّة، فثبّت 1.1.6 مرة واحدة من الزر أعلاه، وبعدها تصل التحديثات من داخل التطبيق. تبقى التحديثات موقّعة ومُتحقَّقًا منها ببصمة SHA-256.
+> **الإصدار 1.1.7 يُنصح به لجميع المستخدمين.** كل فشل يوضّح سببه ويعرض زر **إعادة المحاولة** في مكانه، في الواجهة والنافذة المنبثقة. ويعتني التطبيق بمحركات التنزيل من تلقاء نفسه، وله واجهة واحدة جديدة. إذا ظهرت في نسختك رسالة أن قناة الإصدارات العامة غير معدّة، فثبّت 1.1.7 مرة واحدة من الزر أعلاه، وبعدها تصل التحديثات من داخل التطبيق. تبقى التحديثات موقّعة ومُتحقَّقًا منها ببصمة SHA-256.
 
 <div dir="rtl" lang="ar">
 
@@ -263,33 +272,36 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 |---|---|
 | **واجهة واحدة** | خانة الرابط وتفاصيل الفيديو وزرّان: **تنزيل فيديو** و**تنزيل صوت**. يظهر التقدّم وزر **إلغاء** في المكان نفسه، ثم **فتح الملف** و**فتح المجلد**. |
 | **أربع منصات** | YouTube وTikTok وFacebook وInstagram. |
-| **ثلاثة تصاميم** | بالوضعين الفاتح والداكن، وتتبدّل فورًا من الإعدادات: **Aurora** تضيئه ألوان الفيديو، و**Mica** بمظهر ويندوز 11 الأصلي، و**Studio** يعرض الصورة والتفاصيل جنبًا إلى جنب. |
+| **فاتح وداكن** | واجهة واحدة هادئة للنافذة الرئيسية والنافذة المنبثقة والإعدادات، فاتحة أو داكنة أو مثل Windows. |
+| **إعادة المحاولة في المتناول دائمًا** | عند فشل القراءة أو التنزيل أو الدمج أو التحويل أو الحفظ، توضّح البطاقة المرحلة التي فشلت وسببها. زر **إعادة المحاولة** يعيد تلك المرحلة فقط بالاختيارات نفسها، ويُكمل الملف الذي نُزّل جزء منه. |
+| **محركات تعتني بنفسها** | فحص يومي في الخلفية، ويُتحقق من المحرك الجديد ويُختبر قبل استخدامه، ولا يُبدَّل أبدًا أثناء التنزيل، وتعود آخر نسخة سليمة تلقائيًا إذا فشل الجديد. وتُصلَح المحركات التالفة من مصدرها الرسمي. |
 | **العربية والإنجليزية** | والواجهة العربية كاملة من اليمين إلى اليسار. |
 | **أعلى جودة أو أقصى توافق** | أعلى جودة تأخذ أفضل فيديو يتيحه الموقع، بما في ذلك 4K و60 إطارًا. أقصى توافق ينتج ملف MP4 بترميز H.264 وصوت AAC يعمل على أي مشغّل، يُؤخذ من الموقع إن كان متاحًا، ولا يُحوَّل بـ FFmpeg إلا إذا لم يوفّر الموقع H.264. |
 | **اكتشاف الروابط المنسوخة** | معطّل افتراضيًا، ومشروح في قسم «اكتشاف الروابط تلقائيًا». |
 | **التصغير بجانب الساعة** | معطّل افتراضيًا، ومشروح في قسمه أدناه. |
 | **النافذة المنبثقة المستقلة** | مشروحة في قسمها أدناه. |
 | **تنظيف تلقائي عند الإغلاق** | مشروح في قسم الخصوصية والتنظيف. |
-| **تحديثات موثوقة** | يتحقق التطبيق من إصدارات هذا المستودع، ولا يثبّت أي تحديث إلا إذا طابق توقيع ناشر ZLM Software وبصمة SHA-256. تتحدّث المحركات مرة في اليوم، ولا تتحدّث أبدًا أثناء التنزيل. |
+| **تحديثات موثوقة** | يتحقق التطبيق من إصدارات هذا المستودع، ولا يثبّت أي تحديث إلا إذا طابق توقيع ناشر ZLM Software وبصمة SHA-256. |
 
 ### الصور
 الصور أعلاه، في القسم الإنجليزي، من التطبيق الحقيقي:
-- التصاميم الثلاثة بالوضعين الفاتح والداكن وباللغتين؛
+- الواجهة بالوضعين الفاتح والداكن وباللغتين؛
 - معاينة الفيديو بعد قراءة الرابط؛
 - شريط التقدّم أثناء التنزيل؛
+- بطاقة الفشل وزر إعادة المحاولة؛
 - الإعدادات؛
 - النافذة المنبثقة وهي تعرض الفيديو ثم أثناء التنزيل.
 
 الفيديو الظاهر فيها هو Big Buck Bunny من مؤسسة Blender، بترخيص CC BY 3.0.
 
-| Aurora داكن | Studio فاتح بالعربية |
+| فيديو جاهز للتنزيل | عند الفشل |
 |---|---|
-| ![Aurora](docs/screenshots/aurora-dark-en.png) | ![Studio](docs/screenshots/studio-light-ar.png) |
+| ![فيديو جاهز للتنزيل](docs/screenshots/ready-light-ar.png) | ![بطاقة الفشل وزر إعادة المحاولة](docs/screenshots/retry-light-ar.png) |
 | **الإعدادات بالعربية** | **النافذة المنبثقة بالعربية** |
 | ![الإعدادات](docs/screenshots/settings-ar.png) | ![النافذة المنبثقة](docs/screenshots/popup-ar.png) |
 
 ### ⬇️ التثبيت للمستخدم الجديد
-1. نزّل الملف [`ZLM-Media-Downloader-1.1.6-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.6/ZLM-Media-Downloader-1.1.6-setup.exe) من زر التنزيل أعلاه، أو من [أحدث إصدار](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
+1. نزّل الملف [`ZLM-Media-Downloader-1.1.7-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.7/ZLM-Media-Downloader-1.1.7-setup.exe) من زر التنزيل أعلاه، أو من [أحدث إصدار](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
 2. اختياري: طابق بصمته كما في [قسم الأمان](#security).
 3. شغّله. يُثبَّت لحسابك في ويندوز فقط، ولا يحتاج صلاحيات المسؤول.
 4. عند أول تشغيل ينزّل التطبيق محركاته (yt-dlp وFFmpeg/FFprobe وDeno)، ويتحقق من كل منها ببصمة SHA-256.
@@ -302,7 +314,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 <div dir="rtl" lang="ar">
 
 ### 🔄 التحديث للمستخدم الحالي
-- اختر **الإعدادات ‹ التحقق من التحديثات**، أو شغّل المثبت الجديد. مع التحقق من التحديثات يُغلق التطبيق نفسه ويتحدّث. بدءًا من 1.1.6 يفتح بعدها من جديد كما كان (بنافذته أو بجانب الساعة)، أما بعد التحديث من 1.1.5 أو أقدم فافتحه من قائمة ابدأ. وإذا شغّلت المثبت بنفسك والتطبيق مفتوح وأخبرك بأنه ما زال يعمل، فأغلق التطبيق ثم اختر **OK**.
+- اختر **الإعدادات ‹ التحقق من التحديثات**، أو شغّل المثبت الجديد. مع التحقق من التحديثات يُغلق التطبيق نفسه ويتحدّث. ثم يفتح من جديد كما كان (بنافذته أو بجانب الساعة). وإذا شغّلت المثبت بنفسك والتطبيق مفتوح وأخبرك بأنه ما زال يعمل، فأغلق التطبيق ثم اختر **OK**.
 - تبقى إعداداتك ومحركاتك وتنزيلاتك كما هي، ولا حاجة لإلغاء التثبيت.
 
 ### طريقة الاستخدام
@@ -333,9 +345,9 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 - **متى تظهر:** سواء كانت الواجهة مفتوحة أو مصغّرة أو بجانب الساعة.
 - **ما تعرضه:** شعار التطبيق وصورة الفيديو وعنوانه ومنصته ودقته وحجمه التقريبي.
 - **تنزيل فيديو وتنزيل صوت:** يبدأ التنزيل في الخلفية دون فتح الواجهة الرئيسية. يظهر التقدّم وزر **إلغاء** داخل البطاقة، ثم **فتح الملف** و**فتح المجلد**.
-- **عند الفشل:** يُعاد التنزيل تلقائيًا حتى 3 مرات عند انقطاع الاتصال، بفواصل متزايدة ومع الاحتفاظ بما نُزّل. وإن فشل بعدها يظهر السبب مع زر **إعادة المحاولة**، وتبقى البطاقة حتى تعيد المحاولة أو تغلقها. تعيد المحاولة التنزيل نفسه (الرابط والنوع والجودة والصيغة)، وتتوفر في الواجهة الرئيسية أيضًا.
+- **عند الفشل:** يُعاد التنزيل تلقائيًا حتى 3 مرات عند انقطاع الاتصال، بفواصل متزايدة ومع الاحتفاظ بما نُزّل. وإن فشل بعدها تظهر المرحلة والسبب مع زر **إعادة المحاولة**، وتبقى البطاقة حتى تعيد المحاولة أو تغلقها. وتعرض الواجهة الرئيسية البطاقة نفسها بالأزرار نفسها.
 - **فتح التطبيق:** انقر الصورة أو العنوان ليفتح التطبيق على ذلك الفيديو.
-- **مظهرها:** تتبع تصميمك ووضعك ولغتك.
+- **مظهرها:** تتبع مظهر التطبيق ولغته، ويكبر ارتفاعها مع محتواها.
 - **التركيز:** لا تسرق التركيز من البرنامج الذي تعمل عليه، وتبقى فوق النوافذ الأخرى.
 - **الإخفاء:**
   - تختفي بعد 15 ثانية دون تفاعل، وينتظر العدّاد ما دام المؤشر فوقها؛
@@ -352,6 +364,11 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 - لا يلمس أبدًا تنزيلاتك أو محركاته أو إعداداتك أو أي شيء خارج مجلده.
 - لا تحتوي الإعدادات على كلمات مرور أو ملفات تعريف ارتباط.
 - لا يُستخدم ملف تعريف الارتباط من المتصفح إلا إذا سمحت به لتنزيل بعينه.
+
+### عندما يطلب الموقع تسجيل الدخول
+قد يطلب موقع تسجيل الدخول، أو يطلب من اتصالك إثبات أنه ليس روبوتًا. لا يتجاوز التطبيق هذه الفحوص، بل تعرض بطاقة الفشل زر **تسجيل الدخول** إلى ذلك الموقع:
+- بعد موافقتك تُفتح صفحة الدخول الخاصة بالموقع نفسه في نافذة منفصلة لها تخزينها الخاص، ولا تُقرأ متصفحاتك.
+- لا يرى التطبيق كلمة مرورك ولا يحفظها. يُحفظ الدخول على هذا الجهاز فقط محميًا من Windows، ولا يُستخدم إلا عندما يطلبه ذلك الموقع، ويمكنك إزالته في أي وقت من **الإعدادات › تسجيلات الدخول**.
 
 ### 📋 متطلبات التشغيل
 
@@ -399,7 +416,8 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
   - بيئة .NET وWPF بترخيص MIT، عدا coreclr.dll وأربعة ملفات أصلية أخرى (ترخيص مكتبة Microsoft .NET) والملف D3DCompiler_47_cor3.dll (ترخيص Windows SDK)، حسب [قائمة Microsoft](https://github.com/dotnet/core/blob/main/license-information-windows.md).
   - مكتبة CommunityToolkit.Mvvm بترخيص MIT.
   - برنامج التثبيت والإزالة [Inno Setup](https://jrsoftware.org/) بترخيص Inno Setup License.
-  - خطّا Readex Pro وIBM Plex Sans Arabic بترخيص SIL OFL 1.1، ونصوص ترخيصهما في مجلد `licenses` داخل التطبيق.
+  - مكتبة Microsoft.Web.WebView2 التي تعرض صفحة الدخول الخاصة بالموقع، بترخيص BSD 3-Clause.
+  - خطّا Alexandria وJetBrains Mono بترخيص SIL OFL 1.1، ونصوص ترخيصهما في مجلد `licenses` داخل التطبيق.
   - خطّا Segoe UI وSegoe Fluent Icons من Windows نفسه، ولا يتضمنهما المثبت.
 - **في الكود المصدري فقط:** مشروع التخزين والاختبارات يستخدم Microsoft.Data.Sqlite بترخيص MIT، ولا يدخل في المثبت.
 - **أسماء المواقع:**
@@ -421,7 +439,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 - **Engines** (yt-dlp, FFmpeg, Deno) are accepted only from their official GitHub release pages, checked with SHA-256.
 - **Check a download yourself:** compare the result with the `.sha256` file attached to the release.
   ```powershell
-  Get-FileHash .\ZLM-Media-Downloader-1.1.6-setup.exe -Algorithm SHA256
+  Get-FileHash .\ZLM-Media-Downloader-1.1.7-setup.exe -Algorithm SHA256
   ```
 - **Report a vulnerability privately:** see the [security policy](https://github.com/z3yim/.github/blob/main/SECURITY.md).
 

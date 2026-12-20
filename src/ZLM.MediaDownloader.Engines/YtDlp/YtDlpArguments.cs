@@ -12,20 +12,20 @@ public static class YtDlpArguments
 
     public const string StagePrefix = "ZLMS|";
     public const string FilePrefix = "ZLMF|";
+    /// <summary>The target file's path, printed before anything is fetched.</summary>
+    public const string NamePrefix = "ZLMN|";
     /// <summary>Which format yt-dlp actually picked (shown in the job log; proves the no-watermark choice for TikTok).</summary>
     public const string FormatPrefix = "ZLMI|";
     public const string DefaultTemplate = "%(title).150B [%(id)s].%(ext)s";
 
     /// <summary>Options every run gets: our engines, UTF-8, no user config file, machine-readable progress.</summary>
-    public static List<string> Common(EngineLocations engines) 
+    public static List<string> Common(EngineLocations engines)
     {
         var a = new List<string> { "--ignore-config", "--no-colors", "--encoding", "utf-8", "--newline" };
         if (engines.FfmpegDirectory is { } ff) a.AddRange(["--ffmpeg-location", ff]);
         if (engines.DenoPath is { } deno) a.AddRange(["--js-runtimes", "deno:" + deno]);
         if (engines.CacheDirectory is { } cache) a.AddRange(["--cache-dir", cache]);
-        // YouTube: a second client passes the "confirm you're not a bot" check far more often (4/4 vs 2/4 in our tests,
-        // 2026-12-14) and still offers 1080p. Other sites ignore it; the user's own extractor args come later and win.
-        a.AddRange(["--extractor-args", "youtube:player_client=default,tv_simply"]);
+        // no player_client here: the engine's own choice is used, and a site's "not a robot" check is never asked around
         return a;
     }
 
@@ -39,6 +39,7 @@ public static class YtDlpArguments
             "--windows-filenames", "--continue", "--no-overwrites",
             "--progress", "--progress-template", ProgressTemplate,
             "--progress-template", "postprocess:" + StagePrefix + "%(progress.status)s|%(progress.postprocessor)s",
+            "--print", "video:" + NamePrefix + "%(filename)s",
             "--print", "before_dl:" + FormatPrefix + "%(thumbnail)s|%(title)s", // title last: it may contain |
             "--print", "after_move:" + FilePrefix + "%(filepath)s", "--no-quiet", "--no-simulate",
             "--paths", r.OutputDirectory,
@@ -54,24 +55,24 @@ public static class YtDlpArguments
         var fromInfo = r.InfoJsonPath is { } info && File.Exists(info);
         if (engines.TempDirectory is { } temp) a.AddRange(["--paths", "temp:" + temp]);
 
-        var wm = r.PreferNoWatermark ? "[format_note!*=watermark]" : "";
-        var h = r.MaxHeight is { } mh ? $"[height<={mh}]" : "";
+        var wm = r.PreferNoWatermark ? "[format_note!*=?watermark]" : ""; // "?": a format without a note counts as clean
         var lang = string.IsNullOrWhiteSpace(r.AudioLanguage) ? "" : $"[language^={r.AudioLanguage}]";
         switch (r.Kind)
         {
             case DownloadKind.VideoAudio when r.Compatible && r.FormatId is null:
-                // H.264 + AAC straight from the source first; anything else is converted afterwards (YtDlpClient)
-                a.AddRange(["--format", $"bv*{H264}{h}{wm}+ba{Aac}{lang}/bv*{H264}{h}{wm}+ba{Aac}/b{H264}{Aac}{h}{wm}/b{H264}{Aac}{h}"
-                    + $"/bv*{h}{wm}+ba{lang}/bv*{h}{wm}+ba/b{h}{wm}/bv*{h}+ba/b{h}/b"]);
-                a.AddRange(["--merge-output-format", "mp4", "--format-sort", "res,fps,ext:mp4:m4a", "--remux-video", "mp4"]);
+                // the highest H.264 the source has, with AAC if it can be had: a lower one is never taken for the sake of its sound,
+                // which is converted afterwards like everything else that is not compatible (YtDlpClient)
+                a.AddRange(["--format", $"bv*{H264}{wm}+ba{Aac}{lang}/bv*{H264}{wm}+ba{Aac}/bv*{H264}{wm}+ba/b{H264}{wm}/b{H264}"
+                    + $"/bv*{wm}+ba{lang}/bv*{wm}+ba/b{wm}/bv*+ba/b"]);
+                a.AddRange(["--merge-output-format", "mp4", "--format-sort", $"{Resolution(r.MaxHeight)},fps,ext:mp4:m4a", "--remux-video", "mp4"]);
                 break;
             case DownloadKind.VideoAudio:
-                a.AddRange(["--format", r.FormatId is { } id ? $"{id}+ba{lang}/{id}+ba/{id}" : $"bv*{h}{wm}+ba{lang}/bv*{h}{wm}+ba/b{h}{wm}/bv*{h}+ba/b{h}/b"]);
-                AddContainer(a, r.Container);
+                a.AddRange(["--format", r.FormatId is { } id ? $"{id}+ba{lang}/{id}+ba/{id}" : $"bv*{wm}+ba{lang}/bv*{wm}+ba/b{wm}/bv*+ba/b"]);
+                AddContainer(a, r.Container, r.MaxHeight);
                 break;
             case DownloadKind.VideoOnly:
-                a.AddRange(["--format", r.FormatId ?? $"bv{h}{wm}/bv{h}/bv*{h}/bv"]);
-                AddContainer(a, r.Container);
+                a.AddRange(["--format", r.FormatId ?? $"bv{wm}/bv/bv*"]);
+                AddContainer(a, r.Container, r.MaxHeight);
                 break;
             case DownloadKind.AudioOnly:
                 a.AddRange(["--format", r.FormatId ?? $"ba{lang}/ba/b", "--extract-audio", "--audio-format", r.AudioFormat, "--audio-quality", r.AudioQuality]);
@@ -211,13 +212,15 @@ public static class YtDlpArguments
 
     private const string H264 = "[vcodec~='^(avc1|h264)']", Aac = "[acodec~='^(mp4a|aac)']";
 
-    private static void AddContainer(List<string> a, string container)
+    /// <summary>yt-dlp's "res" is the shorter side, so a limit of 1080p also means 1080×1920; with no such size, the next one up.</summary>
+    private static string Resolution(int? max) => max is { } m ? $"res:{m}" : "res";
+
+    private static void AddContainer(List<string> a, string container, int? max)
     {
         var c = container is "mp4" or "mkv" or "webm" or "mov" ? container : "mp4";
         a.AddRange(["--merge-output-format", c]);
-        // highest resolution, then frame rate, then HDR; the container only breaks ties (remuxed below, never re-encoded)
-        if (c == "mp4") a.AddRange(["--format-sort", "res,fps,hdr:12,ext:mp4:m4a"]);
-        if (c == "webm") a.AddRange(["--format-sort", "res,fps,hdr:12,ext:webm:webm"]);
+        // highest resolution, then frame rate, then HDR, then the better codec and sound: the container has no say (remuxed below, never re-encoded)
+        a.AddRange(["--format-sort", Resolution(max) + ",fps,hdr:12" + (c == "webm" ? ",ext:webm:webm" : "")]);
         if (c != "webm") a.AddRange(["--remux-video", c]); // webm cannot hold H.264/AAC; keep the merged file as is
     }
 

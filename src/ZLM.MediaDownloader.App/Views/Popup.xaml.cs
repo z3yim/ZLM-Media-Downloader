@@ -27,15 +27,16 @@ public partial class Popup : Window
         vm.CloseRequested += Dismiss;
         MouseEnter += (_, _) => _hide.Stop();
         MouseLeave += (_, _) => Arm();
-        Closed += (_, _) => { _hide.Stop(); vm.Detach(); if (!_leaving) { _leaving = true; Leaving?.Invoke(); } };
+        Closed += (_, _) => { _hide.Stop(); _leaving = true; vm.Detach(); };
     }
 
     public PopupViewModel Vm { get; }
 
+    /// <summary>The picture ends at the card's round corners.</summary>
+    private void KeepRounded(object sender, SizeChangedEventArgs e) => Card.Clip = new System.Windows.Media.RectangleGeometry(new Rect(e.NewSize), Card.CornerRadius.TopLeft, Card.CornerRadius.TopLeft);
+
     /// <summary>On its way out (fading) or closed.</summary>
     public bool IsLeaving => _leaving;
-    /// <summary>Raised once, when the popup starts to leave or is closed.</summary>
-    public event Action? Leaving;
     public IntPtr Handle => new WindowInteropHelper(this).Handle;
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -44,12 +45,11 @@ public partial class Popup : Window
         SetWindowLongPtr(Handle, GWL_EXSTYLE, GetWindowLongPtr(Handle, GWL_EXSTYLE) | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW);
     }
 
-    /// <summary>The 15 seconds start again; they do not run while the link is read, a download runs or failed, or the mouse is over the popup.</summary>
+    /// <summary>The 15 seconds start again; they do not run while the link is read, a download runs, or the mouse is over the popup. A failure stays until the user acts.</summary>
     private void Arm()
     {
         _hide.Stop();
-        // a failed download stays until the user retries or closes it; a link that could not be read still leaves
-        if (!_leaving && Vm.State is not (PopupState.Working or PopupState.Reading) && !(Vm.State == PopupState.Failed && Vm.Job is not null) && !IsMouseOver) _hide.Start();
+        if (!_leaving && Vm.State is PopupState.Found or PopupState.Done && !IsMouseOver) _hide.Start();
     }
 
     public void Reveal()
@@ -65,8 +65,8 @@ public partial class Popup : Window
     {
         if (_leaving) return;
         _leaving = true;
-        Leaving?.Invoke();
         _hide.Stop();
+        Vm.Detach(); // gone: its link is not read any further
         if (!SystemParameters.ClientAreaAnimation || !IsLoaded) { Close(); return; }
         var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(170));
         fade.Completed += (_, _) => Close();

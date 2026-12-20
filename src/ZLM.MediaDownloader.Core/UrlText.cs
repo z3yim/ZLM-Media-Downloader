@@ -19,6 +19,9 @@ public static partial class UrlText
         return links.Count == 1 && t.StartsWith(links[0], StringComparison.Ordinal) && t.Length - links[0].Length <= 1 ? links[0] : null;
     }
 
+    /// <summary>Engine text for the log: each link cut down to its site.</summary>
+    public static string HideLinks(string text) => UrlRegex().Replace(text, m => Uri.TryCreate(m.Value, UriKind.Absolute, out var u) ? $"{u.Scheme}://{u.Host}/…" : "…");
+
     /// <summary>Every distinct link to a supported platform in a block of text, in order (paste, batch add, the clipboard).</summary>
     public static IReadOnlyList<string> Extract(string? text)
     {

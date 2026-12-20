@@ -12,14 +12,15 @@ namespace ZLM.MediaDownloader.App.ViewModels;
 public enum PopupState { Found, Working, Done, Failed, Reading }
 
 /// <summary>
-/// One desktop popup: a copied link that was read in the background (Download video | Download audio → progress →
+/// One desktop popup: a copied link that is read in the background (Download video | Download audio → progress →
 /// Open file | Open folder), or a download that ended while the window was out of sight. It acts only on its own link.
 /// </summary>
-public sealed partial class PopupViewModel : ObservableObject
+public sealed partial class PopupViewModel : FailureHost
 {
+    private readonly CancellationTokenSource _gone = new();
     private MediaInfo? _info;
 
-    /// <summary>A copied link, shown at once while it is read in the background (<see cref="Fill"/> or <see cref="Fail"/>).</summary>
+    /// <summary>A copied link, shown at once; <see cref="ReadAsync"/> fills it in.</summary>
     public PopupViewModel(string url)
     {
         Url = url;
@@ -27,29 +28,10 @@ public sealed partial class PopupViewModel : ObservableObject
         Title = Loc.T("ui.reading");
         Facts = Parts(Platform.ById(PlatformId).Name);
         State = PopupState.Reading;
+        Loc.Changed += Reword;
     }
 
-    /// <summary>The copied link has been read: ready to download.</summary>
-    public void Fill(MediaInfo info)
-    {
-        _info = info;
-        var f = ScreenViewModel.Facts(info, Url);
-        Title = f.Title;
-        ThumbnailUrl = f.ThumbnailUrl;
-        Facts = Parts(Platform.ById(f.PlatformId).Name, f.ResolutionText, f.FpsText, f.SizeText);
-        Note = f.CompatNote;
-        State = PopupState.Found;
-    }
-
-    /// <summary>The copied link could not be read.</summary>
-    public void Fail(string text)
-    {
-        Title = Url;
-        ErrorText = text;
-        State = PopupState.Failed;
-    }
-
-    /// <summary>A download that finished or failed while nobody was looking.</summary>
+    /// <summary>A download that is running or ended while nobody was looking.</summary>
     public PopupViewModel(DownloadJob job)
     {
         Url = job.Request.Url;
@@ -59,6 +41,7 @@ public sealed partial class PopupViewModel : ObservableObject
         State = PopupState.Working;
         Facts = Parts(Platform.ById(PlatformId).Name);
         Job = job;
+        Loc.Changed += Reword;
     }
 
     public string Url { get; }
@@ -69,6 +52,8 @@ public sealed partial class PopupViewModel : ObservableObject
 
     public event Action? CloseRequested;
     public event Action<PopupViewModel>? OpenRequested;
+    /// <summary>The link was read, or could not be read (<see cref="FailureHost.Failure"/>).</summary>
+    public event Action<PopupViewModel>? LinkRead;
 
     [ObservableProperty] public partial PopupState State { get; set; }
     [ObservableProperty] public partial DownloadJob? Job { get; set; }
@@ -79,7 +64,8 @@ public sealed partial class PopupViewModel : ObservableObject
     [ObservableProperty] public partial bool Indeterminate { get; set; }
     [ObservableProperty] public partial IReadOnlyList<string> Details { get; set; } = [];
     [ObservableProperty] public partial string? SavedName { get; set; }
-    [ObservableProperty] public partial string? ErrorText { get; set; }
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(VideoCommand))] public partial bool HasVideo { get; set; } = true;
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AudioCommand))] public partial bool HasAudio { get; set; } = true;
 
     public MediaInfo? Info => _info;
 
@@ -88,6 +74,47 @@ public sealed partial class PopupViewModel : ObservableObject
     partial void OnStateChanged(PopupState value) => OnPropertyChanged(nameof(IsReading));
 
     private static string[] Parts(params string?[] parts) => parts.Where(p => !string.IsNullOrEmpty(p)).Select(p => p!).ToArray();
+
+    /// <summary>Reads the link; stops when the popup goes away.</summary>
+    public async Task ReadAsync(string? browser = null)
+    {
+        Failure = null;
+        Title = Loc.T("ui.reading");
+        State = PopupState.Reading;
+        try
+        {
+            _info = await LinkReader.ReadAsync(Url, _gone.Token, browser);
+            var f = ScreenViewModel.Facts(_info, Url);
+            Title = f.Title;
+            ThumbnailUrl = f.ThumbnailUrl;
+            Facts = Parts(Platform.ById(f.PlatformId).Name, f.ResolutionText, f.FpsText, f.SizeText);
+            HasVideo = f.HasVideo; HasAudio = f.HasAudio;
+            Note = f.HasVideo && f.HasAudio ? f.CompatNote : f.Note;
+            State = PopupState.Found;
+        }
+        catch (OperationCanceledException) { return; }
+        catch (AnalyzeException e) { Fail(new Failure(FailStage.Read, e.Code, e.Message)); }
+        LinkRead?.Invoke(this);
+    }
+
+    private void Fail(Failure f)
+    {
+        if (_info is null && Job is null) Title = Url;
+        Failure = f;
+        State = PopupState.Failed;
+    }
+
+    protected override string? FailedUrl => Url;
+
+    /// <summary>Retry: the download again as it was asked for, or only the reading of the link.</summary>
+    protected override Task AgainAsync(string? browser)
+    {
+        if (State != PopupState.Failed) return Task.CompletedTask;
+        if (Job is not { IsFinished: true } old) return ReadAsync(browser);
+        Failure = null;
+        Job = ScreenViewModel.Requeue(old, browser);
+        return Task.CompletedTask;
+    }
 
     partial void OnJobChanged(DownloadJob? oldValue, DownloadJob? newValue)
     {
@@ -99,8 +126,13 @@ public sealed partial class PopupViewModel : ObservableObject
     private void OnJobProperty(object? sender, PropertyChangedEventArgs e) =>
         Application.Current.Dispatcher.BeginInvoke(Describe); // progress arrives on the engine's thread
 
-    /// <summary>Stops following the download (the popup is gone; the download itself goes on).</summary>
-    public void Detach() { if (Job is { } j) j.PropertyChanged -= OnJobProperty; }
+    /// <summary>The popup is gone: the link is not read any further; a running download goes on.</summary>
+    public void Detach()
+    {
+        Loc.Changed -= Reword;
+        _gone.Cancel();
+        if (Job is { } j) j.PropertyChanged -= OnJobProperty;
+    }
 
     private void Describe()
     {
@@ -109,7 +141,7 @@ public sealed partial class PopupViewModel : ObservableObject
         Percent = p.Percent;
         PercentText = p.PercentText;
         StageText = p.StageText;
-        Indeterminate = p.IsProcessing || j.Status == JobStatus.Queued;
+        Indeterminate = p.IsProcessing || j.Waiting || j.Status == JobStatus.Queued;
         Details = Parts(p.BytesText, p.SpeedText, p.EtaText);
         switch (j.Status)
         {
@@ -118,8 +150,7 @@ public sealed partial class PopupViewModel : ObservableObject
                 State = PopupState.Done;
                 break;
             case JobStatus.Failed:
-                ErrorText = Ui.ErrorText(j.Error, j.ErrorText);
-                State = PopupState.Failed;
+                if (State != PopupState.Failed) Fail(new Failure(j.FailedAt, j.Error, j.ErrorText));
                 break;
             case JobStatus.Cancelled when _info is not null: // the two buttons come back
                 Note = Loc.T("ui.cancelled");
@@ -127,8 +158,7 @@ public sealed partial class PopupViewModel : ObservableObject
                 Job = null;
                 break;
             case JobStatus.Cancelled:
-                ErrorText = Loc.T("ui.cancelled");
-                State = PopupState.Failed;
+                if (State != PopupState.Failed) Fail(new Failure(FailStage.Start, ErrorCode.Cancelled));
                 break;
             default:
                 State = PopupState.Working;
@@ -136,26 +166,18 @@ public sealed partial class PopupViewModel : ObservableObject
         }
     }
 
-    [RelayCommand] private void Video() => Start(audio: false);
-    [RelayCommand] private void Audio() => Start(audio: true);
+    [RelayCommand(CanExecute = nameof(HasVideo))] private void Video() => Start(audio: false);
+    [RelayCommand(CanExecute = nameof(HasAudio))] private void Audio() => Start(audio: true);
 
     private void Start(bool audio)
     {
         if (_info is null || State != PopupState.Found) return;
         Note = null;
-        try { Job = ScreenViewModel.Enqueue(_info, Url, audio, null); } // in the background; the window stays closed
-        catch (ArgumentException e) { ErrorText = e.Message; State = PopupState.Failed; }
+        try { Job = ScreenViewModel.Enqueue(_info, Url, audio); } // in the background; the window stays closed
+        catch (ArgumentException e) { Fail(new Failure(FailStage.Start, ErrorCode.Unknown, e.Message)); }
     }
 
     [RelayCommand] private void Cancel() { if (Job is { } j) Services.Queue.Cancel(j); }
-
-    [RelayCommand]
-    private void Retry()
-    {
-        if (Job is not { IsFinished: true } old || State != PopupState.Failed) return; // one retry per failure: no second download
-        try { Job = ScreenViewModel.Requeue(old); }
-        catch (ArgumentException e) { ErrorText = e.Message; }
-    }
 
     [RelayCommand]
     private void OpenFile()

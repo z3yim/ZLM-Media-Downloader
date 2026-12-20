@@ -41,7 +41,7 @@ public class YtDlpArgumentsTests
     {
         var a = YtDlpArguments.ForDownload(Req() with { Compatible = true, MaxHeight = 1080 }, Eng);
         var f = After(a, "--format");
-        Assert.StartsWith("bv*[vcodec~='^(avc1|h264)'][height<=1080]", f);
+        Assert.StartsWith("bv*[vcodec~='^(avc1|h264)']", f);
         Assert.Contains("+ba[acodec~='^(mp4a|aac)']", f);
         Assert.EndsWith("/b", f); // still downloads when the site offers no H.264; the file is converted afterwards
         Assert.Equal("mp4", After(a, "--merge-output-format"));
@@ -81,7 +81,7 @@ public class YtDlpArgumentsTests
     public void Tiktok_prefers_unwatermarked_with_fallback()
     {
         var f = After(YtDlpArguments.ForDownload(Req() with { MaxHeight = 1080 }, Eng), "--format");
-        Assert.StartsWith("bv*[height<=1080][format_note!*=watermark]+ba", f);
+        Assert.StartsWith("bv*[format_note!*=?watermark]+ba", f);
         Assert.EndsWith("/b", f); // still downloads when only the watermarked copy exists
     }
 
@@ -144,5 +144,12 @@ public class YtDlpArgumentsTests
         var a = YtDlpArguments.ForDownload(Req(), Eng).ToList();
         var sleeps = a.Select((v, i) => (v, i)).Where(x => x.v == "--retry-sleep").Select(x => a[x.i + 1]).ToList();
         Assert.Equal(["http:exp=1:30", "fragment:exp=1:30"], sleeps);
+    }
+
+    [Fact]
+    public void A_robot_check_is_never_asked_around() // no other YouTube client is named, when reading or downloading
+    {
+        Assert.DoesNotContain("--extractor-args", YtDlpArguments.ForAnalyze("https://www.youtube.com/watch?v=aqz-KE-bpKQ", Eng));
+        Assert.DoesNotContain("--extractor-args", YtDlpArguments.ForDownload(Req(), Eng));
     }
 }

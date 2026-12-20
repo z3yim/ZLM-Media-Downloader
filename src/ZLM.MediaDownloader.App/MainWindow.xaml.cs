@@ -3,31 +3,26 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Shell;
 using ZLM.MediaDownloader.App.ViewModels;
-using ZLM.MediaDownloader.App.Views.Designs;
+using ZLM.MediaDownloader.App.Views;
 
 namespace ZLM.MediaDownloader.App;
 
 public partial class MainWindow : Window
 {
-    private string? _design;
     private WindowState _restore = WindowState.Normal;
     private bool _inTray;
 
     public MainWindow()
     {
         InitializeComponent();
+        // a small screen, or a large Windows scale: it opens within what is free
+        Width = Math.Min(Width, SystemParameters.WorkArea.Width);
+        Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         TaskbarItemInfo = new TaskbarItemInfo();
-        SourceInitialized += (_, _) =>
-        {
-            // let the window's backdrop (Mica) show where a design leaves the background open
-            if (HwndSource.FromHwnd(new WindowInteropHelper(this).Handle) is { CompositionTarget: { } t }) t.BackgroundColor = Colors.Transparent;
-            Theme.ApplyTitleBar(this);
-        };
-        Theme.Changed += ShowDesign;
+        SourceInitialized += (_, _) => Theme.ApplyTitleBar(this);
         StateChanged += (_, _) =>
         {
             Root.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0); // a maximised window spills past the screen edge
@@ -36,7 +31,7 @@ public partial class MainWindow : Window
         };
         DataContextChanged += (_, _) =>
         {
-            ShowDesign();
+            ShowView();
             Vm.Screen.PropertyChanged += (_, e) => { if (e.PropertyName is nameof(ScreenViewModel.Percent) or nameof(ScreenViewModel.State)) ShowProgress(); };
         };
         PreviewKeyDown += OnKeys;
@@ -44,14 +39,8 @@ public partial class MainWindow : Window
 
     private MainViewModel Vm => (MainViewModel)DataContext;
 
-    /// <summary>Builds the active design's view, and only that one. Downloads and the screen's state live in the view model, so nothing stops.</summary>
-    private void ShowDesign()
-    {
-        if (_inTray) { _design = null; return; } // built when the window comes back
-        if (_design == Theme.Design && Host.Content is not null) return;
-        _design = Theme.Design;
-        Host.Content = Designs.Create(_design);
-    }
+    /// <summary>The screen's view, built when the window is there to show it. Downloads and the screen's state live in the view model, so nothing stops without it.</summary>
+    private void ShowView() { if (!_inTray) Host.Content ??= new HomeView(); }
 
     private void ShowProgress()
     {
@@ -60,7 +49,7 @@ public partial class MainWindow : Window
         TaskbarItemInfo.ProgressValue = s.Percent / 100;
     }
 
-    /// <summary>Next to the clock: off the taskbar, and the design's pictures and effects are let go. The screen's state and downloads stay.</summary>
+    /// <summary>Next to the clock: off the taskbar, and the pictures are let go. The screen's state and downloads stay.</summary>
     public bool InTray => _inTray;
 
     public void ToTray()
@@ -68,8 +57,7 @@ public partial class MainWindow : Window
         _inTray = true;
         Hide();
         Host.Content = null;
-        _design = null;
-        // the dropped design (pictures, effects) is freed now and its pages handed back to Windows, so the app waits
+        // the dropped view (pictures) is freed now and its pages handed back to Windows, so the app waits
         // next to the clock with little memory; it all comes back when the window does
         Dispatcher.BeginInvoke(() =>
         {
@@ -84,7 +72,7 @@ public partial class MainWindow : Window
 
     public void Bring()
     {
-        if (_inTray) { _inTray = false; ShowDesign(); }
+        if (_inTray) { _inTray = false; ShowView(); }
         Show();
         if (WindowState == WindowState.Minimized) WindowState = _restore;
         Activate();

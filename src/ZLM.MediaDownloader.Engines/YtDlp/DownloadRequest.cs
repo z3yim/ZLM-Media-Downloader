@@ -35,6 +35,8 @@ public sealed record DownloadRequest
     public int? ForceIpVersion { get; init; }                // 4 or 6
     /// <summary>Browser to read cookies from. Only set after the user explicitly agreed for this download.</summary>
     public string? CookiesFromBrowser { get; init; }
+    /// <summary>The alternative engine that read the link (<see cref="MediaInfo.Engine"/>); null = yt-dlp.</summary>
+    public string? Engine { get; init; }
     public string? VideoPassword { get; init; }
     /// <summary>e.g. "*00:01:00-00:02:30" — download only a section.</summary>
     public string? Section { get; init; }

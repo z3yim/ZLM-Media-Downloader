@@ -3,10 +3,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:ZLM.MediaDownloader.App"
         xmlns:v="clr-namespace:ZLM.MediaDownloader.App.Views"
-        Title="ZLM Media Downloader" Width="1040" Height="700" MinWidth="780" MinHeight="560"
-        Icon="zlm.ico" Background="Transparent" FontSize="14" WindowStartupLocation="CenterScreen"
+        Title="ZLM Media Downloader" Width="1040" Height="700" MinWidth="640" MinHeight="420"
+        Icon="zlm.ico" Background="{DynamicResource Bg}" FontFamily="{DynamicResource UiFont}" FontSize="{DynamicResource FsBody}" WindowStartupLocation="CenterScreen"
         AutomationProperties.AutomationId="MainWindow">
-  <!-- Windows draws the frame, the caption buttons and Snap layouts; the active design draws everything else. -->
+  <!-- Windows draws the frame, the caption buttons and Snap layouts; the app draws everything else. -->
   <WindowChrome.WindowChrome>
     <WindowChrome CaptionHeight="48" GlassFrameThickness="-1" UseAeroCaptionButtons="True" ResizeBorderThickness="6" CornerRadius="0"/>
   </WindowChrome.WindowChrome>
@@ -21,8 +21,8 @@
       <Rectangle Fill="{DynamicResource Bg}"/>
       <StackPanel MaxWidth="440" VerticalAlignment="Center" Margin="32">
         <Image Source="{StaticResource Logo.zlm}" Width="56" Height="56"/>
-        <TextBlock Text="{l:T first.welcome}" FontSize="22" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" Margin="0,18,0,8"/>
-        <TextBlock Text="{l:T first.note}" Style="{StaticResource MutedText}" FontSize="13" TextAlignment="Center"/>
+        <TextBlock Text="{l:T first.welcome}" FontSize="{DynamicResource FsDisplay}" FontWeight="Bold" TextAlignment="Center" TextWrapping="Wrap" Margin="0,18,0,8"/>
+        <TextBlock Text="{l:T first.note}" Style="{StaticResource MutedText}" TextAlignment="Center"/>
         <ProgressBar Height="4" Margin="0,22,0,10" Value="{Binding Engines.Progress}" IsIndeterminate="{Binding Engines.Busy, Converter={StaticResource Not}}"/>
         <TextBlock Text="{Binding Engines.Status}" TextAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="SetupStatus"/>
         <Button Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" Margin="0,16,0,0" Content="{l:T ui.retry}" Command="{Binding Engines.RepairCommand}"

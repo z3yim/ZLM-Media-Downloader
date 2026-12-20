@@ -1,7 +1,7 @@
 {
   "standard": "ZLM-LEGAL-1",
   "app": "ZLM Media Downloader",
-  "reviewed": "2026-12-15",
+  "reviewed": "2026-12-20",
   "components": [
     {
       "name": ".NET runtime and Windows Desktop (WPF) runtime: MIT-licensed files",
@@ -65,39 +65,55 @@
       "commercial": "allowed",
       "personal": "allowed",
       "origin": "official",
-      "notes": "This is the only NuGet package in obj/project.assets.json of the app. Its nuspec has license expression MIT. Origin License.md says 'Copyright (c) .NET Foundation and Contributors'. Obligation: keep the notice (THIRD-PARTY-NOTICES.txt does). The package's own ThirdPartyNotices.txt is not reproduced; check whether any notice in it applies to the compiled DLL."
+      "notes": "Its nuspec has license expression MIT. Origin License.md says 'Copyright (c) .NET Foundation and Contributors'. Obligation: keep the notice (THIRD-PARTY-NOTICES.txt does). The package's own ThirdPartyNotices.txt is not reproduced; check whether any notice in it applies to the compiled DLL."
     },
     {
-      "name": "Readex Pro font (Light, Regular, Medium, SemiBold static instances)",
-      "version": "1.205",
-      "kind": "font",
-      "license": "OFL-1.1",
-      "source": "https://github.com/ThomasJockin/readexpro/blob/master/OFL.txt",
-      "author": "Thomas Jockin and Nadine Chahine (The Readex Pro Project Authors)",
-      "copyright": "Copyright 2018 The Readex Pro Project Authors (https://github.com/ThomasJockin/readexpro), with Reserved Font Name “RevReading Lexend”.",
-      "license_url": "https://github.com/ThomasJockin/readexpro/blob/master/OFL.txt",
+      "name": "Microsoft.Web.WebView2 (Core and WPF controls, WebView2Loader.dll)",
+      "version": "1.0.4370.26",
+      "kind": "library",
+      "license": "BSD-3-Clause",
+      "source": "https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4370.26",
+      "author": "Microsoft Corporation",
+      "copyright": "Copyright (C) Microsoft Corporation. All rights reserved.",
+      "license_url": "https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4370.26/License",
       "shipped": "bundled",
       "redistribution": "allowed",
       "commercial": "allowed",
       "personal": "allowed",
       "origin": "official",
-      "notes": "Embedded as WPF resources. licenses\\OFL-ReadexPro.txt ships next to the exe. Origin OFL.txt says 'Copyright 2018 The Readex Pro Project Authors ... with Reserved Font Name \"RevReading Lexend\"'. THIRD-PARTY-NOTICES.txt says ZLM generated the static weights from the variable font, which makes them a Modified Version under the OFL. That is allowed, and keeping the name 'Readex Pro' is allowed because only 'RevReading Lexend' is reserved. Conditions: keep the copyright and OFL text, do not sell the fonts by themselves, release modified fonts only under the OFL."
+      "notes": "LICENSE.txt and NOTICE.txt of the package ship as licenses\\WEBVIEW2-LICENSE.txt and WEBVIEW2-NOTICE.txt (read in the package 2026-12-20). Used only by the sign-in window. The WebView2 Runtime itself is part of Windows 11 and is neither bundled nor downloaded. Microsoft's name is not used to endorse the app."
     },
     {
-      "name": "IBM Plex Sans Arabic font (Regular, Medium, SemiBold)",
-      "version": "1.101",
+      "name": "Alexandria (interface font, variable TTF)",
+      "version": "5.100",
       "kind": "font",
       "license": "OFL-1.1",
-      "source": "https://github.com/IBM/plex/blob/master/LICENSE.txt",
-      "author": "IBM Corp.",
-      "copyright": "Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"",
-      "license_url": "https://github.com/IBM/plex/blob/@ibm/plex-sans-arabic@1.1.0/packages/plex-sans-arabic/LICENSE.txt",
+      "source": "https://github.com/google/fonts/tree/main/ofl/alexandria",
+      "author": "The Alexandria Project Authors (Mohamed Gaber, Julieta Ulanovsky)",
+      "copyright": "Copyright 2022 The Alexandria Project Authors (https://github.com/Gue3bara/Alexandria)",
+      "license_url": "https://openfontlicense.org/open-font-license-official-text/",
       "shipped": "bundled",
       "redistribution": "allowed",
       "commercial": "allowed",
       "personal": "allowed",
       "origin": "official",
-      "notes": "Embedded as WPF resources. licenses\\OFL-IBMPlexSansArabic.txt ships next to the exe. Origin LICENSE.txt says 'Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"'. The fonts may keep the name 'IBM Plex Sans Arabic' only if they are unmodified. Nothing in the repo says they were modified, but they were not compared byte for byte with the IBM release. If they were ever subset or converted, the family must be renamed. Conditions: keep the copyright and OFL text, do not sell the fonts by themselves."
+      "notes": "Unmodified (SHA-256 db8ae03b62d55a65aa4e04307878df8c00d6e5388e4800635cbe0e22b6411b64), no Reserved Font Name. Embedded as a WPF resource and installed as zlm-ui.ttf for the setup and uninstall windows, loaded for the process only; never installed in Windows. licenses\\OFL-Alexandria.txt ships with the app."
+    },
+    {
+      "name": "JetBrains Mono (font for figures, variable TTF)",
+      "version": "2.211",
+      "kind": "font",
+      "license": "OFL-1.1",
+      "source": "https://github.com/google/fonts/tree/main/ofl/jetbrainsmono",
+      "author": "The JetBrains Mono Project Authors",
+      "copyright": "Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)",
+      "license_url": "https://openfontlicense.org/open-font-license-official-text/",
+      "shipped": "bundled",
+      "redistribution": "allowed",
+      "commercial": "allowed",
+      "personal": "allowed",
+      "origin": "official",
+      "notes": "Unmodified (SHA-256 48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda), no Reserved Font Name. Embedded as a WPF resource. licenses\\OFL-JetBrainsMono.txt ships with the app."
     },
     {
       "name": "Platform logos of YouTube, TikTok, Facebook and Instagram (removed 2026-12-15; the app shows the site names with ZLM Software's own icons)",
@@ -111,11 +127,11 @@
       "shipped": "not-distributed",
       "redistribution": "not-allowed",
       "commercial": "not-allowed",
-      "notes": "Owner decision 2026-12-15: replace logos whose right of use cannot be proven with the site names as text. Brand terms read 2026-12-15. YouTube (developers.google.com/youtube/terms/branding-guidelines, api-services-terms-of-service): logo use is licensed only to YouTube API Clients under the API Terms; 'Never display a YouTube trademark on a site or app that violates' (the terms). TikTok (developers.tiktok.com/doc/getting-started-design-guidelines): 'must not use TikTok logos, icons, symbols, or designs without prior written permission'. Facebook (meta.com/brand/resources/facebook/logo/): assets 'may only be used as provided in these guidelines or with Meta's permission'; the guidelines cover linking to your Facebook presence, not a downloader. Instagram (meta.com/brand/resources/instagram/instagram-brand/): apps may only say they are 'for Instagram' in text; same Meta permission clause. None grants this use, so the Simple Icons path data was deleted from Themes\\Brand.xaml (backup in ZLM Software Security\\backups\\legal-standard-2026-12-15\\ZLM Media Downloader\\round-3) and the README badges no longer use shields.io logos. The names remain as plain text (nominative use: to say which sites the app works with). No third-party marks are bundled. Not legal advice; a lawyer may confirm nominative use of the names. Since 1.1.5 (2026-12-15) each name is shown next to an original ZLM icon (see \"ZLM site icons\"); still no third-party mark is shown or bundled."
+      "notes": "Owner decision 2026-12-15: replace logos whose right of use cannot be proven with the site names as text. Brand terms read 2026-12-15. YouTube (developers.google.com/youtube/terms/branding-guidelines, api-services-terms-of-service): logo use is licensed only to YouTube API Clients under the API Terms; 'Never display a YouTube trademark on a site or app that violates' (the terms). TikTok (developers.tiktok.com/doc/getting-started-design-guidelines): 'must not use TikTok logos, icons, symbols, or designs without prior written permission'. Facebook (meta.com/brand/resources/facebook/logo/): assets 'may only be used as provided in these guidelines or with Meta's permission'; the guidelines cover linking to your Facebook presence, not a downloader. Instagram (meta.com/brand/resources/instagram/instagram-brand/): apps may only say they are 'for Instagram' in text; same Meta permission clause. None grants this use, so the Simple Icons path data was deleted from Themes\\Brand.xaml (backup in ZLM Software Security\\backups\\legal-standard-2026-12-15\\ZLM Media Downloader\\round-3) and the README badges no longer use shields.io logos. The names remain as plain text (nominative use: to say which sites the app works with). No third-party marks are bundled. Not legal advice; a lawyer may confirm nominative use of the names. Since 1.1.5 (2026-12-15) each name is shown next to an original ZLM icon (see \"ZLM site icons\"); still no third-party mark is shown or bundled. Reviewed again 2026-12-20 at the owner's request (\"use the official icons if it is allowed; do not refuse without a clear legal reason\"), reading each owner's current rules. Result: not allowed for this app, for a written reason on each platform. (1) YouTube, branding guidelines (last updated 2026-12-15) and Terms of Service: the logos belong to apps built on the YouTube API and follow its terms; a YouTube trademark may never be displayed on an app that violates the YouTube Terms of Service, and those terms forbid downloading content except where the Service or YouTube's written permission allows it. The app uses no YouTube API and downloads videos. (2) TikTok, brand and design guidelines (last updated 2026-12-16): no TikTok logo, icon, symbol or design without prior written permission, and no redrawing or recolouring; the app has no such permission. (3) Facebook, logo guidelines and Meta Terms: Meta's marks may be used only as the guidelines expressly permit or with written permission, and not for anything inconsistent with Meta's Terms, which forbid collecting data from its products by automated means without permission; the guidelines describe pointing to your own presence on Facebook, not naming a site a downloader supports. (4) Instagram, brand guidelines: the same Meta clauses, and an app that works with Instagram may only say so in words (\"for Instagram\"), not with a logo in place of the word. Being free, independent and without a claim of partnership does not change any of these conditions. The names as words stay in use (descriptive use). What would change the result: written permission from the platform; the owner may ask for it, nothing has been asked. This is a reading of published terms, not legal advice."
     },
     {
       "name": "ZLM site icons (screen, phone with a swipe, people, photo) for the four supported sites",
-      "version": "1.1.5",
+      "version": "1.1.7",
       "kind": "asset",
       "license": "MIT",
       "source": "https://github.com/z3yim/ZLM-Media-Downloader/blob/main/src/ZLM.MediaDownloader.App/Themes/Brand.xaml",
@@ -125,7 +141,7 @@
       "shipped": "bundled",
       "redistribution": "allowed",
       "commercial": "allowed",
-      "notes": "Original designs by ZLM Software, owner decision 2026-12-15: four line drawings on the app's 24-unit icon grid (Themes/Brand.xaml Site.youtube, Site.tiktok, Site.facebook, Site.instagram), drawn by Shell/SiteIcon.cs on tiles in ZLM colours set in Shell/Theme.cs (#1F68A8, #6446C8, #1B7350, #8F5300 light; #82BDF2, #B9A6FF, #72D7A9, #F2BF63 dark). They are not traced from, and do not imitate, the YouTube, TikTok, Facebook or Instagram logos, and they do not use those sites' brand colours. No third-party icon set or font glyph is used. Released with the app's source under its MIT licence."
+      "notes": "Original designs by ZLM Software (first set 2026-12-15, redrawn in two tones for 1.1.7 on 2026-12-20 after the official logos were reviewed again and found not allowed): a wide player screen with a timeline, a phone with a swipe, three people and a photo, on the app's 24-unit icon grid (Themes/Brand.xaml Site.<id> and Site.<id>.Back), drawn by Shell/SiteIcon.cs on tiles in ZLM colours set in Shell/Theme.cs (#A8432F, #0C6C65, #1F5FA8, #93397E light; #F0A08E, #6FD0C4, #8DBDF3, #E3A0D2 dark). They are not traced from, and do not imitate, the YouTube, TikTok, Facebook or Instagram logos: no play sign in a rounded frame, no musical note, no letter f, no thumb, no camera outline. Each icon has one muted colour that is none of the sites' brand colours and no gradient or colour pair of theirs. The site's name stands next to the icon or in the link beside it. The app says it is independent of the platforms (TERMS_OF_USE). No third-party icon set or font glyph is used. Released with the app's source under its MIT licence."
     },
     {
       "name": "yt-dlp (yt-dlp.exe, Windows release; stable, nightly or a pinned tag)",
