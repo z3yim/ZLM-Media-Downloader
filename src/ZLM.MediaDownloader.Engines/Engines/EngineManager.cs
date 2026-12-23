@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO.Compression;
 using System.Net.Http.Json;
 using System.Runtime.InteropServices;
@@ -53,6 +54,8 @@ public sealed class EngineManager(AppPaths paths, HttpClient http)
     private string PreviousDir(EngineId id) => Path.Combine(paths.Engines, Name(id), "previous");
     /// <summary>SHA-256 of a release that proved faulty here and was rolled back: not installed again.</summary>
     private string RejectedFile(EngineId id) => Path.Combine(paths.Engines, Name(id), "rejected.txt");
+    /// <summary>The newest FFmpeg release accepted here, beside current and previous: neither a rollback nor a lost folder lowers it.</summary>
+    private string AcceptedFile(EngineId id) => Path.Combine(paths.Engines, Name(id), "accepted.json");
     /// <summary>Sites the current release has read successfully, one host per line.</summary>
     private string ProvenFile(EngineId id) => Path.Combine(CurrentDir(id), "proven.txt");
     /// <summary>Raised after an automatic rollback, with the engine and the rejected release tag.</summary>
@@ -200,7 +203,7 @@ public sealed class EngineManager(AppPaths paths, HttpClient http)
             try { latest = await GetLatestAsync(id, ct).ConfigureAwait(false); }
             catch (Exception e) when (e is HttpRequestException or InvalidOperationException or TaskCanceledException or JsonException) { error = e.Message; }
         }
-        if (latest is not null && IsRejected(id, latest.Sha256)) latest = null; // it failed here before: wait for the next release
+        if (latest is not null && (IsRejected(id, latest.Sha256) || IsOlder(id, latest))) latest = null; // failed here before, or a step back: wait for the next release
         return new EngineStatus(id, GetInstalled(id), latest, HasPrevious(id), $"github.com/{Repo(id)}", error);
     }
 
@@ -208,6 +211,8 @@ public sealed class EngineManager(AppPaths paths, HttpClient http)
     public async Task<InstalledEngine> InstallAsync(EngineId id, IProgress<double>? progress, CancellationToken ct)
     {
         var rel = await GetLatestAsync(id, ct).ConfigureAwait(false);
+        if (IsOlder(id, rel))
+            throw new InvalidDataException($"{rel.AssetName} of {rel.Published:yyyy-MM-dd} is older than the one already accepted here; it was not downloaded.");
         var work = Path.Combine(paths.Temp, $"engine-{Name(id)}-{Guid.NewGuid():N}");
         var staging = Path.Combine(work, "staging");
         Directory.CreateDirectory(staging);
@@ -231,6 +236,8 @@ public sealed class EngineManager(AppPaths paths, HttpClient http)
 
             await SelfTestAsync(id, staging, ct).ConfigureAwait(false);
             var version = await ReadVersionAsync(id, staging, ct).ConfigureAwait(false);
+            if (BuildDate(version) is { } built && BuildDate(Floor(id)?.Version) is { } floor && built < floor)
+                throw new InvalidDataException($"{Name(id)} {version} was built before the one already accepted here. The file was discarded.");
             var installed = new InstalledEngine(rel.Tag, rel.AssetName, rel.Sha256, rel.Published, version);
             File.WriteAllText(Path.Combine(staging, "release.json"), JsonSerializer.Serialize(installed));
 
@@ -248,6 +255,7 @@ public sealed class EngineManager(AppPaths paths, HttpClient http)
             else if (Directory.Exists(cur)) Directory.Delete(cur, true);
             try { await MoveAsync(staging, cur, ct).ConfigureAwait(false); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Recover(); throw; } // the old one goes back
+            Accept(id, installed);
             return installed;
         }
         catch (IOException e)
@@ -273,6 +281,37 @@ public sealed class EngineManager(AppPaths paths, HttpClient http)
             catch (UnauthorizedAccessException) when (i < 20) { await Task.Delay(500, ct).ConfigureAwait(false); }
         }
     }
+
+    /// <summary>
+    /// FFmpeg comes from the moving "latest" tag and is checked only against the hash that same release publishes, so a date
+    /// is the one guard against being sent back to an older build. yt-dlp (signed, may be pinned) and Deno (signed) are not held to it.
+    /// </summary>
+    private InstalledEngine? Floor(EngineId id)
+    {
+        if (id != EngineId.FFmpeg) return null;
+        try { if (File.Exists(AcceptedFile(id))) return JsonSerializer.Deserialize<InstalledEngine>(File.ReadAllText(AcceptedFile(id))); }
+        catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException) { }
+        return GetInstalled(id); // installed before this record existed
+    }
+
+    /// <summary>Published before the newest release accepted here. The same release again (a repair) is not older.</summary>
+    private bool IsOlder(EngineId id, ReleaseInfo rel) => Floor(id) is { } f && rel.Published < f.Published;
+
+    private void Accept(EngineId id, InstalledEngine installed)
+    {
+        if (id != EngineId.FFmpeg || Floor(id) is { } f && f.Published > installed.Published) return;
+        try
+        {
+            var tmp = AcceptedFile(id) + ".tmp";
+            File.WriteAllText(tmp, JsonSerializer.Serialize(installed));
+            File.Move(tmp, AcceptedFile(id), true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // the installed copy still counts as the floor
+    }
+
+    /// <summary>The build date at the end of an FFmpeg-Builds version ("N-130574-gcd228d5f72-20261222"); null when it has none, which blocks nothing.</summary>
+    public static DateOnly? BuildDate(string? version) =>
+        version is { Length: >= 8 } v && DateOnly.TryParseExact(v[^8..], "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : null;
 
     private bool IsRejected(EngineId id, string sha) =>
         File.Exists(RejectedFile(id)) && string.Equals(File.ReadAllText(RejectedFile(id)).Trim(), sha, StringComparison.OrdinalIgnoreCase);

@@ -67,6 +67,20 @@ public static class ThumbLoader
         finally { Fetching.Remove(u.AbsoluteUri); }
     }
 
+    private static (string Proxy, HttpClient Client)? _viaProxy;
+
+    /// <summary>The proxy set for downloads also carries the pictures, from the moment it is changed (UI thread).</summary>
+    private static HttpClient Client()
+    {
+        var proxy = Services.S.Proxy;
+        if (string.IsNullOrWhiteSpace(proxy)) return Services.Http;
+        // shortcut: a client left behind by a proxy change is not disposed (requests may still use it); proxies change rarely
+        if (_viaProxy is not { } c || c.Proxy != proxy) _viaProxy = c = (proxy, ProxyHttp.Create(proxy, TimeSpan.FromSeconds(30)));
+        return c.Client;
+    }
+
+    private const long Largest = 15_000_000;
+
     private static async Task<string> FetchAsync(Uri u)
     {
         var dir = Path.Combine(Services.Paths.Cache, "thumbs");
@@ -78,10 +92,9 @@ public static class ThumbLoader
             using var req = new HttpRequestMessage(HttpMethod.Get, u);
             req.Headers.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
             req.Headers.Accept.ParseAdd("image/jpeg, image/png;q=0.9, image/*;q=0.5");
-            using var res = await Services.Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, cts.Token);
+            using var res = await Client().SendAsync(req, HttpCompletionOption.ResponseHeadersRead, cts.Token);
             res.EnsureSuccessStatusCode();
-            if (res.Content.Headers.ContentLength > 15_000_000) throw new InvalidOperationException("thumbnail too large");
-            var bytes = await res.Content.ReadAsByteArrayAsync(cts.Token);
+            var bytes = await ProxyHttp.ReadCappedAsync(res.Content, Largest, cts.Token); // stops at the limit, told the length or not
             var tmp = file + ".tmp";
             await File.WriteAllBytesAsync(tmp, bytes, cts.Token);
             File.Move(tmp, file, true);
@@ -95,7 +108,9 @@ public static class ThumbLoader
     {
         // decoded off the UI thread, frozen so the UI thread can use it
         using var fs = File.OpenRead(file);
-        var wide = BitmapDecoder.Create(fs, BitmapCreateOptions.DelayCreation | BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.None).Frames[0].PixelWidth > Widest;
+        var head = BitmapDecoder.Create(fs, BitmapCreateOptions.DelayCreation | BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.None).Frames[0];
+        ProxyHttp.CheckPixels(head.PixelWidth, head.PixelHeight); // from the header, before anything is decoded; cached files too
+        var wide = head.PixelWidth > Widest;
         fs.Position = 0;
         var b = new BitmapImage();
         b.BeginInit();

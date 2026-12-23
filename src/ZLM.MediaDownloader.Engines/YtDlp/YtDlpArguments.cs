@@ -246,14 +246,45 @@ public static class YtDlpArguments
     {
         for (var i = 0; i < args.Count; i++)
         {
-            yield return args[i];
-            if (args[i] is "--video-password" or "--password" or "--cookies" or "--add-header" && i + 1 < args.Count) { yield return "***"; i++; }
-            else if (args[i] == "--proxy" && i + 1 < args.Count) { yield return RedactProxy(args[i + 1]); i++; }
+            var t = args[i];
+            if (t == "--") { foreach (var rest in args.Skip(i)) yield return rest; yield break; } // the link: never an option
+            if (t.StartsWith("--", StringComparison.Ordinal))
+            {
+                var eq = t.IndexOf('=');
+                var name = eq < 0 ? t : t[..eq];
+                if (Secret(name) is not { } full) { yield return t; continue; }
+                Func<string, string> hide = full == "--proxy" ? RedactProxy : _ => "***";
+                if (eq >= 0) yield return name + "=" + hide(t[(eq + 1)..]);
+                else
+                {
+                    yield return t;
+                    if (i + 1 < args.Count) yield return hide(args[++i]);
+                }
+            }
+            else if (t.Length > 1 && t[0] == '-' && t.IndexOfAny(SecretShort) is var at and > 0)
+            {
+                // shortcut: a short value option before the secret letter ("-op") hides more than needed; harmless in a log
+                yield return t[..(at + 1)] + (at + 1 < t.Length ? "***" : "");
+                if (at + 1 == t.Length && i + 1 < args.Count) { yield return "***"; i++; }
+            }
+            else yield return t;
         }
     }
 
-    public static string RedactProxy(string proxy) =>
-        Uri.TryCreate(proxy, UriKind.Absolute, out var u) && u.UserInfo.Length > 0 ? proxy.Replace(u.UserInfo + "@", "***@", StringComparison.Ordinal) : proxy;
+    /// <summary>Options whose value is a secret (or a file of them); yt-dlp also takes any unambiguous start of a long name.</summary>
+    private static readonly string[] SecretLong = ["--password", "--video-password", "--ap-password", "--client-certificate-password", "--twofactor", "--cookies", "--add-header", "--proxy"];
+    private static readonly char[] SecretShort = ['p', '2']; // -p = --password, -2 = --twofactor
+
+    private static string? Secret(string name) =>
+        SecretLong.FirstOrDefault(s => s == name) ?? (name.Length > 3 && !ExactAllowed.Contains(name) ? SecretLong.FirstOrDefault(s => s.StartsWith(name, StringComparison.Ordinal)) : null);
+
+    /// <summary>The user name and password of a proxy, with or without a scheme ("user:pass@host:8080" means http to yt-dlp).</summary>
+    public static string RedactProxy(string proxy)
+    {
+        var start = proxy.IndexOf("://", StringComparison.Ordinal) is var s and >= 0 ? s + 3 : 0;
+        var at = proxy.LastIndexOf('@');
+        return at > start ? proxy[..start] + "***" + proxy[at..] : proxy;
+    }
 }
 
 /// <summary>Where the helper engines are; any can be null (yt-dlp then falls back to PATH / its own defaults).</summary>

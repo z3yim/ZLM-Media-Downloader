@@ -35,5 +35,10 @@ public static partial class FileLog
     [GeneratedRegex(@"(?i)(://)[^/\s:@]+:[^/\s@]+@")]
     private static partial Regex UserInfoRegex();
 
-    public static string Redact(string s) => UserInfoRegex().Replace(SecretRegex().Replace(s, "$1$2***"), "$1***@");
+    // a proxy without a scheme ("user:pass@host:8080"), where a word starts
+    [GeneratedRegex(@"(^|[\s""'=(,])[^\s/:@""']+:[^\s/@""']+@(?=[\w.\[-])")]
+    private static partial Regex BareUserInfoRegex();
+
+    public static string Redact(string s) =>
+        BareUserInfoRegex().Replace(UserInfoRegex().Replace(SecretRegex().Replace(s, "$1$2***"), "$1***@"), "$1***@");
 }

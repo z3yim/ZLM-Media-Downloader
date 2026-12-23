@@ -2,6 +2,24 @@
 
 All notable changes to ZLM Media Downloader. Format: Keep a Changelog; versions: SemVer.
 
+## [1.1.8] - 2026-12-23
+
+Security update. Nothing else changes: the interface, the download quality and the speed are those of 1.1.7.
+
+### Security
+- FFmpeg is never replaced by an older build. Its official source publishes a moving "latest" release with a SHA-256 but no
+  signature, so the app now remembers the newest release it accepted. A release published before it is not downloaded,
+  and a build dated before it is discarded after unpacking. Rolling back to the previous copy on this PC, and repairing
+  with the same release, work as before.
+- Thumbnails go through the proxy set in Settings, like the downloads. If that proxy cannot be used, the picture is not
+  shown; it is never fetched directly instead. With no proxy set, nothing changes.
+- A thumbnail stops downloading at 15 MB, even when the server does not say its size. A picture larger than 50 megapixels
+  is not decoded.
+- An app update stops downloading past the size its release states (at most 500 MB), its signature file past 4 KB, and a
+  stopped or failed download leaves no file behind. The signature and SHA-256 checks are unchanged.
+- The log hides passwords, cookies, headers and proxy passwords in every form yt-dlp accepts: "--option=value",
+  shortened option names, "-p", and a proxy written without "http://". The commands themselves are unchanged.
+
 ## [1.1.7] - 2026-12-20
 
 Reliability update, and one interface in place of three.
