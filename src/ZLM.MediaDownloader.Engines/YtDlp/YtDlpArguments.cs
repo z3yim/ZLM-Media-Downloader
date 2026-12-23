@@ -272,7 +272,7 @@ public static class YtDlpArguments
     }
 
     /// <summary>Options whose value is a secret (or a file of them); yt-dlp also takes any unambiguous start of a long name.</summary>
-    private static readonly string[] SecretLong = ["--password", "--video-password", "--ap-password", "--client-certificate-password", "--twofactor", "--cookies", "--add-header", "--proxy"];
+    private static readonly string[] SecretLong = ["--password", "--video-password", "--ap-password", "--client-certificate-password", "--twofactor", "--cookies", "--add-headers", "--proxy"];
     private static readonly char[] SecretShort = ['p', '2']; // -p = --password, -2 = --twofactor
 
     private static string? Secret(string name) =>
