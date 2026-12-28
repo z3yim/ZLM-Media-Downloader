@@ -19,7 +19,7 @@ namespace ZLM.MediaDownloader.App;
 /// </summary>
 public sealed class Companion : IDisposable
 {
-    private const int WM_CLIPBOARDUPDATE = 0x031D;
+    private const int WM_CLIPBOARDUPDATE = 0x031D, WM_SETTINGCHANGE = 0x001A;
     private const int MaxPopups = 4;
     private readonly MainWindow _win;
     private readonly MainViewModel _vm;
@@ -81,6 +81,7 @@ public sealed class Companion : IDisposable
     private IntPtr Hook(IntPtr hwnd, int msg, IntPtr w, IntPtr l, ref bool handled)
     {
         if (msg == WM_CLIPBOARDUPDATE) _win.Dispatcher.BeginInvoke(OnClipboard);
+        else if (msg == WM_SETTINGCHANGE && l != IntPtr.Zero && Marshal.PtrToStringUni(l) == "ImmersiveColorSet") _win.Dispatcher.BeginInvoke(Theme.Follow); // also while it waits next to the clock
 #if DEBUG
         // test builds only: a popup for the link in <data>\test-link.txt (WM_APP + 1), so a test does not touch the clipboard
         if (msg == 0x8001) _win.Dispatcher.BeginInvoke(() => Find(System.IO.File.ReadAllText(System.IO.Path.Combine(Environment.GetEnvironmentVariable("ZLM_DATA_DIR")!, "test-link.txt")).Trim(), System.Diagnostics.Stopwatch.StartNew()));

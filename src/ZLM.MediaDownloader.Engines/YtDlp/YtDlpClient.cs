@@ -14,6 +14,8 @@ public sealed record DownloadOutcome(int ExitCode, IReadOnlyList<string> Files, 
 {
     /// <summary>It stopped while the cover picture was put into the file; the video or sound itself is complete.</summary>
     public bool AtCover { get; init; }
+    /// <summary>A set that was not saved whole: the items that are missing.</summary>
+    public IReadOnlyList<DownloadRequest>? Left { get; init; }
     public bool Success => ExitCode == 0 && Error == ErrorCode.None;
 }
 
@@ -66,7 +68,11 @@ public sealed class YtDlpClient(EngineManager engines, AppPaths paths, HttpClien
             {
                 var (code, output, err) = await ProcessRunner.CaptureAsync(exe, YtDlpArguments.ForAnalyze(url, Locations, proxy, ip, cookiesFromBrowser), ct).ConfigureAwait(false);
                 if (code == 0 && !string.IsNullOrWhiteSpace(output))
-                    return (MediaInfo.Parse(output) with { Json = output, CookiesFrom = cookiesFromBrowser }, ErrorCode.None, "");
+                {
+                    var info = MediaInfo.Parse(output);
+                    if (info is { Extractor: "Instagram", Formats.Count: 0, IsPhoto: false, IsPlaylist: false, Items.Count: 0 }) return (null, ErrorCode.FormatMissing, "No video formats found");
+                    return (info with { Json = info.Json ?? output, CookiesFrom = cookiesFromBrowser, Items = [.. info.Items.Select(i => i with { CookiesFrom = cookiesFromBrowser })] }, ErrorCode.None, "");
+                }
                 var lines = err.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
                 return (null, ErrorClassifier.Classify(lines), ErrorClassifier.LastErrorLine(lines) ?? lines.LastOrDefault() ?? $"yt-dlp exited with {code}");
             }
@@ -225,7 +231,7 @@ public sealed class YtDlpClient(EngineManager engines, AppPaths paths, HttpClien
                     existing[i] = await Compatibility.EnsureAsync(engines.FfmpegPath, engines.FfprobePath, existing[i], work.Parts,
                         () => stage?.Invoke(new StageInfo("started", CompatibilityStage)), log, ct).ConfigureAwait(false);
             }
-            catch (InvalidOperationException e) { return new DownloadOutcome(1, existing, ErrorCode.ProcessingFailed, e.Message); }
+            catch (InvalidOperationException e) { return new DownloadOutcome(1, existing, e.Message.Contains(Compatibility.DiskFull) ? ErrorCode.DiskFull : ErrorCode.ProcessingFailed, e.Message); }
         }
         if (existing.Count > 0) return Delivered(existing);
         return skipped ? new DownloadOutcome(0, [], ErrorCode.None, null, Skipped: true)

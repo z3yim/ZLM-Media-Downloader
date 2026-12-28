@@ -248,6 +248,52 @@ public class IntegrationTests(EngineFixture fx)
         Assert.InRange(await Duration(fixedFile), av1Length - 0.5, av1Length + 0.5);
     }
 
+    private async Task<string> Picture(string file) => (await ProcessRunner.CaptureAsync(fx.Engines.FfprobePath, // size, colours, frame rate, frames
+        ["-v", "error", "-select_streams", "V:0", "-count_packets", "-show_entries", "stream=codec_name,width,height,pix_fmt,color_transfer,r_frame_rate,nb_read_packets", "-of", "csv=p=0", "--", file], Ct)).Item2.Trim();
+
+    [Fact]
+    public async Task Compatible_mode_keeps_4k60_and_copies_the_sites_aac()
+    {
+        if (!EngineFixture.Enabled) return;
+        const string url = "https://www.youtube.com/watch?v=MYypVaJ0Ysg"; // a phone's 24 s sample: VP9 at 2160p60, H.264 only up to 1080p60
+        var f = await Download(fx.Req(url) with { Container = "mp4", MaxHeight = null, Compatible = true, OutputTemplate = "compatible 4k60 %(id)s.%(ext)s" }, "youtube 4K60 compatible");
+        var p = await Picture(f);
+        EngineFixture.Report($"COMPATIBLE 4K60: {p} ({string.Join(" ; ", _lines.Where(l => l.StartsWith("> ffmpeg") || l.StartsWith("[ZLM]")))})");
+        Assert.Equal("h264,3840,2160,yuv420p,bt709,60000/1001,1391", p);
+        Assert.Contains(_lines, l => l.StartsWith("> ffmpeg") && l.Contains("-c:a copy"));
+
+        var m4a = await Download(fx.Req(url) with { Kind = DownloadKind.AudioOnly, AudioFormat = "m4a", OutputTemplate = "compatible %(id)s.%(ext)s" }, "youtube m4a");
+        Assert.Equal("aac", (await Probe(m4a)).Audio);
+        Assert.Contains(_lines, l => l.Contains("Not converting audio"));
+    }
+
+    [Theory]
+    [InlineData("smpte2084", true)]
+    [InlineData("smpte2084", false)]
+    [InlineData("arib-std-b67", true)]
+    [InlineData("arib-std-b67", false)]
+    public async Task Hdr_becomes_sdr_with_the_same_size_and_frames(string light, bool ensure)
+    {
+        if (!EngineFixture.Enabled) return;
+        var dir = Directory.CreateDirectory(Path.Combine(fx.Paths.Temp, "hdr-" + Guid.NewGuid().ToString("N"))).FullName;
+        try
+        {
+            string hdr = Path.Combine(dir, "hdr.mkv"), sdr = Path.Combine(dir, "sdr.mp4");
+            var made = await ProcessRunner.RunAsync(fx.Engines.FfmpegPath, ["-v", "error", "-f", "lavfi", "-i", "testsrc2=s=1280x720:r=60:d=1", "-vf",
+                $"setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709,zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt2020:t={light}:m=bt2020nc:r=tv:npl=100,format=yuv420p10le", "-c:v", "ffv1", hdr], null, null, Ct);
+            Assert.Equal(0, made);
+            Assert.True((await ProbeHdr(hdr)).Hdr);
+            // the way the app goes (the graphics card first), and the way of a PC without one
+            if (ensure) sdr = await Compatibility.EnsureAsync(fx.Engines.FfmpegPath, fx.Engines.FfprobePath, hdr, dir, null, l => EngineFixture.Report("HDR " + l), Ct);
+            else Assert.Equal(0, await ProcessRunner.RunAsync(fx.Engines.FfmpegPath, Compatibility.FixArguments(hdr, sdr, await ProbeHdr(hdr), gpu: false), null, l => EngineFixture.Report("HDR " + l), Ct));
+            Assert.Equal("h264,1280,720,yuv420p,bt709,60/1,60", await Picture(sdr));
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    private async Task<Compatibility.Streams> ProbeHdr(string file) => Compatibility.Parse((await ProcessRunner.CaptureAsync(fx.Engines.FfprobePath,
+        ["-v", "error", "-show_entries", "stream=codec_type,codec_name,pix_fmt,color_transfer", "-of", "json", "--", file], Ct)).Item2);
+
     [Fact]
     public async Task YouTube_subtitles_and_section()
     {

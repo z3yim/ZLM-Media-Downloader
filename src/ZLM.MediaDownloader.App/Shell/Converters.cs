@@ -87,6 +87,14 @@ public static class TextDir
     }
 }
 
+/// <summary>The arrow towards the side where the app's lines start, or, with a parameter, the one where they end.</summary>
+public sealed class TowardsStart : System.Windows.Markup.MarkupExtension, IValueConverter
+{
+    public override object ProvideValue(IServiceProvider sp) => this;
+    public object Convert(object? value, Type t, object? p, CultureInfo c) => Application.Current.FindResource(value is FlowDirection.RightToLeft == p is null ? "Ico.next" : "Ico.prev");
+    public object ConvertBack(object? v, Type t, object? p, CultureInfo c) => throw new NotSupportedException();
+}
+
 /// <summary>Visible when every value is true: &lt;MultiBinding Converter="{local:AllOf}"&gt;.</summary>
 public sealed class AllOf : System.Windows.Markup.MarkupExtension, IMultiValueConverter
 {

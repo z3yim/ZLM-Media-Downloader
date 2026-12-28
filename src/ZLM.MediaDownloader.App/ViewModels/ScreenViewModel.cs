@@ -14,7 +14,11 @@ public enum ScreenState { Empty, Analyzing, Ready, Working, Done }
 public sealed record JobFacts(bool IsProcessing, double Percent, string PercentText, string StageText, string? BytesText, string? SpeedText, string? EtaText);
 
 public sealed record MediaFacts(string Title, string? Uploader, string? ThumbnailUrl, string PlatformId, string? DurationText, string? ResolutionBadge,
-    string? ResolutionText, string? FpsText, bool IsHdr, string? SizeText, string VideoHint, string? VideoTag, string? CompatNote, string AudioHint, string? AudioTag, string? Note, bool HasVideo, bool HasAudio, double Shape);
+    string? ResolutionText, string? FpsText, bool IsHdr, string? SizeText, string VideoHint, string? VideoTag, string? CompatNote, string AudioHint, string? AudioTag, string? Note, bool HasVideo, bool HasAudio, double Shape)
+{
+    /// <summary>A photo: "1080 × 1350".</summary>
+    public string? DimensionsText { get; init; }
+}
 
 /// <summary>
 /// The one screen: paste → automatic analysis → two download buttons → progress → open.
@@ -29,6 +33,10 @@ public sealed partial class ScreenViewModel : FailureHost
     private CancellationTokenSource? _cts;
     private string? _analyzed;      // the link the shown media belongs to
     private MediaInfo? _info;
+    private int _at; // the item of a set that is shown
+
+    /// <summary>What the picture and the keys are about: the media itself, or one item of a set.</summary>
+    private MediaInfo? Shown => _info is { Items.Count: > 0 } set ? set.Items[_at] : _info;
 
     public ScreenViewModel()
     {
@@ -64,6 +72,25 @@ public sealed partial class ScreenViewModel : FailureHost
     [ObservableProperty] public partial string? Note { get; set; }             // TikTok watermark note, or what the post does not have
     [ObservableProperty] public partial string? CompatNote { get; set; }       // what "maximum compatibility" will give
 
+    // an Instagram photo, or a set of photos and videos
+    [ObservableProperty] public partial bool IsPhoto { get; set; }
+    [ObservableProperty] public partial bool IsSet { get; set; }
+    [ObservableProperty] public partial bool ThreeKeys { get; set; }           // a video in a set: video, sound and the set
+    [ObservableProperty] public partial string? DimensionsText { get; set; }
+    [ObservableProperty] public partial string? KindText { get; set; }
+    [ObservableProperty] public partial string? SetText { get; set; }          // 4 photos, 1 video
+    [ObservableProperty] public partial string? SetCount { get; set; }         // 5, on the set key
+    [ObservableProperty] public partial string? Counter { get; set; }          // 3 / 5
+    [ObservableProperty] public partial bool IsVideoItem { get; set; }
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(NextCommand))] public partial bool HasNext { get; set; }
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(PreviousCommand))] public partial bool HasPrevious { get; set; }
+    /// <summary>A set that was not saved whole: how many are there, which one is not, and why.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsWhole))] public partial string? PartText { get; set; }
+    public bool IsWhole => PartText is null;
+    [ObservableProperty] public partial string? LeftCount { get; set; }
+    [ObservableProperty] public partial bool IsSetJob { get; set; }
+    [ObservableProperty] public partial string? OpenText { get; set; }
+
     // the current download
     [ObservableProperty] public partial DownloadJob? Job { get; set; }
     [ObservableProperty] public partial double Percent { get; set; }
@@ -89,6 +116,7 @@ public sealed partial class ScreenViewModel : FailureHost
     partial void OnStateChanged(ScreenState value)
     {
         foreach (var p in new[] { nameof(IsStart), nameof(IsAnalyzing), nameof(HasMedia), nameof(IsReady), nameof(IsWorking), nameof(IsDone) }) OnPropertyChanged(p);
+        UpdateArrows();
         ClearLinkCommand.NotifyCanExecuteChanged();
     }
 
@@ -145,6 +173,7 @@ public sealed partial class ScreenViewModel : FailureHost
         Clear();
         _analyzed = url;
         _info = info;
+        _at = 0;
         DescribeMedia();
         State = ScreenState.Ready;
         Url = url; // same link as the shown media: not read again
@@ -184,6 +213,7 @@ public sealed partial class ScreenViewModel : FailureHost
             if (cts.IsCancellationRequested) return;
             _analyzed = url;
             _info = info;
+            _at = 0;
             DescribeMedia();
             State = ScreenState.Ready;
         }
@@ -245,12 +275,56 @@ public sealed partial class ScreenViewModel : FailureHost
     /// <summary>Card text for the analysed media, in the current language.</summary>
     private void DescribeMedia()
     {
-        if (_info is not { } info) return;
+        if (_info is not { } post || Shown is not { } info) return;
         var f = Facts(info, info.WebpageUrl.Length > 0 ? info.WebpageUrl : _analyzed ?? Url);
+        IsPhoto = info.IsPhoto; IsSet = post.Items.Count > 0; IsVideoItem = IsSet && !info.IsPhoto; ThreeKeys = IsVideoItem;
+        KindText = IsSet ? Loc.T(info.IsPhoto ? "ui.kind.photo" : "ui.kind.video") : null;
+        SetText = IsSet ? CountOf(post) : null;
+        SetCount = IsSet ? post.Items.Count.ToString(Loc.Culture) : null;
+        Counter = IsSet ? $"{_at + 1} / {post.Items.Count}" : null;
+        DimensionsText = f.DimensionsText;
+        UpdateArrows();
+        // the frame keeps the first item's shape, so it does not jump from one to the next; three keys and four rows have no room for more
+        if (IsSet) f = f with { Shape = ShapeOf(post.Items[0]), VideoTag = null, AudioTag = null, FpsText = null, SizeText = info.IsPhoto || f.DurationText is not { Length: > 0 } ? f.SizeText : null };
+        if (info.IsPhoto && ThumbLoader.SizeOf(info.Thumbnail) is null) _ = MeasureAsync(info);
+        if (IsSet && _at + 1 < post.Items.Count) _ = ThumbLoader.MeasureAsync(post.Items[_at + 1].Thumbnail); // the next one is there before it is asked for
         Shape = f.Shape; Title = f.Title; Uploader = f.Uploader; ThumbnailUrl = f.ThumbnailUrl; PlatformId = f.PlatformId; DurationText = f.DurationText;
         IsHdr = f.IsHdr; ResolutionText = f.ResolutionText; ResolutionBadge = f.ResolutionBadge; FpsText = f.FpsText;
         HasVideo = f.HasVideo; HasAudio = f.HasAudio;
         VideoHint = f.VideoHint; CompatNote = f.CompatNote; SizeText = f.SizeText; AudioHint = f.AudioHint; Note = f.Note; VideoTag = f.VideoTag; AudioTag = f.AudioTag;
+    }
+
+    private async Task MeasureAsync(MediaInfo photo)
+    {
+        DimensionsText = "…";
+        var size = await ThumbLoader.MeasureAsync(photo.Thumbnail);
+        if (Shown != photo) return;
+        if (size is null) DimensionsText = SizeText = null; else DescribeMedia();
+    }
+
+    /// <summary>"4 photos, 1 video".</summary>
+    public static string CountOf(MediaInfo set) => Fmt.Items(set.Items.Count(i => i.IsPhoto), set.Items.Count(i => !i.IsPhoto));
+
+    /// <summary>The set can be looked through at any time, except while one item of it is being downloaded.</summary>
+    private void UpdateArrows()
+    {
+        var free = IsSet && HasMedia && (!IsWorking || IsSetJob);
+        HasPrevious = free && _at > 0;
+        HasNext = free && _at + 1 < _info!.Items.Count;
+    }
+
+    [RelayCommand(CanExecute = nameof(HasNext))] private void Next() => Go(1);
+    [RelayCommand(CanExecute = nameof(HasPrevious))] private void Previous() => Go(-1);
+
+    private void Go(int by)
+    {
+        _at += by;
+        if (!IsSetJob) // what was said about the item before
+        {
+            Job = null; Failure = null; _failed = null; Notice = null;
+            State = ScreenState.Ready;
+        }
+        DescribeMedia();
     }
 
     /// <summary>What the card (and a "video found" notification) says about analysed media, with the current settings and language.</summary>
@@ -258,12 +332,18 @@ public sealed partial class ScreenViewModel : FailureHost
     {
         var s = Services.S;
         var platformId = Platform.Detect(link).Id;
+        if (info.IsPhoto)
+        {
+            var size = ThumbLoader.SizeOf(info.Thumbnail);
+            return new MediaFacts(info.Title, info.Uploader, info.Thumbnail, platformId, null, null, null, null, false, size is null ? null : Fmt.Size(size.Bytes),
+                "", null, null, "", null, null, false, false, ShapeOf(info)) { DimensionsText = size is null ? null : $"{size.Width}\u200E × \u200E{size.Height}" }; // the width first, also in an Arabic line
+        }
         var cap = s.DefaultMaxHeight;
         var video = info.VideoUpTo(cap);
         var h = video.Count > 0 ? video.Max(f => f.Lines!.Value) : (int?)null;
         var top = video.Where(f => f.Lines == h).ToList();
         var fps = top.Count > 0 ? (int)Math.Round(top.Max(f => f.Fps ?? 0)) : 0;
-        var hdr = top.Any(f => f.DynamicRange is { } d && d != "SDR");
+        var hdr = !s.VideoCompatible && top.Any(f => f.DynamicRange is { } d && d != "SDR"); // compatible = 8-bit SDR
         var (bytes, est) = info.EstimateSize(cap, audioOnly: false);
         static string Tag(int lines, int rate) => $"{lines}p" + (rate > 30 ? rate.ToString(System.Globalization.CultureInfo.InvariantCulture) : "");
         var tag = h is { } t ? Tag(t, fps) : null;
@@ -272,19 +352,14 @@ public sealed partial class ScreenViewModel : FailureHost
             : Loc.T("ui.q.best");
         if (s.VideoCompatible)
         {
-            // say what will really arrive: the best H.264 the site offers, or a conversion when it offers none
-            var compat = video.Where(f => f.IsH264).ToList();
-            var codecsKnown = video.Any(f => f.VCodec is not null);
-            if (compat.Count > 0)
+            // say what will really arrive: the site's own H.264 when it has the full resolution and frame rate, a conversion when it does not
+            if (top.Any(f => f.IsH264 && (int)Math.Round(f.Fps ?? 0) == fps))
             {
-                var hc = compat.Max(f => f.Lines!.Value);
-                var fc = (int)Math.Round(compat.Where(f => f.Lines == hc).Max(f => f.Fps ?? 0));
-                tag = Tag(hc, fc);
-                videoHint = Loc.F("ui.video.compat", tag)
-                    + (hc < h ? " " + Loc.F("ui.compat.lower", $"{h}p") : "");
+                videoHint = Loc.F("ui.video.compat", tag!);
                 (bytes, est) = info.EstimateSize(cap, audioOnly: false, f => f.IsH264);
             }
-            else videoHint = Loc.T(codecsKnown ? "ui.video.compat.convert" : "ui.video.compat.plain");
+            else if (video.Any(f => f.VCodec is not null)) (videoHint, bytes) = (Loc.T("ui.video.compat.convert"), null); // the size of the result is not known before
+            else videoHint = Loc.T("ui.video.compat.plain");
         }
         if (!info.MayHaveVideo) videoHint = Loc.T("ui.novideo");
         return new MediaFacts(info.Title, info.Uploader, BestThumbnail(info, link), platformId, Fmt.Duration(info.Duration),
@@ -295,7 +370,7 @@ public sealed partial class ScreenViewModel : FailureHost
                 : platformId == "tiktok" ? Loc.T(info.HasUnwatermarkedVideo ? "tiktok.nowm" : "tiktok.onlywm") : null, info.MayHaveVideo, info.MayHaveAudio, ShapeOf(info));
     }
 
-    private static double ShapeOf(MediaInfo info) =>
+    public static double ShapeOf(MediaInfo info) => info.IsPhoto ? ThumbLoader.SizeOf(info.Thumbnail) is { Height: > 0 } p ? (double)p.Width / p.Height : 0.8 :
         info.Formats.LastOrDefault(f => f is { HasVideo: true, Width: > 0, Height: > 0 }) is { } v ? (double)v.Width!.Value / v.Height!.Value : 16 / 9.0;
 
     /// <summary>YouTube: the full-size picture from its image server (the one yt-dlp reports is often WebP or small); ThumbLoader knows what to take when it is missing.</summary>
@@ -304,10 +379,12 @@ public sealed partial class ScreenViewModel : FailureHost
 
     [RelayCommand(CanExecute = nameof(HasVideo))] private void DownloadVideo() => Start(audio: false);
     [RelayCommand(CanExecute = nameof(HasAudio))] private void DownloadAudio() => Start(audio: true);
+    [RelayCommand] private void DownloadPhoto() => Start(audio: false);
+    [RelayCommand] private void DownloadSet() => Start(audio: false, set: true);
 
-    private void Start(bool audio)
+    private void Start(bool audio, bool set = false)
     {
-        if (_info is not { } info || State != ScreenState.Ready) return;
+        if ((set ? _info : Shown) is not { } info || State != ScreenState.Ready) return;
         Notice = null;
         _failed = null;
         try { Job = Enqueue(info, _analyzed!, audio); }
@@ -316,25 +393,55 @@ public sealed partial class ScreenViewModel : FailureHost
         State = ScreenState.Working;
     }
 
-    /// <summary>Starts a download of analysed media with the user's current choices (the screen's buttons and the popup's).</summary>
+    /// <summary>Tries again only what a set is missing.</summary>
+    [RelayCommand]
+    private void RetrySet()
+    {
+        if (Job is not { Status: JobStatus.Failed } old || !IsDone) return;
+        Job = Requeue(old);
+        State = ScreenState.Working;
+        DescribeJob();
+    }
+
+    /// <summary>Starts a download of analysed media with the user's current choices (the screen's buttons and the popup's). A set goes into a folder of its own.</summary>
     public static DownloadJob Enqueue(MediaInfo info, string analyzed, bool audio)
+    {
+        var r = Request(info, analyzed, audio);
+        if (info.Items.Count > 0)
+        {
+            var folder = Path.Combine(r.OutputDirectory, $"{PostDownloader.SafeName(info.Title)} [{PostDownloader.SafeName(info.Id)}]");
+            r = r with
+            {
+                Kind = DownloadKind.Set, OutputDirectory = folder, SetSize = info.Items.Count, InfoJsonPath = null,
+                Set = [.. info.Items.Select(i => Request(i, analyzed, audio: false) with { OutputDirectory = folder, OutputTemplate = $"{i.Item:00}.%(ext)s" })],
+            };
+        }
+        return Services.Queue.Enqueue(r, j =>
+        {
+            j.Title = info.Title; j.Uploader = info.Uploader; j.ThumbnailUrl = BestThumbnail(info, r.Url); j.Duration = info.Duration;
+            j.MediaId = $"{Platform.Detect(r.Url).Id}:{info.Id}"; j.FormatLabel = audio ? "{kind.AudioOnly}" : "{kind.VideoAudio}";
+        });
+    }
+
+    private static DownloadRequest Request(MediaInfo info, string analyzed, bool audio)
     {
         var s = Services.S;
         var link = info.WebpageUrl.Length > 0 ? info.WebpageUrl : analyzed;
-        var platformId = Platform.Detect(link).Id;
-        var r = s.NewRequest(link) with
+        if (info.IsPhoto)
+            return s.NewRequest(link) with
+            {
+                Kind = DownloadKind.Photo, PhotoUrl = info.Thumbnail, Item = info.Item, CookiesFromBrowser = info.CookiesFrom,
+                OutputTemplate = $"{PostDownloader.SafeName(info.Title)} [{PostDownloader.SafeName(info.Id)}].%(ext)s",
+            };
+        return s.NewRequest(link) with
         {
             Kind = audio ? DownloadKind.AudioOnly : DownloadKind.VideoAudio,
             MaxHeight = s.DefaultMaxHeight, Container = s.DefaultContainer, AudioFormat = s.DefaultAudioFormat, AudioQuality = "0",
             Compatible = !audio && s.VideoCompatible,
             CookiesFromBrowser = info.CookiesFrom, Engine = info.Engine, NoPlaylist = true, PreferNoWatermark = true,
-            InfoJsonPath = MediaCache.JsonFile(info), // starts from the analysis instead of reading the site again
+            Item = info.Item,
+            InfoJsonPath = info.Items.Count > 0 ? null : MediaCache.JsonFile(info), // starts from the analysis instead of reading the site again
         };
-        return Services.Queue.Enqueue(r, j =>
-        {
-            j.Title = info.Title; j.Uploader = info.Uploader; j.ThumbnailUrl = BestThumbnail(info, link); j.Duration = info.Duration;
-            j.MediaId = $"{platformId}:{info.Id}"; j.FormatLabel = audio ? "{kind.AudioOnly}" : "{kind.VideoAudio}";
-        });
     }
 
     partial void OnJobChanged(DownloadJob? oldValue, DownloadJob? newValue)
@@ -349,6 +456,9 @@ public sealed partial class ScreenViewModel : FailureHost
 
     private void DescribeJob()
     {
+        PartText = LeftCount = null;
+        IsSetJob = Job?.Request.Kind == DownloadKind.Set;
+        OpenText = Loc.T(Job?.Request.Kind == DownloadKind.Photo ? "ui.openphoto" : "ui.open");
         if (Job is not { } j) { Percent = 0; PercentText = null; StageText = null; BytesText = SpeedText = EtaText = null; return; }
         var now = Progress(j);
         IsProcessing = now.IsProcessing;
@@ -358,8 +468,14 @@ public sealed partial class ScreenViewModel : FailureHost
         if (j.Status is JobStatus.Completed or JobStatus.Skipped)
         {
             SavedName = j.OutputPath is { } f ? Path.GetFileName(f) : j.Title;
-            SavedWhere = Loc.F("ui.saved", ShortFolder(j.OutputPath is { } p ? Path.GetDirectoryName(p) : j.Request.OutputDirectory));
+            SavedWhere = IsSetJob && _info is { Items.Count: > 0 } set ? Loc.F(set.Items.Any(i => i.IsPhoto) ? "ui.saved.set" : "ui.saved.setv", CountOf(set), Short(set.Title)) : Loc.F("ui.saved", ShortFolder(j.OutputPath is { } p ? Path.GetDirectoryName(p) : j.Request.OutputDirectory));
             if (State == ScreenState.Working) State = ScreenState.Done;
+        }
+        else if (Partly(j) is { } part && IsSet && State is ScreenState.Working or ScreenState.Done)
+        {
+            PartText = part;
+            LeftCount = j.Request.Set.Count.ToString(Loc.Culture);
+            State = ScreenState.Done;
         }
         else if (j.Status is JobStatus.Failed or JobStatus.Cancelled && State == ScreenState.Working)
         {
@@ -368,6 +484,23 @@ public sealed partial class ScreenViewModel : FailureHost
             _failed = j; // Retry repeats this download: same link, kind and quality
             Failure = new Failure(j.FailedAt, j.Error, j.ErrorText);
         }
+    }
+
+    /// <summary>A post's title in the middle of a sentence; the marks keep the quotes around it on their own sides, in whichever language it is, and on the line of the word they touch.</summary>
+    private static string Short(string title)
+    {
+        if (title.Length > 45) title = title[..(char.IsHighSurrogate(title[43]) ? 43 : 44)].TrimEnd() + "…";
+        var mark = Loc.IsRtl ? "\u200F" : "\u200E";
+        return mark + "\u2060" + title + "\u2060" + mark;
+    }
+
+    /// <summary>"4 of 5 saved. Item 3 did not download: the connection dropped." Null unless a set was saved in part.</summary>
+    public static string? Partly(DownloadJob j)
+    {
+        var r = j.Request;
+        var saved = r.SetSize - r.Set.Count;
+        if (j.Status != JobStatus.Failed || r.Kind != DownloadKind.Set || saved <= 0) return null;
+        return Loc.F(r.Set.Count == 1 ? "ui.part.item" : "ui.part.items", saved, r.SetSize, string.Join(Loc.IsRtl ? "، " : ", ", r.Set.Select(i => i.Item)), j.Error == ErrorCode.Network ? Loc.T("ui.part.net") : "");
     }
 
     /// <summary>A download's progress in words: the screen and the popup show the same lines.</summary>
@@ -385,9 +518,9 @@ public sealed partial class ScreenViewModel : FailureHost
                 YtDlpClient.CompatibilityStage => Loc.T("ui.compat.converting"),
                 _ => Loc.T("ui.finishing"),
             },
-            _ => Loc.T(j.Request.Kind == DownloadKind.AudioOnly ? "ui.dl.audio" : "ui.dl.video"),
+            _ => Loc.T(j.Request.Kind switch { DownloadKind.AudioOnly => "ui.dl.audio", DownloadKind.Photo => "ui.dl.photo", DownloadKind.Set => "ui.dl.set", _ => "ui.dl.video" }),
         };
-        var bytes = j.TotalBytes is { } t && t > 0 ? Loc.F("ui.of", Fmt.Size(j.DownloadedBytes), Fmt.Size(t, j.TotalIsEstimate)) : j.DownloadedBytes > 0 ? Fmt.Size(j.DownloadedBytes) : null;
+        var bytes = j.Request.Kind == DownloadKind.Set ? Loc.F("ui.of", j.ItemsDone, j.Request.Set.Count) : j.TotalBytes is { } t && t > 0 ? Loc.F("ui.of", Fmt.Size(j.DownloadedBytes), Fmt.Size(t, j.TotalIsEstimate)) : j.DownloadedBytes > 0 ? Fmt.Size(j.DownloadedBytes) : null;
         return new JobFacts(processing, percent, $"{Math.Floor(percent).ToString(Loc.Culture)}%", stage, bytes,
             processing ? null : Fmt.Speed(j.Speed) is { Length: > 0 } sp ? sp : null,
             processing ? null : Fmt.Eta(j.Eta) is { Length: > 0 } et ? et : null);
@@ -410,7 +543,7 @@ public sealed partial class ScreenViewModel : FailureHost
         if (Job?.OutputPath is { } f && File.Exists(f)) Ui.Open(f); else Ui.Error(Loc.T("err.filegone"));
     }
 
-    [RelayCommand] private void OpenFolder() => Ui.ShowInFolder(Job?.OutputPath ?? Services.S.DownloadFolder);
+    [RelayCommand] private void OpenFolder() => Ui.ShowInFolder(Job?.OutputPath ?? Job?.Request.OutputDirectory ?? Services.S.DownloadFolder);
 
     private void UpdateOthers()
     {

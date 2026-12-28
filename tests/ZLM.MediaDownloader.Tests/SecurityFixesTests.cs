@@ -16,7 +16,7 @@ internal sealed class Recorder(Func<string, HttpContent?> answer) : HttpMessageH
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken ct)
     {
         lock (Asked) Asked.Add(r.RequestUri!.AbsoluteUri);
-        return Task.FromResult(answer(r.RequestUri!.AbsoluteUri) is { } c ? new HttpResponseMessage(HttpStatusCode.OK) { Content = c } : new HttpResponseMessage(HttpStatusCode.NotFound));
+        return Task.FromResult(answer(r.RequestUri!.AbsoluteUri) is { } c ? new HttpResponseMessage(HttpStatusCode.OK) { Content = c, RequestMessage = r } : new HttpResponseMessage(HttpStatusCode.NotFound) { RequestMessage = r });
     }
 }
 

@@ -1,6 +1,6 @@
 # ZLM Media Downloader — Terms of Use
 
-Version 1.3 · Effective 2026-12-20
+Version 1.4 · Effective 2026-12-28
 Copyright © 2026 ZLM Software
 
 These Terms apply to your use of ZLM Media Downloader ("the app") for Windows, published by ZLM Software. The app asks you to accept them the first time you start it. If you do not accept them, the app closes without changing anything, and you should not use it.

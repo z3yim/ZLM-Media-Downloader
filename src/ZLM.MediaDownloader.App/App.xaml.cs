@@ -31,7 +31,13 @@ public partial class App : Application
         AppDomain.CurrentDomain.UnhandledException += (_, ex) => FileLog.Error("Fatal", ex.ExceptionObject as Exception);
         TaskScheduler.UnobservedTaskException += (_, ex) => { FileLog.Error("Background task", ex.Exception); ex.SetObserved(); };
 
-        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((w, _) => Theme.ApplyTitleBar((Window)w)));
+        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((o, _) =>
+        {
+            var w = (Window)o;
+            Theme.ApplyTitleBar(w);
+            Theme.Smooth(w);
+            w.LocationChanged += (_, _) => Theme.Smooth(w); // moved to a screen that stands upright, or back
+        }));
         // ZLM-LEGAL-1 §5: asked before anything is written or downloaded, so "I do not agree" leaves no trace
         var legal = Legal.Load(Legal.Folder);
         var accepted = false;

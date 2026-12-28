@@ -194,6 +194,10 @@ public sealed class EngineManager(AppPaths paths, HttpClient http)
         catch (JsonException) { return null; }
     }
 
+    /// <summary>When the copy in use was put here (its record is written with it); null = nothing installed.</summary>
+    public DateTimeOffset? InstalledAt(EngineId id) =>
+        Path.Combine(CurrentDir(id), "release.json") is var f && File.Exists(f) ? new DateTimeOffset(File.GetLastWriteTimeUtc(f), TimeSpan.Zero) : null;
+
     public async Task<EngineStatus> GetStatusAsync(EngineId id, bool checkOnline, CancellationToken ct)
     {
         ReleaseInfo? latest = null;

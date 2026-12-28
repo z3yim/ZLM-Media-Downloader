@@ -127,6 +127,7 @@ public sealed class DownloadQueue(DownloadRunner runner, IJobStore store, Func<A
         await Task.Yield();
         j.Status = JobStatus.Downloading;
         j.Stage = null;
+        j.ItemsDone = 0;
         j.Attempts++;
         store.Save(j);
         var lastUi = DateTime.MinValue;
@@ -143,6 +144,7 @@ public sealed class DownloadQueue(DownloadRunner runner, IJobStore store, Func<A
             j.Speed = p.SpeedBytesPerSecond;
             j.Eta = p.EtaSeconds;
             j.Percent = p.Percent;
+            j.ItemsDone = p.ItemsDone ?? j.ItemsDone;
         });
         try
         {
@@ -170,6 +172,7 @@ public sealed class DownloadQueue(DownloadRunner runner, IJobStore store, Func<A
                 j.FailedAt = Failure.StageOf(j.Request.Kind, j.Stage, j.DownloadedBytes, outcome.Error);
                 j.Error = outcome.Error;
                 j.ErrorText = outcome.ErrorText;
+                if (outcome.Left is { Count: > 0 } left) j.Request = j.Request with { Set = left }; // every later try is only for these
                 if (ErrorClassifier.IsTransient(outcome.Error) && j.Attempts <= settings().AutoRetries)
                 {
                     j.AppendLog($"[ZLM] Network problem, retrying automatically ({j.Attempts}/{settings().AutoRetries})…");

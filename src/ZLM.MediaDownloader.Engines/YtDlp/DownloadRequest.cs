@@ -1,6 +1,6 @@
 namespace ZLM.MediaDownloader.Engines.YtDlp;
 
-public enum DownloadKind { VideoAudio, VideoOnly, AudioOnly, Subtitles, Thumbnail }
+public enum DownloadKind { VideoAudio, VideoOnly, AudioOnly, Subtitles, Thumbnail, Photo, Set }
 
 /// <summary>Everything one yt-dlp run needs. Plain data so the queue can persist it and the future bot can build it.</summary>
 public sealed record DownloadRequest
@@ -42,6 +42,14 @@ public sealed record DownloadRequest
     public string? Section { get; init; }
     /// <summary>YYYYMMDD: skip items uploaded before this date (channels and playlists).</summary>
     public string? DateAfter { get; init; }
+    /// <summary>One item of a post with several (<see cref="MediaInfo.Item"/>); null = the whole link.</summary>
+    public int? Item { get; init; }
+    /// <summary><see cref="DownloadKind.Photo"/>: where the photo itself is.</summary>
+    public string? PhotoUrl { get; init; }
+    /// <summary><see cref="DownloadKind.Set"/>: one request for each item still to be saved, in the post's order. After a failure only what is left stays here.</summary>
+    public IReadOnlyList<DownloadRequest> Set { get; init; } = [];
+    /// <summary><see cref="DownloadKind.Set"/>: how many items the whole set has.</summary>
+    public int SetSize { get; init; }
     public AdvancedOptions Advanced { get; init; } = new();
     /// <summary>
     /// yt-dlp JSON saved by the analysis (app temp folder): the download starts from it (--load-info-json) instead of reading

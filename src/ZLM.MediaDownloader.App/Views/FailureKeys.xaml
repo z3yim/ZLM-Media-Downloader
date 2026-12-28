@@ -13,12 +13,12 @@
   </UserControl.Resources>
   <l:KeyRow x:Name="Row">
     <Button Style="{StaticResource MainKey}" Command="{Binding RetryCommand}" Visibility="{Binding CanRetry, Converter={StaticResource Vis}}" AutomationProperties.Name="{l:T ui.retry}" AutomationProperties.AutomationId="RetryButton">
-      <DockPanel><Viewbox Width="18" Height="18"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.retry}"/></Viewbox><TextBlock Style="{StaticResource Name}" Text="{l:T ui.retry}"/></DockPanel>
+      <DockPanel><l:LineIcon Width="18" Height="18" Data="{StaticResource Ico.retry}"/><TextBlock Style="{StaticResource Name}" Text="{l:T ui.retry}"/></DockPanel>
     </Button>
     <Button Style="{StaticResource QuietKey}" Command="{Binding SignInCommand}" Visibility="{Binding CanSignIn, Converter={StaticResource Vis}}" AutomationProperties.Name="{l:T signin.in}" AutomationProperties.AutomationId="SignInButton">
       <DockPanel>
-        <Viewbox Width="18" Height="18"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.person}"/></Viewbox>
-        <TextBlock x:Name="Optional" DockPanel.Dock="Right" Text="{l:T ui.optional}" FontSize="12.5" FontWeight="Medium" Opacity="0.8" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="{Binding SignInOptional, Converter={StaticResource Vis}}"/>
+        <l:LineIcon Width="18" Height="18" Data="{StaticResource Ico.person}"/>
+        <TextBlock x:Name="Optional" DockPanel.Dock="Right" Text="{l:T ui.optional}" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextSoft}" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="{Binding SignInOptional, Converter={StaticResource Vis}}"/>
         <TextBlock Style="{StaticResource Name}" Text="{l:T signin.in}"/>
       </DockPanel>
     </Button>
@@ -26,7 +26,7 @@
       <TextBlock TextTrimming="CharacterEllipsis" Text="{l:T eng.repair}"/>
     </Button>
     <Button Style="{StaticResource QuietKey}" Command="{Binding OpenPageCommand}" Visibility="{Binding CanOpenPage, Converter={StaticResource Vis}}" AutomationProperties.Name="{l:T ui.openpage}" AutomationProperties.AutomationId="OpenPageButton">
-      <DockPanel><Viewbox Width="18" Height="18"><Path Style="{StaticResource Glyph}" Data="{StaticResource Ico.link}"/></Viewbox><TextBlock Style="{StaticResource Name}" Text="{l:T ui.openpage}"/></DockPanel>
+      <DockPanel><l:LineIcon Width="18" Height="18" Data="{StaticResource Ico.link}"/><TextBlock Style="{StaticResource Name}" Text="{l:T ui.openpage}"/></DockPanel>
     </Button>
   </l:KeyRow>
 </UserControl>

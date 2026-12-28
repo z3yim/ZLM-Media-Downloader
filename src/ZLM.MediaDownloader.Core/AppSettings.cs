@@ -56,7 +56,10 @@ public sealed record AppSettings
     public string YtDlpChannel { get; init; } = "stable";
     public bool CheckAppUpdates { get; init; } = true;
     public bool ClearCacheOnStart { get; init; }
+    /// <summary>Until 1.1.8 one time for all engines; now only where <see cref="EngineChecks"/> has nothing yet.</summary>
     public DateTimeOffset? LastEngineCheck { get; init; }
+    /// <summary>Each engine's own schedule, by its name (<c>EngineManager.Name</c>).</summary>
+    public IReadOnlyDictionary<string, EngineCheck> EngineChecks { get; init; } = new Dictionary<string, EngineCheck>();
     public bool FirstRunDone { get; init; }
     /// <summary>"Pro mode": shows the Advanced settings tab and the yt-dlp console.</summary>
     public bool ShowAdvanced { get; init; }
@@ -87,12 +90,13 @@ public sealed record AppSettings
         Advanced = ShowAdvanced ? Advanced : new AdvancedOptions(),
     };
 
-    /// <summary>
-    /// Engine work the app may start by itself at start-up: install what is missing, and the daily update check.
-    /// Off = nothing goes online by itself; only "Update and repair" (or Retry on the start screen) does.
-    /// </summary>
-    public (bool InstallMissing, bool CheckUpdates) AutoEngineWork(bool allReady, DateTimeOffset now) =>
-        AutoUpdateEngines ? (!allReady, !(LastEngineCheck > now.AddDays(-1))) : (false, false);
+    public EngineCheck CheckOf(string engine) => EngineChecks.GetValueOrDefault(engine) ?? new EngineCheck { Checked = LastEngineCheck };
+
+    /// <summary>The app may look for this engine's update by itself now. Off = nothing goes online by itself; only "Update and repair" does.</summary>
+    public bool EngineIsDue(string engine, DateTimeOffset now) => AutoUpdateEngines && CheckOf(engine).IsDue(now);
+
+    public AppSettings WithEngineCheck(string engine, bool reached, DateTimeOffset now) =>
+        this with { EngineChecks = new Dictionary<string, EngineCheck>(EngineChecks) { [engine] = CheckOf(engine).After(reached, now) } };
 
     /// <summary>The preset whose link pattern matches this URL's host, if any (first match wins).</summary>
     public Preset? PresetFor(string url) =>
@@ -101,6 +105,23 @@ public sealed record AppSettings
                 p.UrlPattern.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                     .Any(h => u.Host.Equals(h, StringComparison.OrdinalIgnoreCase) || u.Host.EndsWith("." + h, StringComparison.OrdinalIgnoreCase)))
             : null;
+}
+
+/// <summary>When one engine was last looked up at its source, and how often in a row that has failed since.</summary>
+public sealed record EngineCheck
+{
+    public DateTimeOffset? Checked { get; init; }
+    public DateTimeOffset? Failed { get; init; }
+    public int Failures { get; init; }
+
+    /// <summary>A day after the last check; after a failure 1, 2, 4, 8, 16 and then 24 hours. A time in the future (the PC's clock was set back) does not count.</summary>
+    public bool IsDue(DateTimeOffset now)
+    {
+        bool Since(DateTimeOffset? then, double hours) => then is not { } t || t > now || now - t >= TimeSpan.FromHours(hours);
+        return Failures > 0 ? Since(Failed, Math.Min(24, Math.Pow(2, Failures - 1))) : Since(Checked, 24);
+    }
+
+    public EngineCheck After(bool reached, DateTimeOffset now) => reached ? new() { Checked = now } : this with { Failed = now, Failures = Failures + 1 };
 }
 
 /// <summary>A named set of download choices. UrlPattern: comma-separated hosts (e.g. "tiktok.com, vm.tiktok.com") to pick it automatically.</summary>
@@ -190,16 +211,16 @@ public sealed class SettingsStore(AppPaths paths)
         Changed?.Invoke(Current);
     }
 
-    public void Export(string file) => File.WriteAllText(file, JsonSerializer.Serialize(Current with { WindowPlace = null, LastEngineCheck = null, FirstRunDone = true, Advanced = Current.Advanced with { Headers = null }, Proxy = Current.Proxy is null ? null : YtDlpArguments.RedactProxy(Current.Proxy) }, Json));
+    public void Export(string file) => File.WriteAllText(file, JsonSerializer.Serialize(Current with { WindowPlace = null, LastEngineCheck = null, EngineChecks = new Dictionary<string, EngineCheck>(), FirstRunDone = true, Advanced = Current.Advanced with { Headers = null }, Proxy = Current.Proxy is null ? null : YtDlpArguments.RedactProxy(Current.Proxy) }, Json));
 
     public void Import(string file)
     {
         var s = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(file), Json) ?? throw new InvalidDataException("Not a settings file.");
-        Save(s with { WindowPlace = Current.WindowPlace, FirstRunDone = true, LegalAcceptedVersion = Current.LegalAcceptedVersion, LegalAcceptedAt = Current.LegalAcceptedAt });
+        Save(s with { WindowPlace = Current.WindowPlace, LastEngineCheck = Current.LastEngineCheck, EngineChecks = Current.EngineChecks, FirstRunDone = true, LegalAcceptedVersion = Current.LegalAcceptedVersion, LegalAcceptedAt = Current.LegalAcceptedAt });
     }
 
     // the terms acceptance is this user's answer, not a setting: reset and import keep it
-    public void Reset() => Save(new AppSettings { WindowPlace = Current.WindowPlace, FirstRunDone = true, LegalAcceptedVersion = Current.LegalAcceptedVersion, LegalAcceptedAt = Current.LegalAcceptedAt });
+    public void Reset() => Save(new AppSettings { WindowPlace = Current.WindowPlace, LastEngineCheck = Current.LastEngineCheck, EngineChecks = Current.EngineChecks, FirstRunDone = true, LegalAcceptedVersion = Current.LegalAcceptedVersion, LegalAcceptedAt = Current.LegalAcceptedAt });
 
     private static AppSettings Validate(AppSettings s) => s with
     {
@@ -208,6 +229,7 @@ public sealed class SettingsStore(AppPaths paths)
         Retries = Math.Clamp(s.Retries, 0, 50),
         FragmentConcurrency = Math.Clamp(s.FragmentConcurrency, 1, 16),
         DownloadFolder = string.IsNullOrWhiteSpace(s.DownloadFolder) ? new AppSettings().DownloadFolder : s.DownloadFolder,
+        EngineChecks = s.EngineChecks ?? new Dictionary<string, EngineCheck>(),
         FileNameTemplate = string.IsNullOrWhiteSpace(s.FileNameTemplate) ? YtDlpArguments.DefaultTemplate : s.FileNameTemplate,
     };
 }

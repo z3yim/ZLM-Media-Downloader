@@ -15,7 +15,6 @@ public partial class RunRow
         {
             if (!value) return;
             Row.Height = Stop.Width = 40;
-            Row.SetResourceReference(Panel.BackgroundProperty, "Slot");
             Words.Margin = new Thickness(14, 0, 10, 0);
             (Number.FontSize, Number.MinWidth, Stage.FontSize, Bytes.FontSize) = (15, 40, 12, 11);
             Cancel.Focusable = false;

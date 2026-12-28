@@ -19,6 +19,9 @@ public abstract partial class FailureHost : ObservableObject
     /// <summary>Repeats only what failed (reading the link, or the download as it was asked for).</summary>
     protected abstract Task AgainAsync(string? browser);
 
+    /// <summary>A set that was saved in part says which item is missing instead of the general words.</summary>
+    protected virtual string? PartOfSet => null;
+
     private string Site => FailedUrl is { } u ? Platform.Detect(u).Id : "";
     public bool CanRetry => Failure is { CanRetry: true };
     public bool CanSignIn => Failure is { NeedsSignIn: true } && SiteSignIn.Sites.ContainsKey(Site);
@@ -28,7 +31,7 @@ public abstract partial class FailureHost : ObservableObject
     public bool SignInOptional => Failure is { Code: ErrorCode.BotCheck };
     public string? FailTitle => Failure is not { } f ? null : f.Code == ErrorCode.Cancelled ? Loc.T("ui.cancelled")
         : f.Code == ErrorCode.BotCheck ? Loc.F("fail.BotCheck", Platform.ById(Site).Name) : Loc.T("fail." + f.Stage);
-    public string? FailText => Failure is { } f ? TextOf(f) : null;
+    public string? FailText => Failure is { } f ? PartOfSet ?? TextOf(f) : null;
 
     public static string TextOf(Failure f)
     {

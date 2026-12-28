@@ -1,6 +1,6 @@
 # ZLM Media Downloader — Privacy Policy
 
-Version 1.3 · Effective 2026-12-20
+Version 1.4 · Effective 2026-12-28
 Copyright © 2026 ZLM Software
 
 This policy explains what ZLM Media Downloader ("the app") does with data. It describes what the app's code does in this version. It was checked against the code before release.
@@ -18,7 +18,7 @@ Each connection below sends your IP address and normal web request details (such
 
 **Engine install and update (GitHub)**
 - What: the app asks api.github.com for the latest release of yt-dlp (github.com/yt-dlp/yt-dlp, or yt-dlp/yt-dlp-nightly-builds if you turned on nightly builds), FFmpeg/FFprobe (github.com/yt-dlp/FFmpeg-Builds) and Deno (github.com/denoland/deno), and downloads the file, its published checksums and yt-dlp's signature from github.com and GitHub's download servers. The user agent sent is "ZLM-Media-Downloader".
-- When: at start-up if an engine is missing or damaged; at most once a day, when no download is running, to look for engine updates (FFmpeg at most once in 30 days); when a website has changed so that yt-dlp can no longer read it, or refuses yt-dlp, at most once an hour; and when you choose "Update and repair" in Settings. The first three happen only while "Check engines for updates automatically" is on (it is on by default).
+- When: at start-up if an engine is missing or damaged; at most once a day, when no download is running, to look for updates of each engine (a new FFmpeg is downloaded at most once in 7 days; if GitHub cannot be reached, the app tries that engine again after 1 hour, then after longer and longer pauses); when a website has changed so that yt-dlp can no longer read it, or refuses yt-dlp, at most once an hour; and when you choose "Update and repair" in Settings. The first three happen only while "Check engines for updates automatically" is on (it is on by default).
 - Can it be turned off: yes. In Settings, under "Download engines", turn off "Check engines for updates automatically". The app then does not check for, download or install engines by itself, not even a missing one. It connects for engines only when you choose "Update and repair" in Settings, or "Try again" on the start screen that appears when an engine is missing. The engines are needed for downloading.
 - GitHub's privacy statement: https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement
 
@@ -28,13 +28,13 @@ Each connection below sends your IP address and normal web request details (such
 - Can it be turned off: yes, simply do not use "Check for updates".
 
 **The links you download**
-- What: when you paste or open a link, yt-dlp (helped by Deno for YouTube) connects to that website and its content servers to read the media details and download the files you choose. The app also loads the preview picture (thumbnail) from the site's image server, for example i.ytimg.com for YouTube, and keeps it in its cache folder until the app closes.
+- What: when you paste or open a link, yt-dlp (helped by Deno for YouTube) connects to that website and its content servers to read the media details and download the files you choose. The app also loads the preview picture (thumbnail) from the site's image server, for example i.ytimg.com for YouTube, and keeps it in its cache folder until the app closes. Photos of an Instagram post are read the same way, and the app itself downloads the ones you choose from Instagram's image servers (cdninstagram.com and fbcdn.net).
 - Who receives it: the website of the link, for example YouTube (Google), TikTok, Facebook or Instagram (Meta), or another site supported by yt-dlp. That website sees your IP address and the request, as it would in a browser, and may apply its own tracking and terms.
 - When: only for links you paste or open yourself, or links found by the optional clipboard watch (see below).
 - Privacy policies: Google and YouTube https://policies.google.com/privacy · TikTok https://www.tiktok.com/legal/privacy-policy · Meta (Facebook) https://www.facebook.com/privacy/policy · Instagram https://privacycenter.instagram.com/policy · for any other site, see that site's own policy.
 
 **Proxy (optional)**
-If you enter a proxy in Settings, Advanced, yt-dlp sends its traffic through that proxy, and the proxy operator can see it. No proxy is set by default.
+If you enter a proxy in Settings, Advanced, yt-dlp, preview pictures and photo downloads go through that proxy, and the proxy operator can see that traffic. No proxy is set by default.
 
 ## 3. Sign-ins (only if you choose to)
 

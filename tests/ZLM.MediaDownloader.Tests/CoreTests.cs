@@ -145,20 +145,40 @@ public class StorageTests
         File.WriteAllText(paths.Settings, """{ "Language": "ar", "LastEngineCheck": null }""");
         var old = new SettingsStore(paths).Load();
         Assert.True(old.AutoUpdateEngines);
-        Assert.Equal((true, true), old.AutoEngineWork(allReady: false, now));
-        Assert.Equal((false, true), old.AutoEngineWork(allReady: true, now));
-        Assert.Equal((false, false), (old with { LastEngineCheck = now.AddHours(-2) }).AutoEngineWork(true, now)); // at most daily
-        Assert.Equal((false, true), (old with { LastEngineCheck = now.AddDays(-2) }).AutoEngineWork(true, now));
+        Assert.True(old.EngineIsDue("yt-dlp", now));
+        Assert.False((old with { LastEngineCheck = now.AddHours(-2) }).EngineIsDue("yt-dlp", now)); // at most daily, also from a 1.1.8 file
+        Assert.True((old with { LastEngineCheck = now.AddDays(-2) }).EngineIsDue("yt-dlp", now));
 
-        // off: no install of a missing engine and no update check, whatever the last check time
+        // off: no update check, whatever the last check time
         var store = new SettingsStore(paths);
         store.Save(old with { AutoUpdateEngines = false });
         var off = new SettingsStore(paths).Load();
         Assert.False(off.AutoUpdateEngines);
         Assert.Contains("\"AutoUpdateEngines\": false", File.ReadAllText(paths.Settings));
-        Assert.Equal((false, false), off.AutoEngineWork(allReady: false, now));
-        Assert.Equal((false, false), off.AutoEngineWork(allReady: true, now));
-        Assert.Equal((false, false), (off with { LastEngineCheck = now.AddDays(-30) }).AutoEngineWork(false, now));
+        Assert.False(off.EngineIsDue("yt-dlp", now));
+        Assert.False((off with { LastEngineCheck = now.AddDays(-30) }).EngineIsDue("yt-dlp", now));
+    }
+
+    [Fact]
+    public void Each_engine_has_its_own_schedule_that_survives_a_restart_and_slows_down_after_failures()
+    {
+        var paths = new AppPaths(TestDir.New());
+        var now = DateTimeOffset.UtcNow;
+        new SettingsStore(paths).Save(new AppSettings().WithEngineCheck("yt-dlp", true, now).WithEngineCheck("deno", false, now));
+        var s = new SettingsStore(paths).Load(); // the next start
+        Assert.False(s.EngineIsDue("yt-dlp", now.AddHours(23)));
+        Assert.True(s.EngineIsDue("yt-dlp", now.AddHours(24)));
+        Assert.True(s.EngineIsDue("ffmpeg", now)); // never looked up: not held back by the others
+        Assert.False(s.EngineIsDue("deno", now.AddMinutes(59)));
+        Assert.True(s.EngineIsDue("deno", now.AddHours(1)));
+        foreach (var hours in new[] { 2, 4, 8, 16, 24, 24 })
+        {
+            s = s.WithEngineCheck("deno", false, now);
+            Assert.False(s.EngineIsDue("deno", now.AddHours(hours - 0.1)));
+            Assert.True(s.EngineIsDue("deno", now.AddHours(hours)));
+        }
+        Assert.Equal(0, s.WithEngineCheck("deno", true, now).CheckOf("deno").Failures); // reached again: daily again
+        Assert.True(s.EngineIsDue("yt-dlp", now.AddDays(-3))); // the PC's clock was set back
     }
 
     [Fact]
@@ -449,7 +469,9 @@ public class LocalizationTests
         Loc.SetLanguage("ar");
         Assert.True(Loc.IsRtl);
         Assert.Contains("م.ب", Fmt.Size(5 * 1024 * 1024));
+        Assert.Equal(["5 صور", "4 صور وفيديو", "صورة ومقطعا فيديو", "صورتان", "12 صورة"], new[] { (5, 0), (4, 1), (1, 2), (2, 0), (12, 0) }.Select(n => Fmt.Items(n.Item1, n.Item2)));
         Loc.SetLanguage("en");
         Assert.Equal("≈ 5 MB", Fmt.Size(5 * 1024 * 1024, estimate: true));
+        Assert.Equal(["5 photos", "4 photos, 1 video", "3 videos"], new[] { (5, 0), (4, 1), (0, 3) }.Select(n => Fmt.Items(n.Item1, n.Item2)));
     }
 }

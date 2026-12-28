@@ -65,6 +65,13 @@ public static class Fmt
         return t.TotalHours >= 1 ? t.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture) : t.ToString(@"m\:ss", CultureInfo.InvariantCulture);
     }
 
+    /// <summary>"4 photos, 1 video" (Arabic counts two, three to ten, and more each in its own way).</summary>
+    public static string Items(int photos, int videos)
+    {
+        static string One(string what, int n) => Loc.F($"cnt.{what}.{(n == 1 ? "1" : n == 2 ? "2" : n <= 10 ? "few" : "many")}", n);
+        return videos == 0 ? One("photo", photos) : photos == 0 ? One("video", videos) : Loc.F("cnt.both", One("photo", photos), One("video", videos));
+    }
+
     public static string Eta(int? seconds)
     {
         if (seconds is not > 0) return "";

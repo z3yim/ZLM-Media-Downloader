@@ -20,6 +20,7 @@ public static class Services
     public static HttpClient Http { get; } = new() { Timeout = TimeSpan.FromMinutes(30) };
     public static EngineManager Engines { get; private set; } = null!;
     public static MediaEngines Media { get; private set; } = null!;
+    public static PostDownloader Posts { get; private set; } = null!;
     public static MemoryJobStore Store { get; private set; } = null!;
     public static DownloadQueue Queue { get; private set; } = null!;
     public static UpdateService Updates { get; private set; } = null!;
@@ -46,13 +47,22 @@ public static class Services
         Migrate();
         Engines = new EngineManager(Paths, Http) { YtDlpChannel = S.YtDlpChannel, YtDlpPinnedTag = S.YtDlpPinnedTag, MayInstall = () => S.AutoUpdateEngines };
         Media = new MediaEngines(new YtDlpClient(Engines, Paths, Http)); // an alternative engine would be named here, after it
+        Posts = new PostDownloader(DownloadAsync, (r, ct) => Media.AnalyzeAsync(r.Url, ct, r.Proxy, r.ForceIpVersion, r.CookiesFromBrowser), ThumbLoader.ClientFor, Path.Combine(Paths.Temp, "downloads"));
         Store = new MemoryJobStore();
         Updates = new UpdateService(Http, AppInfo.UpdateRepository);
         Engines.Recover(); // an engine update that a power loss cut short
         Engines.RolledBack += (id, tag) => FileLog.Error($"Engine {id} {tag} proved faulty; the previous version is back");
         Engines.Repaired += (id, from) => FileLog.Info($"Engine {id} was damaged or missing; repaired from {from}");
-        Queue = new DownloadQueue(DownloadAsync, Store, () => Settings.Current, a => Application.Current.Dispatcher.BeginInvoke(a));
+        Queue = new DownloadQueue(RunAsync, Store, () => Settings.Current, a => Application.Current.Dispatcher.BeginInvoke(a));
         Settings.Changed += s => { Engines.YtDlpChannel = s.YtDlpChannel; Engines.YtDlpPinnedTag = s.YtDlpPinnedTag; Queue.Pump(); };
+    }
+
+    private static async Task<DownloadOutcome> RunAsync(DownloadRequest r, IProgress<DownloadProgress> progress, Action<StageInfo> stage, Action<string> log, CancellationToken ct)
+    {
+        var o = await Posts.RunAsync(r, progress, stage, log, ct).ConfigureAwait(false);
+        if (!o.Success && r.Kind is DownloadKind.Photo or DownloadKind.Set)
+            FileLog.Info($"{r.Kind} not saved whole ({Platform.Detect(r.Url).Id}, {o.Error}, {o.Left?.Count ?? 1} left): {UrlText.HideLinks(o.ErrorText ?? "")}");
+        return o;
     }
 
     /// <summary>A download; when the site asks for a sign-in on the way and the user has one for it, once more with it.</summary>

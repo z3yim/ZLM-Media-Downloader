@@ -2,6 +2,39 @@
 
 All notable changes to ZLM Media Downloader. Format: Keep a Changelog; versions: SemVer.
 
+## [1.1.9] - 2026-12-28
+
+### Added
+- Instagram photos. A post with one photo shows it whole, with **Download photo**. A post with several shows them in the
+  same window: arrows (or the arrow keys) go through them, with the number and the total on the picture. **Download photo**
+  saves the one shown, **Download all** the whole set, in its order, in one folder named after the post.
+- Mixed Instagram posts: every item has its own buttons, a photo or a video with its sound, and **Download all** saves both.
+- If part of a set cannot be downloaded, the rest is saved, the app says which item is missing, and **Try again** fetches
+  only that one.
+- Photos are saved as Instagram sends them, in the largest size it offers: not converted, resized or cropped. Files that
+  are already there are never replaced.
+
+### Changed
+- Text and icons are sharper. Text uses the ClearType smoothing Windows itself uses (greyscale on screens turned
+  upright), and lines and icons are drawn on whole pixels. The font, the sizes and the layout are the same.
+- Light and dark cover the whole app: title bar, link box, settings, lists, messages, popup and the menu next to the clock.
+  With "Like Windows" the app follows at once when Windows changes, without a restart.
+- Each download engine has its own update schedule. yt-dlp, Deno and FFmpeg are looked up every 24 hours; a new FFmpeg is
+  installed by itself at most once in 7 days, and at once with Update and repair. An engine whose source cannot be reached
+  waits longer each time (1 hour up to 24) and does not hold up the others. The checks of every file are unchanged.
+- Maximum compatibility keeps the full resolution and frame rate. It used to take 1080p H.264 from a site that also had 4K;
+  now a 4K 60 fps video stays 4K 60 fps. The site's own H.264 and AAC are still copied as they are when they have the full
+  quality. Otherwise the video is converted at a higher quality than before, on the NVIDIA graphics card (NVENC) where the PC has
+  one and on the processor elsewhere, so the file is larger and 4K takes longer.
+- HDR in Maximum compatibility: a normal (SDR) version of the site is taken when it has the same quality. Otherwise the light
+  and the colours are tone mapped to SDR; before, such a video came out grey and washed out. Highest quality keeps the HDR.
+  Settings now says so under Priority.
+- M4A audio: the site's own AAC sound is copied, not encoded again.
+
+### Security
+- Photos are accepted only over HTTPS from Instagram's own image servers, up to 50 MB, and only when the file really is a
+  picture. They go through the proxy set in Settings.
+
 ## [1.1.8] - 2026-12-23
 
 Security update. Nothing else changes: the interface, the download quality and the speed are those of 1.1.7.

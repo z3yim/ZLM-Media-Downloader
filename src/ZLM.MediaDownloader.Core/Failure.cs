@@ -3,7 +3,7 @@ using ZLM.MediaDownloader.Engines.YtDlp;
 namespace ZLM.MediaDownloader.Core;
 
 /// <summary>What the app was doing when it failed. The order is the order of the work.</summary>
-public enum FailStage { Link, Read, Start, Video, Audio, Merge, Convert, Save, Engine }
+public enum FailStage { Link, Read, Start, Video, Audio, Merge, Convert, Save, Engine, Photo, Set }
 
 /// <summary>
 /// The one description of a failure, for every site, the main screen and the popup: what was being done, why it
@@ -28,6 +28,8 @@ public sealed record Failure(FailStage Stage, ErrorCode Code, string? Detail = n
     {
         ErrorCode.EngineMissing or ErrorCode.EngineBroken => FailStage.Engine,
         ErrorCode.SaveDenied or ErrorCode.DiskFull or ErrorCode.FileMissing => FailStage.Save,
+        _ when kind == DownloadKind.Photo => FailStage.Photo,
+        _ when kind == DownloadKind.Set => FailStage.Set,
         _ => step switch
         {
             "Merger" => FailStage.Merge,

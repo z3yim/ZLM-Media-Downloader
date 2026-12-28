@@ -89,6 +89,7 @@ public sealed class Tray : IDisposable
                 else AppendMenu(menu, 0x800 /* MF_SEPARATOR */, UIntPtr.Zero, null);
             GetCursorPos(out var p);
             SetForegroundWindow(_source.Handle); // so the menu closes when the user clicks elsewhere
+            Theme.ApplyToMenus();
             var rtl = Localization.Loc.IsRtl ? 0x8000u /* TPM_LAYOUTRTL */ : 0;
             var chosen = TrackPopupMenuEx(menu, 0x100 /* TPM_RETURNCMD */ | 0x2 /* TPM_RIGHTBUTTON */ | rtl, p.X, p.Y, _source.Handle, IntPtr.Zero);
             PostMessage(_source.Handle, 0, IntPtr.Zero, IntPtr.Zero); // WM_NULL, as Windows asks after a tray menu

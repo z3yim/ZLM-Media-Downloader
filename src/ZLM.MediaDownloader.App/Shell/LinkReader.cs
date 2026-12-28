@@ -53,6 +53,8 @@ public static class LinkReader
                 info = await Task.Run(() => Services.Media.AnalyzeAsync(url, ct, s.Proxy, s.ForceIpVersion, session), ct);
             }
             if (info.IsPlaylist) throw new AnalyzeException(ErrorCode.Playlist, "playlist");
+            // a photo does not say its size: measured here, so its frame is right the first time it is shown
+            if ((info.Items.FirstOrDefault() ?? info) is { IsPhoto: true } photo) await Task.WhenAny(ThumbLoader.MeasureAsync(photo.Thumbnail), Task.Delay(3000, ct));
             MediaCache.Put(url, info);
             FileLog.Info($"Link read ({site}{(info.CookiesFrom is null ? "" : ", signed in")}) in {took.ElapsedMilliseconds} ms");
             return info;

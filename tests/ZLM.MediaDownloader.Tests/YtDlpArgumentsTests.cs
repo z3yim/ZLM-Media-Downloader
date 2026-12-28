@@ -37,11 +37,13 @@ public class YtDlpArgumentsTests
     }
 
     [Fact]
-    public void Compatible_mode_asks_for_h264_and_aac_first_and_never_reencodes_in_yt_dlp()
+    public void Compatible_mode_keeps_the_full_resolution_and_frame_rate_and_never_reencodes_in_yt_dlp()
     {
         var a = YtDlpArguments.ForDownload(Req() with { Compatible = true, MaxHeight = 1080 }, Eng);
         var f = After(a, "--format");
-        Assert.StartsWith("bv*[vcodec~='^(avc1|h264)']", f);
+        Assert.DoesNotContain("vcodec", f); // a codec filter would take 1080p H.264 with 4K on offer
+        Assert.Equal("res:1080,fps,+hdr,vcodec:h264", After(a, "--format-sort")); // H.264 only among equals
+        Assert.StartsWith("res,fps,", After(YtDlpArguments.ForDownload(Req() with { Compatible = true }, Eng), "--format-sort"));
         Assert.Contains("+ba[acodec~='^(mp4a|aac)']", f);
         Assert.EndsWith("/b", f); // still downloads when the site offers no H.264; the file is converted afterwards
         Assert.Equal("mp4", After(a, "--merge-output-format"));
@@ -49,7 +51,7 @@ public class YtDlpArgumentsTests
         Assert.DoesNotContain("hdr:12", string.Join(' ', a));
 
         var best = YtDlpArguments.ForDownload(Req(), Eng);
-        Assert.DoesNotContain("avc1", After(best, "--format")); // highest quality stays the default
+        Assert.DoesNotContain("264", After(best, "--format") + After(best, "--format-sort")); // highest quality stays the default
     }
 
     [Fact]
@@ -64,11 +66,19 @@ public class YtDlpArgumentsTests
         Assert.Equal(("av1", "aac"), (s.Video, s.Audio));
         Assert.False(s.VideoOk);
         Assert.True(s.AudioOk);
-        var args = ZLM.MediaDownloader.Engines.FFmpeg.Compatibility.FixArguments("in.mp4", "out.mp4", s);
+        var args = ZLM.MediaDownloader.Engines.FFmpeg.Compatibility.FixArguments("in.mp4", "out.mp4", s, gpu: false);
         Assert.Equal("libx264", After(args, "-c:v"));
         Assert.Equal("copy", After(args, "-c:a"));
+        Assert.DoesNotContain("-r", args);           // same frame rate
         Assert.Equal("0:V:0?", After(args, "-map")); // the real video, not the cover picture
-        Assert.DoesNotContain("-vf", args);          // same resolution
+        Assert.DoesNotContain("-vf", args);          // same resolution, colours untouched
+        Assert.Equal("h264_nvenc", After(ZLM.MediaDownloader.Engines.FFmpeg.Compatibility.FixArguments("in.mp4", "out.mp4", s, gpu: true), "-c:v"));
+
+        var hdr = ZLM.MediaDownloader.Engines.FFmpeg.Compatibility.Parse(
+            """{"streams":[{"codec_name":"vp9","codec_type":"video","pix_fmt":"yuv420p10le","color_transfer":"smpte2084"}]}""");
+        Assert.True(hdr.Hdr);
+        Assert.Contains("tonemap", After(ZLM.MediaDownloader.Engines.FFmpeg.Compatibility.FixArguments("in.mp4", "out.mp4", hdr, gpu: false), "-vf"));
+        Assert.Contains("libplacebo", After(ZLM.MediaDownloader.Engines.FFmpeg.Compatibility.FixArguments("in.mp4", "out.mp4", hdr, gpu: true), "-vf"));
 
         var ok = ZLM.MediaDownloader.Engines.FFmpeg.Compatibility.Parse(
             """{"streams":[{"codec_name":"h264","codec_type":"video","pix_fmt":"yuv420p"},{"codec_name":"aac","codec_type":"audio"}]}""");
@@ -91,6 +101,9 @@ public class YtDlpArgumentsTests
         var a = YtDlpArguments.ForDownload(Req() with { Kind = DownloadKind.AudioOnly, AudioFormat = "flac" }, Eng);
         Assert.Contains("--extract-audio", a);
         Assert.Equal("flac", After(a, "--audio-format"));
+        Assert.Equal("ba/ba/b", After(a, "--format"));
+        a = YtDlpArguments.ForDownload(Req() with { Kind = DownloadKind.AudioOnly, AudioFormat = "m4a" }, Eng);
+        Assert.StartsWith("ba[acodec~='^(mp4a|aac)']/", After(a, "--format")); // copied, not encoded again
     }
 
     [Fact]

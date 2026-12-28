@@ -52,6 +52,7 @@ public static class YtDlpArguments
             "--concurrent-fragments", (string.IsNullOrWhiteSpace(r.RateLimit) ? Math.Clamp(r.FragmentConcurrency, 1, 16) : 1).ToString(),
             r.NoPlaylist ? "--no-playlist" : "--yes-playlist",
         ]);
+        if (r.Item is { } item) a.AddRange(["--playlist-items", item.ToString(System.Globalization.CultureInfo.InvariantCulture)]);
         var fromInfo = r.InfoJsonPath is { } info && File.Exists(info);
         if (engines.TempDirectory is { } temp) a.AddRange(["--paths", "temp:" + temp]);
 
@@ -60,11 +61,11 @@ public static class YtDlpArguments
         switch (r.Kind)
         {
             case DownloadKind.VideoAudio when r.Compatible && r.FormatId is null:
-                // the highest H.264 the source has, with AAC if it can be had: a lower one is never taken for the sake of its sound,
-                // which is converted afterwards like everything else that is not compatible (YtDlpClient)
-                a.AddRange(["--format", $"bv*{H264}{wm}+ba{Aac}{lang}/bv*{H264}{wm}+ba{Aac}/bv*{H264}{wm}+ba/b{H264}{wm}/b{H264}"
-                    + $"/bv*{wm}+ba{lang}/bv*{wm}+ba/b{wm}/bv*+ba/b"]);
-                a.AddRange(["--merge-output-format", "mp4", "--format-sort", $"{Resolution(r.MaxHeight)},fps,ext:mp4:m4a", "--remux-video", "mp4"]);
+                // the highest resolution and frame rate the source has, whatever its codec: compatible is about the codec, not a smaller
+                // picture. H.264 wins only among equals (nothing to convert), then SDR, which 8-bit H.264 can hold; the rest is
+                // converted afterwards (YtDlpClient)
+                a.AddRange(["--format", $"bv*{wm}+ba{Aac}{lang}/bv*{wm}+ba{lang}/bv*{wm}+ba{Aac}/bv*{wm}+ba/b{wm}/bv*+ba/b"]);
+                a.AddRange(["--merge-output-format", "mp4", "--format-sort", $"{Resolution(r.MaxHeight)},fps,+hdr,vcodec:h264", "--remux-video", "mp4"]);
                 break;
             case DownloadKind.VideoAudio:
                 a.AddRange(["--format", r.FormatId is { } id ? $"{id}+ba{lang}/{id}+ba/{id}" : $"bv*{wm}+ba{lang}/bv*{wm}+ba/b{wm}/bv*+ba/b"]);
@@ -74,8 +75,8 @@ public static class YtDlpArguments
                 a.AddRange(["--format", r.FormatId ?? $"bv{wm}/bv/bv*"]);
                 AddContainer(a, r.Container, r.MaxHeight);
                 break;
-            case DownloadKind.AudioOnly:
-                a.AddRange(["--format", r.FormatId ?? $"ba{lang}/ba/b", "--extract-audio", "--audio-format", r.AudioFormat, "--audio-quality", r.AudioQuality]);
+            case DownloadKind.AudioOnly: // M4A: the source's own AAC is copied, where the usual best (Opus) would be encoded again
+                a.AddRange(["--format", r.FormatId ?? (r.AudioFormat == "m4a" ? $"ba{Aac}{lang}/" : "") + $"ba{lang}/ba/b", "--extract-audio", "--audio-format", r.AudioFormat, "--audio-quality", r.AudioQuality]);
                 break;
             case DownloadKind.Subtitles:
                 a.AddRange(["--skip-download", "--write-subs", "--sub-langs", r.SubtitleLanguages, "--convert-subs", r.SubtitleFormat]);
@@ -205,12 +206,15 @@ public static class YtDlpArguments
     {
         var a = Common(engines);
         a.AddRange(["--dump-single-json", "--flat-playlist", "--no-warnings", "--socket-timeout", "10"]); // a site that stays silent: 10 s, not yt-dlp's 20
+        if (IsInstagram(url)) a.Add("--ignore-no-formats-error"); // photos have none; MediaInfo.Parse tells them from a video that lost its streams
         AddNetwork(a, null, proxy, ip, cookiesFromBrowser, null);
         a.AddRange(["--", RequireHttpUrl(url).AbsoluteUri]);
         return a;
     }
 
-    private const string H264 = "[vcodec~='^(avc1|h264)']", Aac = "[acodec~='^(mp4a|aac)']";
+    private static bool IsInstagram(string url) => new Uri(url).Host is var h && (h == "instagram.com" || h.EndsWith(".instagram.com", StringComparison.OrdinalIgnoreCase));
+
+    private const string Aac = "[acodec~='^(mp4a|aac)']";
 
     /// <summary>yt-dlp's "res" is the shorter side, so a limit of 1080p also means 1080×1920; with no such size, the next one up.</summary>
     private static string Resolution(int? max) => max is { } m ? $"res:{m}" : "res";

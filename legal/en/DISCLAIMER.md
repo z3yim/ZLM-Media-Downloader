@@ -1,6 +1,6 @@
 # ZLM Media Downloader — Disclaimer
 
-Version 1.3 · Effective 2026-12-20
+Version 1.4 · Effective 2026-12-28
 Copyright © 2026 ZLM Software
 
 - **A tool, not a content service.** ZLM Media Downloader downloads what you ask for, straight from the website that publishes it to your own PC. It does not host, store, mirror or redistribute any content, and it provides no channels, playlists, accounts or subscriptions.

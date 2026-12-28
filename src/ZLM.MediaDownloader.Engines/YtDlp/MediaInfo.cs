@@ -36,10 +36,17 @@ public sealed record MediaInfo(
     public string? Engine { get; init; }
     /// <summary>Read with the user's cookies: such JSON is never written to disk.</summary>
     public bool WithCookies => CookiesFrom is not null;
+    /// <summary>A photo: <see cref="Thumbnail"/> is the photo itself, whole and in its largest size.</summary>
+    public bool IsPhoto { get; init; }
+    /// <summary>An Instagram post with several photos or videos, in its order; empty for anything else.</summary>
+    public IReadOnlyList<MediaInfo> Items { get; init; } = [];
+    /// <summary>With an item of <see cref="Items"/>: its place in the post, from 1.</summary>
+    public int? Item { get; init; }
+
     /// <summary>False only when the site clearly offers sound or photos alone (a TikTok photo post); unknown counts as yes.</summary>
-    public bool MayHaveVideo => Formats.Count == 0 || Formats.Any(f => f.VCodec != "none");
+    public bool MayHaveVideo => !IsPhoto && (Formats.Count == 0 || Formats.Any(f => f.VCodec != "none"));
     /// <summary>False only when every stream clearly has no sound.</summary>
-    public bool MayHaveAudio => Formats.Count == 0 || Formats.Any(f => f.ACodec != "none");
+    public bool MayHaveAudio => !IsPhoto && (Formats.Count == 0 || Formats.Any(f => f.ACodec != "none"));
 
     /// <summary>The videos a limit leaves to choose from, as the download does: up to it, or the smallest above when there are none.</summary>
     public List<MediaFormat> VideoUpTo(int? maxHeight)
@@ -71,6 +78,41 @@ public sealed record MediaInfo(
     {
         using var doc = JsonDocument.Parse(json);
         var r = doc.RootElement;
+        var info = Read(r);
+        if (info.Extractor != "Instagram") return info;
+        if (info.IsPlaylist && r.TryGetProperty("entries", out var es) && es.ValueKind == JsonValueKind.Array)
+        {
+            var items = es.EnumerateArray().Select((e, i) => (e, n: i + 1)).Where(x => x.e.ValueKind == JsonValueKind.Object)
+                .Select(x => Named(Read(x.e)) with { Item = Int(x.e, "playlist_index") ?? x.n, Json = x.e.GetRawText() })
+                .Where(i => i.Formats.Count > 0 || i.Thumbnail is not null).ToList();
+            if (items.Count > 0) return items.Count == 1 ? items[0] : Named(info) with { IsPlaylist = false, Items = items, Thumbnail = items[0].Thumbnail };
+        }
+        return info.IsPhoto ? Named(info) : info;
+
+        // yt-dlp calls every post "Video by …": a photo or a set goes by the first line its author wrote
+        MediaInfo Named(MediaInfo i) =>
+            (Str(r, "description") ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault() is { } line ? i with { Title = line }
+            : i.Uploader is { } by ? i with { Title = $"{by} {Str(r, "id")}" } : i;
+    }
+
+    /// <summary>
+    /// Whether an Instagram picture is the cover of a video, by the kind its image server writes into the link ("efg", base64:
+    /// "….regular_photo.…", "….video_default_cover_frame.…"). A video whose streams are missing must not be offered as a photo.
+    /// </summary>
+    private static bool IsCover(string url)
+    {
+        var efg = System.Text.RegularExpressions.Regex.Match(url, "[?&]efg=([^&]+)").Groups[1].Value;
+        if (efg.Length == 0) return false;
+        try
+        {
+            var b = Uri.UnescapeDataString(efg).Replace('-', '+').Replace('_', '/').TrimEnd('=');
+            return System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(b.PadRight((b.Length + 3) / 4 * 4, '='))).Contains(".video_", StringComparison.Ordinal);
+        }
+        catch (FormatException) { return false; }
+    }
+
+    private static MediaInfo Read(JsonElement r)
+    {
         var isPlaylist = Str(r, "_type") is "playlist" or "multi_video";
         var formats = new List<MediaFormat>();
         if (r.TryGetProperty("formats", out var fs) && fs.ValueKind == JsonValueKind.Array)
@@ -95,10 +137,14 @@ public sealed record MediaInfo(
                 entries.Add(new PlaylistEntry(Int(e, "playlist_index") ?? i, Str(e, "id") ?? url, Str(e, "title"), url, Dbl(e, "duration"), Str(e, "availability")));
             }
         }
+        var thumbnail = Str(r, "thumbnail") ?? BestThumb(r);
         return new MediaInfo(Str(r, "id") ?? "", Str(r, "title") ?? Str(r, "id") ?? "", Str(r, "uploader") ?? Str(r, "channel"),
-            Str(r, "thumbnail") ?? BestThumb(r), Dbl(r, "duration"), Str(r, "webpage_url") ?? Str(r, "original_url") ?? "",
+            thumbnail, Dbl(r, "duration"), Str(r, "webpage_url") ?? Str(r, "original_url") ?? "",
             Str(r, "extractor_key") ?? "", isPlaylist, formats, entries, Keys(r, "subtitles"), Keys(r, "automatic_captions"),
-            Str(r, "upload_date"), r.TryGetProperty("is_live", out var live) && live.ValueKind == JsonValueKind.True);
+            Str(r, "upload_date"), r.TryGetProperty("is_live", out var live) && live.ValueKind == JsonValueKind.True)
+        {
+            IsPhoto = !isPlaylist && formats.Count == 0 && Str(r, "extractor_key") == "Instagram" && thumbnail is not null && !IsCover(thumbnail),
+        };
     }
 
     private static string? BestThumb(JsonElement r) =>

@@ -1,6 +1,6 @@
 # ZLM Media Downloader — Third-Party Licenses
 
-Version 1.3 · Effective 2026-12-20
+Version 1.4 · Effective 2026-12-28
 Copyright © 2026 ZLM Software
 
 ZLM Media Downloader is free software under the MIT License (the LICENSE file in the app folder). It uses the components below. Each one stays under its own licence, and nothing in the app's Terms of Use limits the rights those licences give you. The full notices are in THIRD-PARTY-NOTICES.txt and the licenses folder, both in the app's installation folder.

@@ -8,6 +8,8 @@ using ZLM.MediaDownloader.Core;
 
 namespace ZLM.MediaDownloader.App;
 
+public sealed record PhotoSize(int Width, int Height, long Bytes);
+
 /// <summary>
 /// local:ThumbLoader.Url="{Binding ThumbnailUrl}" on an Image. Downloads with our HttpClient (some CDNs refuse WPF's
 /// built-in loader), asks for JPEG/PNG rather than WebP, caches in the app's cache folder, decodes off the UI thread.
@@ -30,12 +32,14 @@ public static class ThumbLoader
             var src = await LoadAsync(u);
             if (GetUrl(img) == url) img.Source = src; // still the same item (rows are recycled)
         }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or NotSupportedException or OperationCanceledException
-                                       or InvalidOperationException or ArgumentException or UnauthorizedAccessException)
+        catch (Exception ex) when (Expected(ex))
         {
             FileLog.Info($"Thumbnail not shown ({u.Host}): {ex.Message}"); // the row keeps its placeholder
         }
     }
+
+    private static bool Expected(Exception e) => e is HttpRequestException or IOException or NotSupportedException or OperationCanceledException
+        or InvalidOperationException or ArgumentException or UnauthorizedAccessException;
 
     // one download per picture even when several images show it at once (the window and the popup); UI thread only
     private static readonly Dictionary<string, Task<string>> Fetching = [];
@@ -67,16 +71,45 @@ public static class ThumbLoader
         finally { Fetching.Remove(u.AbsoluteUri); }
     }
 
+    private static readonly Dictionary<string, PhotoSize> Sizes = [];
+
+    /// <summary>A photo's own size, once it was measured.</summary>
+    public static PhotoSize? SizeOf(string? url) => url is not null ? Sizes.GetValueOrDefault(url) : null;
+
+    /// <summary>Fetches the photo and measures it; null when it cannot be had (UI thread).</summary>
+    public static async Task<PhotoSize?> MeasureAsync(string? url)
+    {
+        if (SizeOf(url) is { } known) return known;
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var u) || u.Scheme != "https") return null;
+        try
+        {
+            var file = await FileAsync(u);
+            var size = await Task.Run(() =>
+            {
+                using var fs = File.OpenRead(file);
+                var head = BitmapDecoder.Create(fs, BitmapCreateOptions.DelayCreation | BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.None).Frames[0];
+                return new PhotoSize(head.PixelWidth, head.PixelHeight, fs.Length);
+            });
+            if (Sizes.Count > 500) Sizes.Clear();
+            return Sizes[url] = size;
+        }
+        catch (Exception e) when (Expected(e)) { return null; }
+    }
+
     private static (string Proxy, HttpClient Client)? _viaProxy;
 
-    /// <summary>The proxy set for downloads also carries the pictures, from the moment it is changed (UI thread).</summary>
-    private static HttpClient Client()
+    /// <summary>The proxy set for downloads also carries the pictures, from the moment it is changed.</summary>
+    private static HttpClient Client() => ClientFor(Services.S.Proxy);
+
+    public static HttpClient ClientFor(string? proxy)
     {
-        var proxy = Services.S.Proxy;
         if (string.IsNullOrWhiteSpace(proxy)) return Services.Http;
         // shortcut: a client left behind by a proxy change is not disposed (requests may still use it); proxies change rarely
-        if (_viaProxy is not { } c || c.Proxy != proxy) _viaProxy = c = (proxy, ProxyHttp.Create(proxy, TimeSpan.FromSeconds(30)));
-        return c.Client;
+        lock (Fetching) // a photo's download asks from its own thread
+        {
+            if (_viaProxy is not { } c || c.Proxy != proxy) _viaProxy = c = (proxy, ProxyHttp.Create(proxy, TimeSpan.FromSeconds(30)));
+            return c.Client;
+        }
     }
 
     private const long Largest = 15_000_000;
@@ -102,7 +135,7 @@ public static class ThumbLoader
         return file;
     }
 
-    private const int Widest = 1280; // enough for the largest window; smaller pictures keep their own pixels
+    private const int Widest = 1920; // enough for the largest window at 200 %; smaller pictures keep their own pixels
 
     private static BitmapSource Decode(string file, bool bars)
     {

@@ -68,6 +68,13 @@ public sealed partial class PopupViewModel : FailureHost
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(VideoCommand))] public partial bool HasVideo { get; set; } = true;
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AudioCommand))] public partial bool HasAudio { get; set; } = true;
 
+    /// <summary>An Instagram photo, or a set of photos and videos: each has keys of its own.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsVideo))] public partial bool IsPhoto { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsVideo))] public partial bool IsSet { get; set; }
+    public bool IsVideo => !IsPhoto && !IsSet;
+    [ObservableProperty] public partial string? SetCount { get; set; }
+    [ObservableProperty] public partial string? OpenText { get; set; }
+
     public MediaInfo? Info => _info;
 
     /// <summary>The bar moves only while the link is read (a hidden moving bar would still cost CPU).</summary>
@@ -92,6 +99,15 @@ public sealed partial class PopupViewModel : FailureHost
             ThumbnailUrl = f.ThumbnailUrl;
             Facts = Parts(f.VideoTag, f.DurationText, f.SizeText);
             HasVideo = f.HasVideo; HasAudio = f.HasAudio;
+            IsPhoto = _info.IsPhoto;
+            IsSet = _info.Items.Count > 0;
+            if (IsPhoto) Facts = Parts(f.DimensionsText, f.SizeText);
+            if (IsSet)
+            {
+                Shape = ScreenViewModel.ShapeOf(_info.Items[0]);
+                Facts = Parts(ScreenViewModel.CountOf(_info));
+                SetCount = _info.Items.Count.ToString(Loc.Culture);
+            }
             Note = f.HasVideo && f.HasAudio ? f.CompatNote : f.Note;
             State = PopupState.Found;
         }
@@ -108,6 +124,7 @@ public sealed partial class PopupViewModel : FailureHost
     }
 
     protected override string? FailedUrl => Url;
+    protected override string? PartOfSet => Job is { } j ? ScreenViewModel.Partly(j) : null;
 
     /// <summary>Retry: the download again as it was asked for, or only the reading of the link.</summary>
     protected override Task AgainAsync(string? browser)
@@ -140,6 +157,9 @@ public sealed partial class PopupViewModel : FailureHost
     private void Describe()
     {
         if (Job is not { } j) return;
+        IsPhoto = j.Request.Kind == DownloadKind.Photo;
+        IsSet = j.Request.Kind == DownloadKind.Set;
+        OpenText = Loc.T(IsPhoto ? "ui.openphoto" : "ui.open");
         var p = ScreenViewModel.Progress(j);
         Percent = p.Percent;
         PercentText = p.PercentText;
@@ -171,6 +191,8 @@ public sealed partial class PopupViewModel : FailureHost
 
     [RelayCommand(CanExecute = nameof(HasVideo))] private void Video() => Start(audio: false);
     [RelayCommand(CanExecute = nameof(HasAudio))] private void Audio() => Start(audio: true);
+    /// <summary>The photo, or the whole set.</summary>
+    [RelayCommand] private void Photos() => Start(audio: false);
 
     private void Start(bool audio)
     {
