@@ -47,8 +47,7 @@ public partial class MainWindow : Window
     {
         if (Host.Content is null || Host.ActualHeight < 1 || WindowState != WindowState.Normal) return;
         Height = Host.ActualHeight;
-        var work = WindowPlace.WorkArea(this);
-        if (IsVisible && Top + Height > work.Bottom) Top = Math.Max(work.Top, work.Bottom - Height);
+        if (IsVisible) WindowPlace.MoveUpInto(this, Height);
     }
 
     private Rect _screen;

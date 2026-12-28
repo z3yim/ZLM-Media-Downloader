@@ -520,7 +520,7 @@ public sealed partial class ScreenViewModel : FailureHost
             },
             _ => Loc.T(j.Request.Kind switch { DownloadKind.AudioOnly => "ui.dl.audio", DownloadKind.Photo => "ui.dl.photo", DownloadKind.Set => "ui.dl.set", _ => "ui.dl.video" }),
         };
-        var bytes = j.Request.Kind == DownloadKind.Set ? Loc.F("ui.of", j.ItemsDone, j.Request.Set.Count) : j.TotalBytes is { } t && t > 0 ? Loc.F("ui.of", Fmt.Size(j.DownloadedBytes), Fmt.Size(t, j.TotalIsEstimate)) : j.DownloadedBytes > 0 ? Fmt.Size(j.DownloadedBytes) : null;
+        var bytes = j.Request.Kind == DownloadKind.Set ? Loc.F("ui.of", j.ItemsDone, j.Request.Set.Count) : processing ? null : j.TotalBytes is { } t && t > 0 ? Loc.F("ui.of", Fmt.Size(j.DownloadedBytes), Fmt.Size(t, j.TotalIsEstimate)) : j.DownloadedBytes > 0 ? Fmt.Size(j.DownloadedBytes) : null;
         return new JobFacts(processing, percent, $"{Math.Floor(percent).ToString(Loc.Culture)}%", stage, bytes,
             processing ? null : Fmt.Speed(j.Speed) is { Length: > 0 } sp ? sp : null,
             processing ? null : Fmt.Eta(j.Eta) is { Length: > 0 } et ? et : null);

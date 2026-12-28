@@ -31,6 +31,10 @@ All notable changes to ZLM Media Downloader. Format: Keep a Changelog; versions:
   Settings now says so under Priority.
 - M4A audio: the site's own AAC sound is copied, not encoded again.
 
+### Fixed
+- When the scaling of the screen changed while the app was open, the window could jump partly off the screen.
+- While a video is being converted, the row no longer shows the size of the last part downloaded.
+
 ### Security
 - Photos are accepted only over HTTPS from Instagram's own image servers, up to 50 MB, and only when the file really is a
   picture. They go through the proxy set in Settings.
