@@ -18,7 +18,7 @@ All notable changes to ZLM Media Downloader. Format: Keep a Changelog; versions:
 - Text and icons are sharper. Text uses the ClearType smoothing Windows itself uses (greyscale on screens turned
   upright), and lines and icons are drawn on whole pixels. The font, the sizes and the layout are the same.
 - Light and dark cover the whole app: title bar, link box, settings, lists, messages, popup and the menu next to the clock.
-  With "Like Windows" the app follows at once when Windows changes, without a restart.
+  With "Same as Windows" the app follows at once when Windows changes, without a restart.
 - Each download engine has its own update schedule. yt-dlp, Deno and FFmpeg are looked up every 24 hours; a new FFmpeg is
   installed by itself at most once in 7 days, and at once with Update and repair. An engine whose source cannot be reached
   waits longer each time (1 hour up to 24) and does not hold up the others. The checks of every file are unchanged.

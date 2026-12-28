@@ -491,7 +491,7 @@ public sealed partial class ScreenViewModel : FailureHost
     {
         if (title.Length > 45) title = title[..(char.IsHighSurrogate(title[43]) ? 43 : 44)].TrimEnd() + "…";
         var mark = Loc.IsRtl ? "\u200F" : "\u200E";
-        return mark + "\u2060" + title + "\u2060" + mark;
+        return mark + (Loc.IsRtl ? "\u00A0" : "") + title + mark; // a no-break space: WPF would leave the opening mark alone at the end of a line
     }
 
     /// <summary>"4 of 5 saved. Item 3 did not download: the connection dropped." Null unless a set was saved in part.</summary>
