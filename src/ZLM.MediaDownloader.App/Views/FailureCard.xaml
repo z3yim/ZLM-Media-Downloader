@@ -5,11 +5,13 @@
              Focusable="False" AutomationProperties.AutomationId="FailureCard">
   <!-- What failed and why. DataContext: a FailureHost. The words wrap in any language; the keys that help (FailureKeys) are
        outside the part that scrolls, so Retry is always in view. -->
-  <StackPanel Margin="20,17,20,19">
+  <Border Style="{StaticResource Panel}">
+  <StackPanel Margin="16,13,16,14">
     <DockPanel>
       <l:LineIcon Width="19" Height="19" Margin="0,1,9,0" VerticalAlignment="Top" Data="{StaticResource Ico.alert}" Foreground="{DynamicResource Danger}" Weight="1.9"/>
       <TextBlock Text="{Binding FailTitle}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.AutomationId="ErrorTitle" AutomationProperties.LiveSetting="Assertive"/>
     </DockPanel>
     <TextBlock Text="{Binding FailText}" Style="{StaticResource MutedText}" FontSize="13.5" LineHeight="23.6" Margin="0,6,0,0" AutomationProperties.AutomationId="ErrorText"/>
   </StackPanel>
+  </Border>
 </UserControl>

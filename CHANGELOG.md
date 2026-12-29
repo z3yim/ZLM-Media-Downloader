@@ -2,6 +2,20 @@
 
 All notable changes to ZLM Media Downloader. Format: Keep a Changelog; versions: SemVer.
 
+## [1.1.11] - 2026-12-29
+
+### Added
+- A supported link copied while Settings are open takes the app back to the main view, which reads it at once. Changed settings
+  are kept, also a field that was still being typed in, a running download goes on and its end is announced, and no
+  popup opens. Plain text and other sites change nothing, nor does copying while the detection of links is off.
+
+### Changed
+- A glass look in light and dark for the window, Settings, lists, switches, buttons, the popup and the messages. The window's
+  size, the way it grows, the order of everything and the font are as they were. The look is drawn once with plain
+  gradients: no live blur and no motion in the background.
+- A new icon, ZLM Glass, drawn for each size from 16 to 256 pixels, in the app, Setup, the taskbar and next to the clock.
+- **Automatically clean audio files – MP3zero** is now called **Remove Audio Metadata**. What it does and your choice stay the same.
+
 ## [1.1.10] - 2026-12-29
 
 ### Added

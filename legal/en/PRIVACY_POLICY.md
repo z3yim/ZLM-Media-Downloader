@@ -72,7 +72,7 @@ Apart from the start-up entry named below, all app data is in one folder: %LOCAL
 - logs: a daily log of what the app did, with passwords, tokens and cookies masked. Logs are deleted when the app closes and again at the next start.
 - cache and temp: thumbnails, yt-dlp's cache, unfinished downloads, downloaded update installers, and the media details yt-dlp read for a link you download (so the download does not read the website again; never kept when a sign-in was used). They are deleted when the app closes and again at the next start.
 - Download list: the list of downloads is kept in memory for the current session only and is not saved to disk. A history database left by version 1.0 (zlm.db) is deleted.
-- Your downloads: saved in the folder you choose (by default Downloads\ZLM). If enabled, the title, details and cover picture from the website are written into the file. With "Automatically clean audio files – MP3zero" (on in a new installation; you can turn it off in Settings) audio files get none of this, and tags and pictures already in them are removed on your PC, inside the app, before the file is saved; nothing is sent anywhere for it. The app never deletes your finished downloads.
+- Your downloads: saved in the folder you choose (by default Downloads\ZLM). If enabled, the title, details and cover picture from the website are written into the file. With "Remove Audio Metadata" (on in a new installation; you can turn it off in Settings) audio files get none of this, and tags and pictures already in them are removed on your PC, inside the app, before the file is saved; nothing is sent anywhere for it. The app never deletes your finished downloads.
 
 ## 6. Your choices and rights
 

@@ -1,5 +1,7 @@
 ﻿using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using ZLM.MediaDownloader.App.ViewModels;
@@ -85,9 +87,45 @@ public sealed class Companion : IDisposable
 #if DEBUG
         // test builds only: a popup for the link in <data>\test-link.txt (WM_APP + 1), so a test does not touch the clipboard
         if (msg == 0x8001) _win.Dispatcher.BeginInvoke(() => Find(System.IO.File.ReadAllText(System.IO.Path.Combine(Environment.GetEnvironmentVariable("ZLM_DATA_DIR")!, "test-link.txt")).Trim(), System.Diagnostics.Stopwatch.StartNew()));
+        // and the same text as if it had been copied (WM_APP + 2)
+        if (msg == 0x8002 && _clipboard.On && UrlText.Copied(System.IO.File.ReadAllText(System.IO.Path.Combine(Environment.GetEnvironmentVariable("ZLM_DATA_DIR")!, "test-link.txt"))) is { } copied) _win.Dispatcher.BeginInvoke(() => Copied(copied, false));
+        // a click or a text from a test, done in here: UI Automation from outside brings the window to the front, and takes what the user types (WM_APP + 3)
+        if (msg == 0x8003) { handled = true; return DoForTest(System.IO.File.ReadAllText(System.IO.Path.Combine(Environment.GetEnvironmentVariable("ZLM_DATA_DIR")!, "test-do.txt")).Split('|')) ? 1 : 2; }
+        // the window as if it had moved to a screen with another scale, wParam = dots per inch (WM_APP + 4)
+        if (msg == 0x8004)
+        {
+            var at = new RECT(); GetWindowRect(hwnd, ref at);
+            var by = w.ToInt32() / 96.0 / VisualTreeHelper.GetDpi(_win).DpiScaleX;
+            at.Right = at.Left + (int)Math.Round((at.Right - at.Left) * by); at.Bottom = at.Top + (int)Math.Round((at.Bottom - at.Top) * by);
+            SendMessage(hwnd, 0x02E0 /* WM_DPICHANGED */, w.ToInt32() << 16 | w.ToInt32(), ref at);
+        }
 #endif
         return IntPtr.Zero;
     }
+
+#if DEBUG
+    private bool DoForTest(string[] what)
+    {
+        static FrameworkElement? In(DependencyObject at, string id)
+        {
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(at); i++)
+            {
+                var c = VisualTreeHelper.GetChild(at, i);
+                if (c is FrameworkElement { IsVisible: true } e && System.Windows.Automation.AutomationProperties.GetAutomationId(e) == id) return e;
+                if (In(c, id) is { } found) return found;
+            }
+            return null;
+        }
+        var el = Application.Current.Windows.OfType<Window>().Select(w => In(w, what[1])).FirstOrDefault(e => e is not null);
+        if (el is null) return false;
+        if (el is TextBox box && what[0] == "text") { FocusManager.SetFocusedElement(_win, box); box.Text = what[2]; }
+        else if (el is Expander part) part.IsExpanded = true;
+        else if (el is ComboBox list) list.IsDropDownOpen = what[0] == "open";
+        else if (el is System.Windows.Controls.Primitives.ToggleButton { Command: null } t) t.IsChecked = el is RadioButton || t.IsChecked != true;
+        else if (el is Button b) ((System.Windows.Automation.Provider.IInvokeProvider)new System.Windows.Automation.Peers.ButtonAutomationPeer(b)).Invoke();
+        return true;
+    }
+#endif
 
     private void Copied(string url, bool missed)
     {
@@ -97,6 +135,7 @@ public sealed class Companion : IDisposable
         if (url == _last && (missed || now - _lastAt < SameCopy)) return; // the same copy, reported again
         _last = url;
         _lastAt = now;
+        if (!OutOfSight && _vm.ShowSettings && !_vm.ShowSetup && !ComponentDispatcher.IsThreadModal && BackToScreen(url)) return;
         if (_popups.FirstOrDefault(p => p.Vm.Url == url && !p.IsLeaving) is { } open)
         {
             open.Vm.RetryCommand.Execute(null); // already offered; one that failed tries again
@@ -104,6 +143,25 @@ public sealed class Companion : IDisposable
         }
         if (Services.S.NotifyFound) Find(url, took);
         else if (!_vm.Screen.IsBusy && url != _vm.Screen.ShownLink) _vm.Screen.TakeLink(url); // no popups: it waits on the screen
+    }
+
+    /// <summary>
+    /// A link was copied while Settings are open: back to the screen, which reads it there, without a popup and without taking the
+    /// keyboard from another app. A download the screen shows goes on, and its end gets a popup. False: that link is being
+    /// downloaded out of sight, and is shown the usual way.
+    /// </summary>
+    private bool BackToScreen(string url)
+    {
+        // a text field saves when it is left: what was just typed counts too
+        if (FocusManager.GetFocusedElement(_win) is TextBox field) field.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
+        _vm.ShowSettings = false;
+        var screen = _vm.Screen;
+        if (url == screen.ShownLink || screen.IsAnalyzing && url == UrlText.Extract(screen.Url).FirstOrDefault()) return true; // it is there already
+        if (Services.Queue.Jobs.Any(j => !j.IsFinished && j.Url == url)) return false;
+        _popups.FirstOrDefault(p => p.Vm.Url == url && !p.IsLeaving)?.Dismiss(); // the screen offers it now
+        if (screen.IsBusy && screen.Job is { } running) _ours.Add(running.Id);
+        screen.TakeLink(url);
+        return true;
     }
 
     /// <summary>
@@ -221,6 +279,8 @@ public sealed class Companion : IDisposable
     [DllImport("user32.dll")] private static extern IntPtr MonitorFromPoint(POINT p, int flags);
 #if DEBUG
     [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr h, int flags);
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr h, ref RECT at);
+    [DllImport("user32.dll")] private static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, ref RECT at);
 #endif
     [DllImport("user32.dll")] private static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
     [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);

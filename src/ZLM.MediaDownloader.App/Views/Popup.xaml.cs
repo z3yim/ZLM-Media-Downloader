@@ -45,9 +45,6 @@ public partial class Popup : Window
     /// <summary>The progress grows out of the key that was pressed.</summary>
     private void Pressed(object sender, RoutedEventArgs e) => Run.SetValue(Motion.FromEndProperty, sender == AudioKey);
 
-    /// <summary>The picture ends at the card's round corners.</summary>
-    private void KeepRounded(object sender, SizeChangedEventArgs e) => Card.Clip = new System.Windows.Media.RectangleGeometry(new Rect(e.NewSize), Card.CornerRadius.TopLeft, Card.CornerRadius.TopLeft);
-
     /// <summary>On its way out (fading) or closed.</summary>
     public bool IsLeaving => _leaving;
     public IntPtr Handle => new WindowInteropHelper(this).Handle;

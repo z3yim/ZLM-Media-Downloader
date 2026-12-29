@@ -39,8 +39,9 @@
   <!-- the card's shadow is its own element, so the moving parts of the card do not make it be drawn again -->
   <Grid Margin="16">
     <Grid.RenderTransform><TranslateTransform x:Name="Rise"/></Grid.RenderTransform>
-    <Border CornerRadius="10" Background="{DynamicResource Surface}"><Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="5" Direction="270" Opacity="0.34" Color="Black"/></Border.Effect></Border>
-    <Border x:Name="Card" CornerRadius="10" Background="{DynamicResource Surface}" SizeChanged="KeepRounded">
+    <Border CornerRadius="18" Background="{DynamicResource Surface}"><Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="5" Direction="270" Opacity="0.34" Color="Black"/></Border.Effect></Border>
+    <Grid l:Look.Round="18">
+      <Control Style="{StaticResource Ground}"/>
       <!-- the round corners draw the card on a layer of its own, where text is grey unless told that its ground is solid -->
       <StackPanel RenderOptions.ClearTypeHint="Enabled">
         <!-- reading: shown the moment the link is copied -->
@@ -60,12 +61,12 @@
         </Grid>
 
         <Grid Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Found|Working|Done|Failed}">
-          <!-- the whole picture in its own shape, flush with the card, and the words beside it -->
+          <!-- the whole picture in its own shape, and the words beside it -->
           <Button Style="{StaticResource Bare}" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Title}" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Found|Working|Done}">
             <DockPanel>
-              <v:MediaPicture x:Name="Pic" DockPanel.Dock="Left" VerticalAlignment="Top" Url="{Binding ThumbnailUrl}" Site="{Binding PlatformId}" Shape="{Binding Shape}"/>
-              <StackPanel Margin="14,11,14,10" VerticalAlignment="Center">
-                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" LineHeight="20" LineStackingStrategy="BlockLineHeight" MaxHeight="40" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Margin="0,0,20,0"
+              <v:MediaPicture x:Name="Pic" DockPanel.Dock="Left" Margin="10,10,0,10" VerticalAlignment="Top" Url="{Binding ThumbnailUrl}" Site="{Binding PlatformId}" Shape="{Binding Shape}"/>
+              <StackPanel Margin="12,10,4,10" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" LineHeight="20" LineStackingStrategy="BlockLineHeight" MaxHeight="40" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Margin="0,0,30,0"
                            l:TextDir.Of="{Binding Title}" AutomationProperties.AutomationId="PopupTitle">
                   <TextBlock.TextAlignment><MultiBinding Converter="{StaticResource StartSide}"><Binding Path="Title"/><Binding Path="FlowDirection" Source="{x:Static l:LocSource.Instance}"/></MultiBinding></TextBlock.TextAlignment>
                 </TextBlock>
@@ -95,12 +96,12 @@
               <TextBlock Text="{Binding FailText}" FontSize="12" LineHeight="20.4" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" AutomationProperties.AutomationId="ErrorText"/>
             </ScrollViewer>
           </StackPanel>
-          <Button Style="{StaticResource Close}" Margin="0,5,5,0" VerticalAlignment="Top" Command="{Binding CloseCommand}" ToolTip="{l:T ui.close}" AutomationProperties.Name="{l:T ui.close}" AutomationProperties.AutomationId="PopupClose">
+          <Button Style="{StaticResource Close}" Margin="0,7,7,0" VerticalAlignment="Top" Command="{Binding CloseCommand}" ToolTip="{l:T ui.close}" AutomationProperties.Name="{l:T ui.close}" AutomationProperties.AutomationId="PopupClose">
             <l:LineIcon Width="15" Height="15" Data="{StaticResource Ico.close}"/>
           </Button>
         </Grid>
 
-        <l:KeyRow Main="1.2" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Found}">
+        <l:KeyRow FitFrom="2" Margin="10,0,10,10" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Found}">
           <Button Style="{StaticResource PopMainKey}" Click="Pressed" Visibility="{Binding IsPhoto, Converter={StaticResource Vis}}" Command="{Binding PhotosCommand}" AutomationProperties.Name="{l:T ui.photo}" AutomationProperties.AutomationId="PopupPhoto">
             <StackPanel Orientation="Horizontal"><l:LineIcon Style="{StaticResource Icon}" Data="{StaticResource Site.instagram}"/><TextBlock Text="{l:T ui.photo}"/></StackPanel>
           </Button>
@@ -117,8 +118,8 @@
             <StackPanel Orientation="Horizontal"><l:LineIcon Style="{StaticResource Icon}" Data="{StaticResource Ico.audio}"/><TextBlock Text="{l:T ui.audio}"/></StackPanel>
           </Button>
         </l:KeyRow>
-        <v:RunRow x:Name="Run" Compact="True" l:Motion.Widen="True" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Working}" AutomationProperties.AutomationId="PopupProgress"/>
-        <l:KeyRow Main="1.2" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Done}">
+        <v:RunRow x:Name="Run" Compact="True" Margin="10,0,10,10" l:Motion.Widen="True" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Working}" AutomationProperties.AutomationId="PopupProgress"/>
+        <l:KeyRow FitFrom="2" Margin="10,0,10,10" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Done}">
           <Button Style="{StaticResource PopMainKey}" Visibility="{Binding IsVideo, Converter={StaticResource Vis}}" Command="{Binding OpenFileCommand}" AutomationProperties.Name="{Binding OpenText}" AutomationProperties.AutomationId="PopupOpenFile">
             <StackPanel Orientation="Horizontal"><l:LineIcon Style="{StaticResource Icon}" Data="{StaticResource Ico.play}"/><TextBlock Text="{Binding OpenText}"/></StackPanel>
           </Button>
@@ -132,9 +133,9 @@
             <StackPanel Orientation="Horizontal"><l:LineIcon Style="{StaticResource Icon}" Data="{StaticResource Ico.folder}"/><TextBlock Text="{l:T ui.folder}"/></StackPanel>
           </Button>
         </l:KeyRow>
-        <v:FailureKeys Compact="True" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Failed}"/>
+        <v:FailureKeys Compact="True" Margin="10,0,10,10" Visibility="{Binding State, Converter={StaticResource Vis}, ConverterParameter=Failed}"/>
       </StackPanel>
-    </Border>
-    <Border CornerRadius="10" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" IsHitTestVisible="False"/>
+    </Grid>
+    <Border CornerRadius="18" BorderBrush="{DynamicResource Rim}" BorderThickness="1" IsHitTestVisible="False"/>
   </Grid>
 </Window>

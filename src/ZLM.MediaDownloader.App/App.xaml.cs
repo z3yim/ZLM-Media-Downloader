@@ -35,6 +35,10 @@ public partial class App : Application
         AppDomain.CurrentDomain.UnhandledException += (_, ex) => FileLog.Error("Fatal", ex.ExceptionObject as Exception);
         TaskScheduler.UnobservedTaskException += (_, ex) => { FileLog.Error("Background task", ex.Exception); ex.SetObserved(); };
 
+#if DEBUG
+        // test builds only: no window of a test copy can become the active one, so the keyboard stays with the program the user works in
+        if (Environment.GetEnvironmentVariable("ZLM_TEST_QUIET") is not null) SetWindowsHookEx(5 /* WH_CBT, this thread only */, NeverActive, IntPtr.Zero, GetCurrentThreadId());
+#endif
         EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((o, _) =>
         {
             var w = (Window)o;
@@ -81,6 +85,14 @@ public partial class App : Application
         new Thread(() => { while (_quit!.WaitOne()) Dispatcher.BeginInvoke(() => { if (!Services.Queue.HasWork) ExitApp(ask: false); }); }) { IsBackground = true }.Start();
         Dispatcher.BeginInvoke(DispatcherPriority.Background, () => vm.Engines.AutoAsync(later: atSignIn));
     }
+
+#if DEBUG
+    private delegate IntPtr Cbt(int code, IntPtr w, IntPtr l);
+    private static readonly Cbt NeverActive = (code, w, l) => code is 5 or 9 /* HCBT_ACTIVATE, HCBT_SETFOCUS */ ? 1 : CallNextHookEx(IntPtr.Zero, code, w, l);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern IntPtr SetWindowsHookEx(int kind, Cbt call, IntPtr module, uint thread);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern IntPtr CallNextHookEx(IntPtr hook, int code, IntPtr w, IntPtr l);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
+#endif
 
     private string? _told;
 

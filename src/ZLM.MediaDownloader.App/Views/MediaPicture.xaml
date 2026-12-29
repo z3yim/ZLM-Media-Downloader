@@ -4,7 +4,7 @@
              xmlns:l="clr-namespace:ZLM.MediaDownloader.App"
              x:Name="Me" FlowDirection="LeftToRight" Focusable="False" IsHitTestVisible="False">
   <!-- The whole picture in its own colours and proportions; until it is there, the site's pictogram. -->
-  <Grid Background="{DynamicResource Quiet}">
+  <Grid Background="{DynamicResource Quiet}" l:Look.Round="14">
     <l:SiteIcon Width="32" Height="32" TextElement.Foreground="{DynamicResource Muted}" Site="{Binding Site, ElementName=Me}" Visibility="{Binding Source, ElementName=Picture, Converter={StaticResource VisNot}}"/>
     <Image x:Name="Picture" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" l:ThumbLoader.Url="{Binding Url, ElementName=Me}"/>
   </Grid>

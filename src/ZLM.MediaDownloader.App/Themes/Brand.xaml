@@ -3,17 +3,18 @@
   <FontFamily x:Key="UiFont">pack://application:,,,/ZLMMediaDownloader;component/Fonts/#Alexandria, Segoe UI</FontFamily>
 
   <!-- No platform logos: sites are named in text (their brand terms do not grant logo use; legal/COMPONENTS.json). -->
-  <!-- ZLM mark (assets/brand/zlm-icon.svg) -->
+  <!-- ZLM Glass at a small size: the Z alone, as in the icon's 16 to 24 px pictures (assets/brand/zlm.ico) -->
   <DrawingImage x:Key="Logo.zlm">
     <DrawingImage.Drawing>
       <DrawingGroup>
+        <GeometryDrawing Geometry="M236 0 H788 a236 236 0 0 1 236 236 V788 a236 236 0 0 1 -236 236 H236 a236 236 0 0 1 -236 -236 V236 a236 236 0 0 1 236 -236 z">
+          <GeometryDrawing.Brush><LinearGradientBrush StartPoint="0.2,0" EndPoint="0.8,1"><GradientStop Offset="0" Color="#209AA5"/><GradientStop Offset="1" Color="#0A4954"/></LinearGradientBrush></GeometryDrawing.Brush>
+        </GeometryDrawing>
         <GeometryDrawing>
-          <GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#0A6873"/><GradientStop Offset="1" Color="#19A9B6"/></LinearGradientBrush></GeometryDrawing.Brush>
-          <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,256,256" RadiusX="56" RadiusY="56"/></GeometryDrawing.Geometry>
+          <GeometryDrawing.Pen><Pen Thickness="51"><Pen.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#99FFFFFF"/><GradientStop Offset="0.5" Color="#1FFFFFFF"/><GradientStop Offset="1" Color="#66FFFFFF"/></LinearGradientBrush></Pen.Brush></Pen></GeometryDrawing.Pen>
+          <GeometryDrawing.Geometry><RectangleGeometry Rect="26,26,972,972" RadiusX="210" RadiusY="210"/></GeometryDrawing.Geometry>
         </GeometryDrawing>
-        <GeometryDrawing Geometry="M72 70 H184 L96 168 M94 132 L96 168 L132 166 M72 200 H184">
-          <GeometryDrawing.Pen><Pen Brush="White" Thickness="24" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen>
-        </GeometryDrawing>
+        <GeometryDrawing Brush="White" Geometry="M204.8 204.8 H819.2 V358.4 L442.9 665.6 H819.2 V819.2 H204.8 V665.6 L581.1 358.4 H204.8 Z"/>
       </DrawingGroup>
     </DrawingImage.Drawing>
   </DrawingImage>
@@ -40,6 +41,10 @@
   <Geometry x:Key="Ico.link">M10 14 a4.2 4.2 0 0 0 6 0 l3.2 -3.2 a4.2 4.2 0 0 0 -6 -6 L11.8 6.2 M14 10 a4.2 4.2 0 0 0 -6 0 l-3.2 3.2 a4.2 4.2 0 0 0 6 6 L12.2 17.8</Geometry>
   <Geometry x:Key="Ico.sliders">M4 7.5 H12 M17 7.5 H20 M4 16.5 H7 M12 16.5 H20 M12 7.5 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 z M7 16.5 a2.5 2.5 0 1 0 5 0 a2.5 2.5 0 1 0 -5 0 z</Geometry>
   <Geometry x:Key="Ico.person">M8.3 8 a3.7 3.7 0 1 0 7.4 0 a3.7 3.7 0 1 0 -7.4 0 z M4.8 20 a7.2 7.2 0 0 1 14.4 0</Geometry>
+  <Geometry x:Key="Ico.globe">M3 12 a8.6 8.6 0 1 0 18 0 a8.6 8.6 0 1 0 -18 0 z M3 12 H21 M12 3 a14 14 0 0 1 0 18 a14 14 0 0 1 0 -18 z</Geometry>
+  <Geometry x:Key="Ico.save">M12 3.5 V14.5 M7.5 10 L12 14.5 L16.5 10 M4 15.5 V17.5 a2.5 2.5 0 0 0 2.5 2.5 h11 a2.5 2.5 0 0 0 2.5 -2.5 V15.5</Geometry>
+  <Geometry x:Key="Ico.chip">M8 6 h8 a2 2 0 0 1 2 2 v8 a2 2 0 0 1 -2 2 h-8 a2 2 0 0 1 -2 -2 v-8 a2 2 0 0 1 2 -2 z M10 3 V6 M14 3 V6 M10 18 V21 M14 18 V21 M3 10 H6 M3 14 H6 M18 10 H21 M18 14 H21</Geometry>
+  <Geometry x:Key="Ico.info">M3 12 a8.6 8.6 0 1 0 18 0 a8.6 8.6 0 1 0 -18 0 z M12 11 V16.5 M12 7.6 V7.7</Geometry>
   <Geometry x:Key="Ico.minimize">M6 12 H18</Geometry>
   <Geometry x:Key="Ico.down">M6 9.5 L12 15.5 L18 9.5</Geometry>
   <Geometry x:Key="Ico.back">M19 12 H5 M11 6 L5 12 L11 18</Geometry>

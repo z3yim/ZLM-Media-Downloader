@@ -431,10 +431,10 @@ S = {
 "ui.saved.set": ("{0} saved in “{1}”", "حُفظت {0} في مجلد «{1}»"),
 "ui.saved.setv": ("{0} saved in “{1}”", "حُفظ {0} في مجلد «{1}»"),
 "ui.set": ("Download all", "تحميل المجموعة"),
-"set.clean": ("Automatically clean audio files – MP3zero", "تنظيف الملفات الصوتية تلقائياً – MP3zero"),
-"set.clean.note": ("Audio is saved without a cover, title, artist, links or other tags. The sound is not encoded again and its quality stays the same. Videos and photos are not affected.", "يُحفظ الصوت دون صورة غلاف أو عنوان أو اسم فنان أو روابط أو بيانات أخرى. لا يُعاد ترميز الصوت، وتبقى جودته كما هي. ولا يؤثر ذلك في الفيديو والصور."),
-"ui.unclean": ("The audio is saved, but MP3zero could not clean its tags. The sound itself is fine.", "حُفظ الصوت، لكن تعذّر على MP3zero تنظيف بياناته. الصوت نفسه سليم."),
-"pop.unclean": ("Saved, but its tags were not cleaned.", "حُفظ، لكن لم تُنظَّف بياناته."),
+"set.clean": ("Remove Audio Metadata", "حذف البيانات الوصفية من الصوت"),
+"set.clean.note": ("Remove unnecessary audio metadata and embedded artwork without affecting audio quality.", "إزالة البيانات الوصفية غير الضرورية وصورة الغلاف دون التأثير على جودة الصوت."),
+"ui.unclean": ("The audio is saved, but its metadata could not be removed. The sound itself is fine.", "حُفظ الصوت، لكن تعذّر حذف بياناته الوصفية. الصوت نفسه سليم."),
+"pop.unclean": ("Saved, but its metadata was not removed.", "حُفظ، لكن لم تُحذف بياناته الوصفية."),
 "ui.view": ("View photos", "عرض الصور"),
 }
 here = os.path.dirname(os.path.abspath(__file__))

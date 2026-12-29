@@ -56,6 +56,17 @@ public static class Motion
     });
     public static void SetScan(DependencyObject o, bool v) => o.SetValue(ScanProperty, v);
 
+    /// <summary>Knob: where the knob of a switch stands, on or off. It slides when the user moves it.</summary>
+    public static readonly DependencyProperty KnobProperty = DependencyProperty.RegisterAttached("Knob", typeof(bool), typeof(Motion), new PropertyMetadata(false, (d, e) =>
+    {
+        if (d is not FrameworkElement knob) return;
+        if (knob.RenderTransform is not TranslateTransform { IsFrozen: false } at) knob.RenderTransform = at = new TranslateTransform();
+        var x = e.NewValue is true ? 20 : 0;
+        at.BeginAnimation(TranslateTransform.XProperty, On && knob.IsVisible ? new DoubleAnimation(x, TimeSpan.FromMilliseconds(170)) { EasingFunction = Ease } : null);
+        at.X = x;
+    }));
+    public static void SetKnob(DependencyObject o, bool v) => o.SetValue(KnobProperty, v);
+
     private static DependencyProperty Make(string name, Action<UIElement, bool> play) =>
         DependencyProperty.RegisterAttached(name, typeof(bool), typeof(Motion), new PropertyMetadata(false, (d, e) =>
         {

@@ -13,7 +13,7 @@ public static class DialogKit
         {
             Title = title, Width = width, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            FlowDirection = LocSource.Instance.FlowDirection, ShowInTaskbar = false,
+            FlowDirection = LocSource.Instance.FlowDirection, ShowInTaskbar = false, Style = (Style)Application.Current.FindResource("Dialog"),
         };
         w.SetResourceReference(Window.BackgroundProperty, "Surface");
         w.SetResourceReference(Window.ForegroundProperty, "Text");
@@ -64,7 +64,7 @@ public static class CookiesDialog
         no.IsCancel = true;
         w.Content = new StackPanel
         {
-            Margin = new Thickness(20),
+            Margin = new Thickness(16, 14, 16, 16),
             Children = { DialogKit.Text(Loc.T("cookies.body")), DialogKit.Text(Loc.T("cookies.note"), true), combo, DialogKit.Buttons(no, ok) },
         };
         return w.ShowDialog() == true ? result : null;
@@ -98,7 +98,7 @@ public static class LegalDialogs
         title.SetResourceReference(TextBlock.FontSizeProperty, "FsTitle"); title.FontWeight = FontWeights.Bold;
         w.Content = new StackPanel
         {
-            Margin = new Thickness(20),
+            Margin = new Thickness(16, 14, 16, 16),
             Children = { title, DialogKit.Text(Loc.T("consent.body")), Links(w), DialogKit.Text(Loc.F("consent.note", info.TermsVersion, info.EffectiveDate), true), DialogKit.Buttons(no, yes) },
         };
         if (detects) ((StackPanel)w.Content).Children.Insert(2, DialogKit.Text(Loc.T("consent.clipboard"))); // not after an update where it is still off: that is asked by itself
@@ -120,7 +120,7 @@ public static class LegalDialogs
         title.SetResourceReference(TextBlock.FontSizeProperty, "FsTitle"); title.FontWeight = FontWeights.Bold;
         w.Content = new StackPanel
         {
-            Margin = new Thickness(20),
+            Margin = new Thickness(16, 14, 16, 16),
             Children = { title, DialogKit.Text(Loc.T("ask.detect.body")), DialogKit.Text(Loc.T("ask.detect.privacy")), DialogKit.Text(Loc.T("ask.detect.note"), true), DialogKit.Buttons(no, yes) },
         };
         return w.ShowDialog() == true;
@@ -153,13 +153,13 @@ public static class LegalDialogs
         close.Click += (_, _) => w.Close();
         System.Windows.Automation.AutomationProperties.SetAutomationId(close, "LegalClose");
         var buttons = DialogKit.Buttons(close);
-        buttons.Margin = new Thickness(20, 8, 20, 16);
+        buttons.Margin = new Thickness(16, 8, 16, 14);
         DockPanel.SetDock(buttons, Dock.Bottom);
         var file = Core.Legal.DocumentPath(Core.Legal.Folder, Loc.Language, doc);
         string text;
         try { text = File.ReadAllText(file); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { text = Loc.T("legal.missing"); }
-        var body = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Padding = new Thickness(20, 16, 20, 0), Content = Render(text), Focusable = true };
+        var body = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Padding = new Thickness(18, 14, 18, 0), Content = Render(text), Focusable = true };
         System.Windows.Automation.AutomationProperties.SetAutomationId(body, "LegalText");
         w.Content = new DockPanel { Children = { buttons, body } };
         w.ShowDialog();

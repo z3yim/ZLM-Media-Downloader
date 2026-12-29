@@ -14,8 +14,9 @@ public partial class RunRow
         set
         {
             if (!value) return;
-            Row.Height = Stop.Width = 40;
-            Words.Margin = new Thickness(14, 0, 10, 0);
+            Row.Height = 36;
+            Stop.Width = 38;
+            Words.Margin = new Thickness(13, 0, 47, 0);
             (Number.FontSize, Number.MinWidth, Stage.FontSize, Bytes.FontSize) = (15, 40, 12, 11);
             Cancel.Focusable = false;
             AutomationProperties.SetAutomationId(Cancel, "PopupCancel");

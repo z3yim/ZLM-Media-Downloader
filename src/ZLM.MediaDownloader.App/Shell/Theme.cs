@@ -17,13 +17,17 @@ public static class Theme
     private const string FluentPack = "pack://application:,,,/PresentationFramework.Fluent;component/Themes/";
 
     // One petrol hue and its neutrals; coral only for a failure. Petrol is on the main key, the progress and the accents, in both looks.
+    // "a|b" runs from a, at the top, to b. The glass is painted: light that falls on a petrol ground, and panels that let it through.
+    // Nothing behind the window is read or blurred, so it costs nothing while it stands still.
     private static readonly (string Key, string Light, string Dark)[] Colours =
     [
-        ("Head", "#E9F0F0", "#182225"), ("Slot", "#FFFFFF", "#0B1113"), ("Lip", "#768B8F", "#5F7478"), ("OnHead", "#0D2327", "#E9F0F0"), ("OnHeadMuted", "#4F6468", "#9DAFB2"),
-        ("HeadHover", "#D9E4E4", "#263438"), ("Shade", "#140D2327", "#59000000"),
-        ("Surface", "#FAFCFC", "#101719"), ("Text", "#0D2327", "#E9F0F0"), ("Muted", "#566A6E", "#97A9AC"), ("BorderBrush", "#DAE3E4", "#222F32"),
-        ("Key", "#0C4049", "#11505A"), ("OnKey", "#FFFFFF", "#FFFFFF"), ("Quiet", "#E4ECEC", "#1A2629"), ("QuietHover", "#D7E2E2", "#223135"), ("Fill", "#177A84", "#1A7F89"),
-        ("Accent", "#177A84", "#4FB3BD"), ("Danger", "#AC3721", "#FF9B82"),
+        ("GroundLight", "#EEF5F6|#DCE8EA", "#1A272C|#0A1114"), ("GlowA", "#387CCBD3", "#2E3A9AA6"), ("GlowB", "#2E4FB3BD", "#331F7A86"),
+        ("Glass", "#CCFFFFFF|#8FFFFFFF", "#15DCF3F5|#0BDCF3F5"), ("Rim", "#FFFFFFFF|#2E1D5660", "#57E6FBFC|#17E6FBFC"),
+        ("Surface", "#F7FBFB", "#142024"), ("Text", "#0D2327", "#EDF4F4"), ("Muted", "#415558", "#B6C5C8"), ("BorderBrush", "#24123C44", "#21D8F0F2"),
+        ("Head", "#EEF5F6", "#1A272C"), ("OnHead", "#0D2327", "#EDF4F4"), ("OnHeadMuted", "#415558", "#B6C5C8"), ("HeadHover", "#1A0C4049", "#1FFFFFFF"), ("Slot", "#E6FFFFFF|#BFFFFFFF", "#1ADCF3F5|#10DCF3F5"), ("Lip", "#64797D", "#889DA1"),
+        ("Key", "#177A84|#0E535D", "#1A7F89|#0F5862"), ("KeyHover", "#197F8A|#136873", "#1B818B|#166F79"), ("KeyRim", "#80FFFFFF|#1AFFFFFF", "#8CC9F8FB|#26C9F8FB"), ("KeyBase", "#0C4049", "#0E434C"), ("OnKey", "#FFFFFF", "#FFFFFF"), ("Fill", "#177A84", "#1A7F89"),
+        ("Quiet", "#120C4049|#1C0C4049", "#1CDCF3F5|#12DCF3F5"), ("QuietHover", "#200C4049|#2B0C4049", "#2EDCF3F5|#1FDCF3F5"), ("QuietRim", "#B3FFFFFF|#2E0C4049", "#4DE6FBFC|#14E6FBFC"), ("Off", "#7C9195", "#6E8286"),
+        ("Accent", "#146E78", "#6ED0D9"), ("Danger", "#A5331E", "#FFAA94"),
         ("Scrim", "#A8081417", "#A8081417"), // under white signs on a picture
     ];
     // the keys WPF Fluent's stock lists, tooltips and menus read, which would otherwise be Windows' neutral grays
@@ -43,9 +47,11 @@ public static class Theme
     {
         IsDark = (settings ?? Services.S).Theme switch { "dark" => true, "light" => false, _ => SystemIsDark() };
         var r = new ResourceDictionary();
-        foreach (var (key, light, dark) in Colours) r[key] = Frozen(C(IsDark ? dark : light));
-        Color shade = ((SolidColorBrush)r["Shade"]).Color, accent = ((SolidColorBrush)r["Accent"]).Color, none = Color.FromArgb(0, accent.R, accent.G, accent.B);
-        r["HeadShade"] = Gradient(new Point(0, 1), (shade, 0), (Color.FromArgb(0, shade.R, shade.G, shade.B), 1));
+        foreach (var (key, light, dark) in Colours)
+            r[key] = (IsDark ? dark : light).Split('|') is [var top, var foot] ? Gradient(new Point(0, 1), (C(top), 0), (C(foot), 1)) : Frozen(C(IsDark ? dark : light));
+        r["LightAbove"] = Glow((SolidColorBrush)r["GlowA"], new Point(0.88, 0), 0.75, 0.6);
+        r["LightBelow"] = Glow((SolidColorBrush)r["GlowB"], new Point(0.06, 1), 0.8, 0.7);
+        Color accent = ((SolidColorBrush)r["Accent"]).Color, none = accent with { A = 0 };
         r["ScanLight"] = Gradient(new Point(1, 0), (none, 0), (accent, 0.5), (none, 1));
         // the small tags on the keys: a colour of their own, because text under an opacity is drawn without ClearType
         foreach (var on in new[] { "Text", "OnKey" }) r[on + "Soft"] = Frozen(((SolidColorBrush)r[on]).Color with { A = 0xCC });
@@ -68,6 +74,12 @@ public static class Theme
     private static LinearGradientBrush Gradient(Point to, params (Color Colour, double At)[] stops)
     {
         var b = new LinearGradientBrush(new GradientStopCollection(stops.Select(s => new GradientStop(s.Colour, s.At))), default, to);
+        b.Freeze();
+        return b;
+    }
+    private static RadialGradientBrush Glow(SolidColorBrush light, Point at, double width, double height)
+    {
+        var b = new RadialGradientBrush(light.Color, light.Color with { A = 0 }) { Center = at, GradientOrigin = at, RadiusX = width, RadiusY = height };
         b.Freeze();
         return b;
     }

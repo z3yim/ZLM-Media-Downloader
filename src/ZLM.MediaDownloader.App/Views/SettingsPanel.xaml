@@ -24,13 +24,14 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Expander">
-            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+            <Grid>
               <StackPanel>
                 <ToggleButton IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" Foreground="{TemplateBinding Foreground}" Cursor="Hand" HorizontalAlignment="Stretch" FocusVisualStyle="{StaticResource Ring}" AutomationProperties.Name="{TemplateBinding Header}">
                   <ToggleButton.Template>
                     <ControlTemplate TargetType="ToggleButton">
                       <Border x:Name="g" Height="46" Background="Transparent">
-                        <DockPanel Margin="18,0,14,0">
+                        <DockPanel Margin="15,0,14,0">
+                          <l:LineIcon DockPanel.Dock="Left" Width="18" Height="18" Margin="0,0,13,0" Data="{Binding Path=(l:Look.Icon), RelativeSource={RelativeSource AncestorType=Expander}}" Foreground="{DynamicResource Accent}"/>
                           <l:LineIcon x:Name="v" DockPanel.Dock="Right" Width="16" Height="16" Margin="14,0,0,0" RenderTransformOrigin="0.5,0.5" Data="{StaticResource Ico.down}" Foreground="{DynamicResource Muted}"/>
                           <TextBlock DockPanel.Dock="Left" Text="{Binding Header, RelativeSource={RelativeSource AncestorType=Expander}}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                           <TextBlock x:Name="n" Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=Expander}}" Foreground="{DynamicResource Muted}" FontSize="12.5" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="14,0,0,0"/>
@@ -46,9 +47,10 @@
                     </ControlTemplate>
                   </ToggleButton.Template>
                 </ToggleButton>
-                <Border x:Name="body" ClipToBounds="True" Visibility="Collapsed"><ContentPresenter Margin="18,2,18,14" l:Motion.Reveal="True"/></Border>
+                <Border x:Name="body" ClipToBounds="True" Visibility="Collapsed"><ContentPresenter Margin="46,0,14,10" l:Motion.Reveal="True"/></Border>
               </StackPanel>
-            </Border>
+              <Rectangle Height="{Binding BorderThickness.Top, RelativeSource={RelativeSource TemplatedParent}}" VerticalAlignment="Top" Margin="46,0,0,0" Fill="{DynamicResource BorderBrush}"/>
+            </Grid>
             <ControlTemplate.Triggers><Trigger Property="IsExpanded" Value="True"><Setter TargetName="body" Property="Visibility" Value="Visible"/></Trigger></ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -57,9 +59,10 @@
     </Style>
   </UserControl.Resources>
 
-  <StackPanel x:Name="Sections">
-    <Expander Style="{StaticResource Section}" BorderThickness="0" IsExpanded="True" Header="{l:T set.general}" Tag="{Binding Settings.GeneralNow}" AutomationProperties.AutomationId="SetGeneral">
-      <StackPanel>
+  <Border Style="{StaticResource Panel}">
+  <StackPanel x:Name="Sections" l:Look.Round="15" RenderOptions.ClearTypeHint="Enabled">
+    <Expander Style="{StaticResource Section}" BorderThickness="0" IsExpanded="True" Header="{l:T set.general}" Tag="{Binding Settings.GeneralNow}" l:Look.Icon="{StaticResource Ico.globe}" AutomationProperties.AutomationId="SetGeneral">
+      <l:Rows>
         <DockPanel Style="{StaticResource Row}">
           <Border DockPanel.Dock="Right" Style="{StaticResource SegGroup}">
             <StackPanel Orientation="Horizontal">
@@ -81,11 +84,11 @@
         </DockPanel>
         <CheckBox Style="{StaticResource Switch}" Content="{l:T set.totray}" IsChecked="{Binding Settings.ToTray}" AutomationProperties.AutomationId="ToTray"/>
         <CheckBox Style="{StaticResource Switch}" Content="{l:T set.startup}" IsChecked="{Binding Settings.StartWithWindows}" AutomationProperties.AutomationId="StartWithWindows"/>
-      </StackPanel>
+      </l:Rows>
     </Expander>
 
-    <Expander Style="{StaticResource Section}" Header="{l:T set.downloads}" Tag="{Binding Settings.HeightNow}" AutomationProperties.AutomationId="SetDownloads">
-      <StackPanel>
+    <Expander Style="{StaticResource Section}" Header="{l:T set.downloads}" Tag="{Binding Settings.HeightNow}" l:Look.Icon="{StaticResource Ico.save}" AutomationProperties.AutomationId="SetDownloads">
+      <l:Rows>
         <DockPanel Style="{StaticResource Row}">
           <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" VerticalAlignment="Center" Command="{Binding Settings.ChooseFolderCommand}" ToolTip="{Binding Settings.Folder}" AutomationProperties.Name="{l:T set.change}" AutomationProperties.HelpText="{Binding Settings.Folder}" AutomationProperties.AutomationId="ChooseFolder">
             <StackPanel Orientation="Horizontal">
@@ -97,8 +100,8 @@
         </DockPanel>
         <DockPanel Style="{StaticResource Row}">
           <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Settings.Heights}" SelectedItem="{Binding Settings.Height}" DisplayMemberPath="Label" Height="32" MinHeight="0" Padding="11,0,0,0" FontFamily="{DynamicResource UiFont}" FontSize="12.5"
-                    Background="{DynamicResource Quiet}" Foreground="{DynamicResource Text}" BorderThickness="0" VerticalAlignment="Center" VerticalContentAlignment="Center" AutomationProperties.AutomationId="QualityBox" AutomationProperties.Name="{l:T set.vquality}">
-            <ComboBox.Resources><CornerRadius x:Key="ControlCornerRadius">5</CornerRadius></ComboBox.Resources>
+                    Background="{DynamicResource Quiet}" Foreground="{DynamicResource Text}" BorderBrush="{DynamicResource QuietRim}" BorderThickness="1" VerticalAlignment="Center" VerticalContentAlignment="Center" AutomationProperties.AutomationId="QualityBox" AutomationProperties.Name="{l:T set.vquality}">
+            <ComboBox.Resources><CornerRadius x:Key="ControlCornerRadius">16</CornerRadius></ComboBox.Resources>
           </ComboBox>
           <TextBlock Style="{StaticResource Label}" Text="{l:T set.vquality}"/>
         </DockPanel>
@@ -135,23 +138,24 @@
         </DockPanel>
         <CheckBox Style="{StaticResource Switch}" Content="{l:T set.clean}" IsChecked="{Binding Settings.CleanAudio}" AutomationProperties.AutomationId="CleanAudio"/>
         <TextBlock Style="{StaticResource MutedText}" Text="{l:T set.clean.note}" Margin="0,4,0,8"/>
-      </StackPanel>
+      </l:Rows>
     </Expander>
 
-    <Expander Style="{StaticResource Section}" Header="{l:T set.background}" Tag="{Binding Settings.NoticesNow}" AutomationProperties.AutomationId="SetNotices">
-      <StackPanel>
+    <Expander Style="{StaticResource Section}" Header="{l:T set.background}" Tag="{Binding Settings.NoticesNow}" l:Look.Icon="{StaticResource Ico.link}" AutomationProperties.AutomationId="SetNotices">
+      <l:Rows>
         <CheckBox Style="{StaticResource Switch}" Content="{l:T set.detect}" IsChecked="{Binding Settings.Detect}" AutomationProperties.AutomationId="Detect"/>
         <CheckBox Style="{StaticResource Switch}" Content="{l:T set.n.found}" IsChecked="{Binding Settings.NotifyFound}" AutomationProperties.AutomationId="NotifyFound"/>
         <CheckBox Style="{StaticResource Switch}" Content="{l:T set.n.done}" IsChecked="{Binding Settings.NotifyDone}" AutomationProperties.AutomationId="NotifyDone"/>
         <CheckBox Style="{StaticResource Switch}" Content="{l:T set.n.failed}" IsChecked="{Binding Settings.NotifyFailed}" AutomationProperties.AutomationId="NotifyFailed"/>
-      </StackPanel>
+      </l:Rows>
     </Expander>
 
     <!-- Optional; used only when a site asks for it (Shell/SiteSignIn.cs) -->
-    <Expander Style="{StaticResource Section}" Header="{l:T set.signins}" Tag="{Binding Settings.SignInsNow}" AutomationProperties.AutomationId="SetSignIns">
-      <StackPanel>
+    <Expander Style="{StaticResource Section}" Header="{l:T set.signins}" Tag="{Binding Settings.SignInsNow}" l:Look.Icon="{StaticResource Ico.person}" AutomationProperties.AutomationId="SetSignIns">
+      <l:Rows>
         <TextBlock Style="{StaticResource MutedText}" Text="{l:T set.signins.note}" Margin="0,0,0,4"/>
         <ItemsControl ItemsSource="{Binding Settings.SignIns}" Focusable="False" AutomationProperties.AutomationId="SignIns">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><l:Rows/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate>
               <DockPanel Style="{StaticResource Row}">
@@ -162,52 +166,53 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-      </StackPanel>
+      </l:Rows>
     </Expander>
 
-    <Expander Style="{StaticResource Section}" Header="{l:T set.engines}" Tag="{Binding Engines.Status}" AutomationProperties.AutomationId="SetEngines">
-      <StackPanel>
+    <Expander Style="{StaticResource Section}" Header="{l:T set.engines}" Tag="{Binding Engines.Status}" l:Look.Icon="{StaticResource Ico.chip}" AutomationProperties.AutomationId="SetEngines">
+      <l:Rows>
         <DockPanel Style="{StaticResource Row}">
           <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" VerticalAlignment="Center" Content="{l:T eng.repair}" Command="{Binding Engines.RepairCommand}" IsEnabled="{Binding Engines.Busy, Converter={StaticResource Not}}" AutomationProperties.AutomationId="RepairEngines"/>
           <TextBlock Style="{StaticResource Label}" Text="{Binding Engines.Status}" AutomationProperties.AutomationId="EngineStatus"/>
         </DockPanel>
-        <ProgressBar Height="3" Margin="0,4,0,8" Value="{Binding Engines.Progress}" Visibility="{Binding Engines.Busy, Converter={StaticResource Vis}}"/>
+        <ProgressBar Style="{StaticResource Bar}" Margin="0,4,0,8" Value="{Binding Engines.Progress}" Visibility="{Binding Engines.Busy, Converter={StaticResource Vis}}"/>
         <CheckBox Style="{StaticResource Switch}" Content="{l:T eng.autocheck}" IsChecked="{Binding Settings.AutoEngines}" AutomationProperties.AutomationId="AutoEngines"/>
-      </StackPanel>
+      </l:Rows>
     </Expander>
 
-    <Expander Style="{StaticResource Section}" Header="{l:T set.advanced}" Tag="{Binding Settings.AdvancedNow}" AutomationProperties.AutomationId="Advanced">
-      <StackPanel>
+    <Expander Style="{StaticResource Section}" Header="{l:T set.advanced}" Tag="{Binding Settings.AdvancedNow}" l:Look.Icon="{StaticResource Ico.sliders}" AutomationProperties.AutomationId="Advanced">
+      <l:Rows>
         <DockPanel Style="{StaticResource Row}">
-          <TextBox DockPanel.Dock="Right" Style="{StaticResource Field}" Text="{Binding Settings.Template, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding Settings.Template}" AutomationProperties.Name="{l:T adv.name}"/>
+          <TextBox DockPanel.Dock="Right" Style="{StaticResource Field}" Text="{Binding Settings.Template, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding Settings.Template}" AutomationProperties.Name="{l:T adv.name}" AutomationProperties.AutomationId="NameTemplate"/>
           <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Padding="0" Width="32" Margin="0,0,6,0" VerticalAlignment="Center" Command="{Binding Settings.ResetTemplateCommand}" ToolTip="{l:T set.templatereset}" AutomationProperties.Name="{l:T set.templatereset}"><l:LineIcon Width="16" Height="16" Data="{StaticResource Ico.retry}"/></Button>
           <TextBlock Style="{StaticResource Label}" Text="{l:T adv.name}"/>
         </DockPanel>
         <DockPanel Style="{StaticResource Row}">
-          <TextBox DockPanel.Dock="Right" Style="{StaticResource Field}" Text="{Binding Settings.RateLimit, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{l:T adv.rate}"/>
+          <TextBox DockPanel.Dock="Right" Style="{StaticResource Field}" Text="{Binding Settings.RateLimit, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{l:T adv.rate}" AutomationProperties.AutomationId="RateLimit"/>
           <TextBlock Style="{StaticResource Label}" Text="{l:T adv.rate}"/>
         </DockPanel>
         <DockPanel Style="{StaticResource Row}">
-          <TextBox DockPanel.Dock="Right" Style="{StaticResource Field}" Text="{Binding Settings.Proxy, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{l:T adv.proxy2}"/>
+          <TextBox DockPanel.Dock="Right" Style="{StaticResource Field}" Text="{Binding Settings.Proxy, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{l:T adv.proxy2}" AutomationProperties.AutomationId="Proxy"/>
           <TextBlock Style="{StaticResource Label}" Text="{l:T adv.proxy2}"/>
         </DockPanel>
         <CheckBox Style="{StaticResource Switch}" Content="{l:T adv.meta}" IsChecked="{Binding Settings.EmbedMetadata}"/>
         <CheckBox Style="{StaticResource Switch}" Content="{l:T adv.cover}" IsChecked="{Binding Settings.EmbedThumbnail}"/>
         <CheckBox Style="{StaticResource Switch}" Content="{l:T adv.nightly}" IsChecked="{Binding Settings.Nightly}"/>
-      </StackPanel>
+      </l:Rows>
     </Expander>
 
-    <Expander Style="{StaticResource Section}" Header="{l:T set.about}" Tag="{Binding Settings.VersionText}" AutomationProperties.AutomationId="SetAbout">
-      <StackPanel>
+    <Expander Style="{StaticResource Section}" Header="{l:T set.about}" Tag="{Binding Settings.VersionText}" l:Look.Icon="{StaticResource Ico.info}" AutomationProperties.AutomationId="SetAbout">
+      <l:Rows>
         <DockPanel Style="{StaticResource Row}">
           <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" VerticalAlignment="Center" Content="{l:T set.checkupd}" Command="{Binding Settings.CheckUpdateCommand}" IsEnabled="{Binding Settings.IsCheckingUpdate, Converter={StaticResource Not}}" AutomationProperties.AutomationId="CheckUpdate"/>
+          <Image DockPanel.Dock="Left" Width="40" Height="40" Margin="0,4,12,8" RenderOptions.BitmapScalingMode="HighQuality"><Image.Source><BitmapImage UriSource="/zlm-256.png" DecodePixelWidth="128"/></Image.Source></Image>
           <StackPanel VerticalAlignment="Center">
             <TextBlock Style="{StaticResource Label}" Text="{Binding Settings.VersionText}"/>
             <TextBlock Style="{StaticResource MutedText}" Text="{Binding Settings.UpdateText}" Visibility="{Binding Settings.UpdateText, Converter={StaticResource Vis}}"/>
           </StackPanel>
         </DockPanel>
         <!-- ZLM-LEGAL-1 §4: the texts open in an offline viewer (legal\ next to the app) -->
-        <WrapPanel Margin="0,6,-8,2" AutomationProperties.Name="{l:T set.legal}">
+        <WrapPanel Margin="0,10,-8,2" AutomationProperties.Name="{l:T set.legal}">
           <Button Style="{StaticResource Btn}" Margin="0,0,8,8" Content="{l:T legal.terms}" Command="{Binding Settings.OpenLegalCommand}" CommandParameter="TERMS_OF_USE" AutomationProperties.AutomationId="LegalTerms"/>
           <Button Style="{StaticResource Btn}" Margin="0,0,8,8" Content="{l:T legal.privacy}" Command="{Binding Settings.OpenLegalCommand}" CommandParameter="PRIVACY_POLICY" AutomationProperties.AutomationId="LegalPrivacy"/>
           <Button Style="{StaticResource Btn}" Margin="0,0,8,8" Content="{l:T legal.disclaimer}" Command="{Binding Settings.OpenLegalCommand}" CommandParameter="DISCLAIMER" AutomationProperties.AutomationId="LegalDisclaimer"/>
@@ -216,7 +221,8 @@
         </WrapPanel>
         <TextBlock Style="{StaticResource MutedText}" Text="Copyright © 2026 ZLM Software" AutomationProperties.AutomationId="LegalCopyright"/>
         <TextBlock Style="{StaticResource MutedText}" Text="{Binding Settings.LegalText}" AutomationProperties.AutomationId="LegalVersion"/>
-      </StackPanel>
+      </l:Rows>
     </Expander>
   </StackPanel>
+  </Border>
 </UserControl>

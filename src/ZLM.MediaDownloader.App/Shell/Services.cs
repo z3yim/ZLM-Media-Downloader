@@ -106,7 +106,7 @@ public static class Ui
             buttons.Insert(0, no);
         }
         else ok.IsCancel = ok.IsDefault = true;
-        w.Content = new System.Windows.Controls.StackPanel { Margin = new Thickness(20), Children = { Views.DialogKit.Text(text), Views.DialogKit.Buttons([.. buttons]) } };
+        w.Content = new System.Windows.Controls.StackPanel { Margin = new Thickness(16, 14, 16, 16), Children = { Views.DialogKit.Text(text), Views.DialogKit.Buttons([.. buttons]) } };
         return w.ShowDialog() == true && ask;
     }
 
