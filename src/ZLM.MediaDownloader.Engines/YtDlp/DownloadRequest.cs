@@ -14,6 +14,8 @@ public sealed record DownloadRequest
     public string Container { get; init; } = "mp4";          // mp4 mkv webm mov
     public string AudioFormat { get; init; } = "mp3";        // best (keep) mp3 m4a aac opus ogg flac wav
     public string AudioQuality { get; init; } = "0";         // 0 best … 10 worst, or e.g. 320K
+    /// <summary>Audio only: the finished file is saved without tags and pictures (<see cref="Audio.Mp3Zero"/>); none are fetched or added either.</summary>
+    public bool CleanAudio { get; init; }
     public string? AudioLanguage { get; init; }
     public bool WriteSubtitles { get; init; }
     public bool AutoSubtitles { get; init; }

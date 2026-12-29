@@ -78,9 +78,29 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] public partial string VideoFormat { get; set; } = "mp4";
     [ObservableProperty] public partial bool Compatible { get; set; }
     [ObservableProperty] public partial string AudioFormat { get; set; } = "mp3";
+    [ObservableProperty] public partial bool CleanAudio { get; set; }
     [ObservableProperty] public partial bool ShowAdvanced { get; set; }
     [ObservableProperty] public partial bool Detect { get; set; }
     [ObservableProperty] public partial bool ToTray { get; set; }
+
+    /// <summary>Kept by Windows, not in the settings file (<see cref="WindowsStart"/>).</summary>
+    public bool StartWithWindows
+    {
+        get => App.StartWithWindows.IsOn;
+        set => System.Windows.Application.Current.Dispatcher.BeginInvoke(() => SetStart(value)); // after the switch has moved: a message may follow
+    }
+
+    private void SetStart(bool on)
+    {
+        try { App.StartWithWindows.Set(on); }
+        catch (Exception e) when (e is UnauthorizedAccessException or System.Security.SecurityException or IOException) { Ui.Error(Loc.F("err.startup", e.Message)); }
+        TellStart();
+        // switched off in Windows itself: only the user changes that, there
+        if (on && App.StartWithWindows.OffInWindows && Ui.Confirm(Loc.T("set.startup.off"))) Ui.Open("ms-settings:startupapps");
+    }
+
+    public void TellStart() => OnPropertyChanged(nameof(StartWithWindows));
+
     [ObservableProperty] public partial bool NotifyFound { get; set; }
     [ObservableProperty] public partial bool NotifyDone { get; set; }
     [ObservableProperty] public partial bool NotifyFailed { get; set; }
@@ -127,6 +147,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         VideoFormat = VideoFormats.Contains(s.DefaultContainer) ? s.DefaultContainer : "mp4";
         Compatible = s.VideoCompatible;
         AudioFormat = AudioFormats.Contains(s.DefaultAudioFormat) ? s.DefaultAudioFormat : "mp3";
+        CleanAudio = s.CleanAudio;
         Detect = s.ClipboardMonitor; ToTray = s.MinimizeToTray; NotifyFound = s.NotifyFound; NotifyDone = s.NotifyDone; NotifyFailed = s.NotifyFailed;
         Proxy = s.Proxy; RateLimit = s.RateLimit; Template = s.FileNameTemplate;
         EmbedMetadata = s.EmbedMetadata; EmbedThumbnail = s.EmbedThumbnail; Nightly = s.YtDlpChannel == "nightly";
@@ -136,7 +157,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     private void OnChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (_loading || e.PropertyName is nameof(UpdateText) or nameof(IsCheckingUpdate) or nameof(ShowAdvanced)
+        if (_loading || e.PropertyName is nameof(UpdateText) or nameof(IsCheckingUpdate) or nameof(ShowAdvanced) or nameof(StartWithWindows)
             or nameof(GeneralNow) or nameof(HeightNow) or nameof(NoticesNow) or nameof(SignInsNow) or nameof(AdvancedNow) or nameof(FolderName) or "" or null) return;
         TellNow();
         var proxy = string.IsNullOrWhiteSpace(Proxy) ? null : Proxy.Trim();
@@ -144,7 +165,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         Services.Save(s => s with
         {
             Language = Language, Theme = ThemeMode, DownloadFolder = Folder, DefaultMaxHeight = Height.Value,
-            DefaultContainer = VideoFormat, VideoCompatible = Compatible, DefaultAudioFormat = AudioFormat, Proxy = proxy,
+            DefaultContainer = VideoFormat, VideoCompatible = Compatible, DefaultAudioFormat = AudioFormat, CleanAudio = CleanAudio, Proxy = proxy,
             ClipboardMonitor = Detect, MinimizeToTray = ToTray, NotifyFound = NotifyFound, NotifyDone = NotifyDone, NotifyFailed = NotifyFailed,
             RateLimit = string.IsNullOrWhiteSpace(RateLimit) ? null : RateLimit.Trim(),
             FileNameTemplate = Template, EmbedMetadata = EmbedMetadata, EmbedThumbnail = EmbedThumbnail, YtDlpChannel = Nightly ? "nightly" : "stable",

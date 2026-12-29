@@ -115,6 +115,23 @@ public partial class MainWindow : Window
         Show();
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
+        AskDetectOnce();
+    }
+
+    private bool _asking;
+
+    /// <summary>After an update from a version where detection was off by default: one question, when the window is there. Closing it means no.</summary>
+    public void AskDetectOnce()
+    {
+        if (_asking || !Services.S.AskDetect || !IsVisible) return;
+        _asking = true;
+        Dispatcher.BeginInvoke(() =>
+        {
+            var yes = LegalDialogs.AskDetect(this);
+            if (App.Exiting) return; // closed with the app, by an update or Windows: no answer, asked again
+            Services.Save(s => s with { AskDetect = false });
+            Vm.Settings.Detect = yes; // the switch in Settings, which saves it
+        }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
     }
 
     protected override void OnClosing(CancelEventArgs e)

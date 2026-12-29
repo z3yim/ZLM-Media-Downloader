@@ -44,7 +44,7 @@ public static class Services
         Cache = new CacheManager(Paths);
         Cache.CleanAll(); // leftovers of the last session, also after a crash
         FileLog.Init(Paths.Logs);
-        Migrate();
+        if (S.Upgraded() is var now && now != S) Settings.Save(now);
         Engines = new EngineManager(Paths, Http) { YtDlpChannel = S.YtDlpChannel, YtDlpPinnedTag = S.YtDlpPinnedTag, MayInstall = () => S.AutoUpdateEngines };
         Media = new MediaEngines(new YtDlpClient(Engines, Paths, Http)); // an alternative engine would be named here, after it
         Posts = new PostDownloader(DownloadAsync, (r, ct) => Media.AnalyzeAsync(r.Url, ct, r.Proxy, r.ForceIpVersion, r.CookiesFromBrowser), ThumbLoader.ClientFor, Path.Combine(Paths.Temp, "downloads"));
@@ -77,24 +77,6 @@ public static class Services
                 return await Media.DownloadAsync(r with { CookiesFromBrowser = session, InfoJsonPath = null }, progress, stage, log, ct).ConfigureAwait(false);
         }
         return o;
-    }
-
-    /// <summary>
-    /// Version 2 is the single-screen app: highest quality by default, and options from the old pages
-    /// that no longer have a place (advanced yt-dlp options, before/after programs, tray, clipboard watch) switched off.
-    /// Version 3 has one design: the old choice (Aurora, Mica or Studio) leaves the file; everything else stays as it was.
-    /// </summary>
-    private static void Migrate()
-    {
-        if (S.UiVersion >= 3) return;
-        if (S.UiVersion == 2) { Save(s => s with { UiVersion = 3 }); return; }
-        Save(s => s with
-        {
-            UiVersion = 3, DefaultMaxHeight = null, DefaultKind = DownloadKind.VideoAudio,
-            DefaultContainer = s.DefaultContainer is "mp4" or "mkv" ? s.DefaultContainer : "mp4",
-            DefaultAudioFormat = s.DefaultAudioFormat is "mp3" or "m4a" or "flac" or "wav" ? s.DefaultAudioFormat : "mp3",
-            ShowAdvanced = false, BeforeProgram = null, AfterProgram = null, MinimizeToTray = false, ClipboardMonitor = false,
-        });
     }
 
     public static void Save(Func<AppSettings, AppSettings> change) => Settings.Save(change(Settings.Current));

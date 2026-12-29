@@ -49,10 +49,11 @@ public sealed partial class EngineCare : ObservableObject
     [RelayCommand]
     private Task RepairAsync() => RunAsync(All, updates: true);
 
-    /// <summary>At start, if the automatic check is on: what is missing at once; updates a little later, so they never slow the start or the first link.</summary>
-    public async Task AutoAsync()
+    /// <summary>At start, if the automatic check is on: what is missing at once; updates a little later, so they never slow the start or the first link. <paramref name="later"/>: at sign-in Windows and the user's programs come first.</summary>
+    public async Task AutoAsync(bool later)
     {
         _hourly.Start(); // the app may stay next to the clock for days
+        if (later) await Task.Delay(TimeSpan.FromMinutes(1));
         if (Services.S.AutoUpdateEngines && !All.All(Services.Engines.IsReady)) await RunAsync(All, updates: false);
         await Task.Delay(TimeSpan.FromSeconds(20));
         await CheckDueAsync();

@@ -162,6 +162,7 @@ public sealed class DownloadQueue(DownloadRunner runner, IJobStore store, Func<A
             if (outcome.Success)
             {
                 j.OutputPath = outcome.Files.LastOrDefault() ?? j.OutputPath;
+                j.NotCleaned = outcome.NotCleaned; // before the status: whoever hears of the end says this too
                 j.Percent = 100;
                 j.Status = outcome.Skipped ? JobStatus.Skipped : JobStatus.Completed;
                 j.CompletedAt = DateTimeOffset.UtcNow;

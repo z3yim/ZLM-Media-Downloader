@@ -85,8 +85,10 @@ public sealed partial class ScreenViewModel : FailureHost
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(NextCommand))] public partial bool HasNext { get; set; }
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(PreviousCommand))] public partial bool HasPrevious { get; set; }
     /// <summary>A set that was not saved whole: how many are there, which one is not, and why.</summary>
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsWhole))] public partial string? PartText { get; set; }
-    public bool IsWhole => PartText is null;
+    [ObservableProperty] public partial string? PartText { get; set; }
+    /// <summary>In the place of "Saved to": <see cref="PartText"/>, or that the sound was saved without being cleaned.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsWhole))] public partial string? AlertText { get; set; }
+    public bool IsWhole => AlertText is null;
     [ObservableProperty] public partial string? LeftCount { get; set; }
     [ObservableProperty] public partial bool IsSetJob { get; set; }
     [ObservableProperty] public partial string? OpenText { get; set; }
@@ -456,7 +458,7 @@ public sealed partial class ScreenViewModel : FailureHost
 
     private void DescribeJob()
     {
-        PartText = LeftCount = null;
+        PartText = AlertText = LeftCount = null;
         IsSetJob = Job?.Request.Kind == DownloadKind.Set;
         OpenText = Loc.T(Job?.Request.Kind == DownloadKind.Photo ? "ui.openphoto" : "ui.open");
         if (Job is not { } j) { Percent = 0; PercentText = null; StageText = null; BytesText = SpeedText = EtaText = null; return; }
@@ -469,11 +471,12 @@ public sealed partial class ScreenViewModel : FailureHost
         {
             SavedName = j.OutputPath is { } f ? Path.GetFileName(f) : j.Title;
             SavedWhere = IsSetJob && _info is { Items.Count: > 0 } set ? Loc.F(set.Items.Any(i => i.IsPhoto) ? "ui.saved.set" : "ui.saved.setv", CountOf(set), Short(set.Title)) : Loc.F("ui.saved", ShortFolder(j.OutputPath is { } p ? Path.GetDirectoryName(p) : j.Request.OutputDirectory));
+            if (j.NotCleaned) AlertText = Loc.T("ui.unclean");
             if (State == ScreenState.Working) State = ScreenState.Done;
         }
         else if (Partly(j) is { } part && IsSet && State is ScreenState.Working or ScreenState.Done)
         {
-            PartText = part;
+            PartText = AlertText = part;
             LeftCount = j.Request.Set.Count.ToString(Loc.Culture);
             State = ScreenState.Done;
         }

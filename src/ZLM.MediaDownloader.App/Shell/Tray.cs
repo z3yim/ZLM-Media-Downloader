@@ -18,7 +18,7 @@ public sealed class Tray : IDisposable
     private readonly Action _open;
     private readonly int _taskbarCreated = RegisterWindowMessage("TaskbarCreated");
     private IntPtr _icon;
-    private bool _shown;
+    private bool _shown, _wanted;
 
     public Tray(HwndSource source, Action open, Func<IReadOnlyList<Item?>> menu)
     {
@@ -28,8 +28,18 @@ public sealed class Tray : IDisposable
 
     public bool Visible
     {
-        get => _shown;
-        set { if (value != _shown) { if (value) Add(); else Remove(); } }
+        get => _wanted;
+        set { if (value != _wanted) { _wanted = value; if (value) _ = AddAsync(); else Remove(); } }
+    }
+
+    /// <summary>At sign-in the taskbar may not answer yet: tried again for a minute (and at once when Explorer says it is there).</summary>
+    private async Task AddAsync()
+    {
+        for (var i = 0; i < 30 && _wanted && !_shown; i++)
+        {
+            if (i > 0) await Task.Delay(2000);
+            if (_wanted && !_shown) Add();
+        }
     }
 
     private void Add()
@@ -43,6 +53,7 @@ public sealed class Tray : IDisposable
         var d = Data();
         d.uFlags = 0x1 | 0x2 | 0x4 | 0x80; // NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP
         _shown = Shell_NotifyIcon(0 /* NIM_ADD */, ref d);
+        if (!_shown) return;
         d.uVersion = 4; // NOTIFYICON_VERSION_4: WM_CONTEXTMENU and keyboard selection
         Shell_NotifyIcon(4 /* NIM_SETVERSION */, ref d);
     }
@@ -61,7 +72,7 @@ public sealed class Tray : IDisposable
 
     private IntPtr Hook(IntPtr hwnd, int msg, IntPtr w, IntPtr l, ref bool handled)
     {
-        if (msg == _taskbarCreated && _shown) { _shown = false; Add(); } // Explorer restarted: the old icon is gone
+        if (msg == _taskbarCreated && _wanted) { _shown = false; Add(); } // Explorer (re)started: there is no icon
         if (msg != CallbackMessage) return IntPtr.Zero;
         switch ((int)(l.ToInt64() & 0xFFFF))
         {
@@ -100,6 +111,7 @@ public sealed class Tray : IDisposable
 
     public void Dispose()
     {
+        _wanted = false;
         if (_shown) Remove();
         _source.RemoveHook(Hook);
         if (_icon != IntPtr.Zero) { DestroyIcon(_icon); _icon = IntPtr.Zero; }

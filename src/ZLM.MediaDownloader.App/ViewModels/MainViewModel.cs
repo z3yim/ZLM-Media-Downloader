@@ -18,6 +18,9 @@ public sealed partial class MainViewModel : ObservableObject
     public MainViewModel() =>
         Engines.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(EngineCare.Busy)) OnPropertyChanged(nameof(ShowSetup)); };
 
+    /// <summary>Windows' own list may have changed since Settings were last open.</summary>
+    partial void OnShowSettingsChanged(bool value) { if (value) Settings.TellStart(); }
+
     [RelayCommand] private void ToggleSettings() => ShowSettings = !ShowSettings;
     [RelayCommand] private void CloseSettings() => ShowSettings = false;
 }

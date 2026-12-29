@@ -76,7 +76,9 @@ public static class YtDlpArguments
                 AddContainer(a, r.Container, r.MaxHeight);
                 break;
             case DownloadKind.AudioOnly: // M4A: the source's own AAC is copied, where the usual best (Opus) would be encoded again
-                a.AddRange(["--format", r.FormatId ?? (r.AudioFormat == "m4a" ? $"ba{Aac}{lang}/" : "") + $"ba{lang}/ba/b", "--extract-audio", "--audio-format", r.AudioFormat, "--audio-quality", r.AudioQuality]);
+                // TikTok's only audio-only format is the song a post uses, whole and without the speech: the sound comes out of the video file
+                var own = ("." + uri.Host).EndsWith(".tiktok.com", StringComparison.OrdinalIgnoreCase) ? $"b{wm}/b" : (r.AudioFormat == "m4a" ? $"ba{Aac}{lang}/" : "") + $"ba{lang}/ba/b";
+                a.AddRange(["--format", r.FormatId ?? own, "--extract-audio", "--audio-format", r.AudioFormat, "--audio-quality", r.AudioQuality]);
                 break;
             case DownloadKind.Subtitles:
                 a.AddRange(["--skip-download", "--write-subs", "--sub-langs", r.SubtitleLanguages, "--convert-subs", r.SubtitleFormat]);
@@ -89,10 +91,11 @@ public static class YtDlpArguments
 
         if (r.Kind is DownloadKind.VideoAudio or DownloadKind.VideoOnly or DownloadKind.AudioOnly)
         {
-            if (r.EmbedMetadata) a.Add("--embed-metadata");
+            var clean = r.CleanAudio && r.Kind == DownloadKind.AudioOnly; // what would only be removed again is not fetched
+            if (r.EmbedMetadata && !clean) a.Add("--embed-metadata");
             if (r.EmbedChapters && r.Kind != DownloadKind.AudioOnly) a.Add("--embed-chapters");
             var thumbOk = r.Kind != DownloadKind.AudioOnly || r.AudioFormat is "mp3" or "m4a" or "flac" or "opus" or "ogg" or "best";
-            if (r.EmbedThumbnail && thumbOk && r.Container != "webm") a.AddRange(["--embed-thumbnail", "--convert-thumbnails", "jpg"]);
+            if (r.EmbedThumbnail && !clean && thumbOk && r.Container != "webm") a.AddRange(["--embed-thumbnail", "--convert-thumbnails", "jpg"]);
             if (r.WriteSubtitles && r.Kind != DownloadKind.AudioOnly)
             {
                 a.AddRange(["--write-subs", "--sub-langs", r.SubtitleLanguages, "--convert-subs", r.SubtitleFormat]);

@@ -107,6 +107,15 @@ public class ClassifierAndParsingTests
     [InlineData("  https://www.instagram.com/reel/Chunk8-jurw/\r\n", "https://www.instagram.com/reel/Chunk8-jurw/")]
     [InlineData("https://www.tiktok.com/@a/video/1.", "https://www.tiktok.com/@a/video/1")]
     [InlineData("https://fb.watch/abc/", "https://fb.watch/abc/")]
+    [InlineData("https://www.facebook.com/share/v/1AbCdEfGh/?mibextid=wwXIfr", "https://www.facebook.com/share/v/1AbCdEfGh/?mibextid=wwXIfr")]
+    [InlineData("https://vm.tiktok.com/ZMabc123/", "https://vm.tiktok.com/ZMabc123/")]
+    [InlineData("https://vt.tiktok.com/ZSabc123/?k=1", "https://vt.tiktok.com/ZSabc123/?k=1")]
+    [InlineData("https://www.tiktok.com/@a.b/video/1?is_from_webapp=1&sender_device=pc", "https://www.tiktok.com/@a.b/video/1?is_from_webapp=1&sender_device=pc")]
+    [InlineData("https://www.instagram.com/p/DheAOX4kUiw/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==", "https://www.instagram.com/p/DheAOX4kUiw/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==")]
+    [InlineData("https://m.youtube.com/shorts/abcdefghijk?feature=share", "https://m.youtube.com/shorts/abcdefghijk?feature=share")]
+    [InlineData("\u200E\u2066https://youtu.be/abc\u2069\u200F\r\n", "https://youtu.be/abc")] // marks right-to-left text and chat apps add
+    [InlineData("\uFEFF<https://youtu.be/abc>", "https://youtu.be/abc")]
+    [InlineData("\"https://youtu.be/abc\"\u00A0", "https://youtu.be/abc")]
     [InlineData("look at this https://youtu.be/abc", null)]                  // plain text with a link in it
     [InlineData("https://youtu.be/a https://youtu.be/b", null)]               // two links
     [InlineData("https://vimeo.com/1", null)]                                 // another site
@@ -118,8 +127,94 @@ public class ClassifierAndParsingTests
         Assert.Equal(expected, UrlText.Copied(text));
 }
 
+[System.Runtime.Versioning.SupportedOSPlatform("windows")]
+public sealed class WindowsStartTests : IDisposable
+{
+    private readonly string _root = @"Software\ZLM Software Tests\" + Guid.NewGuid().ToString("N"); // never Windows' own list
+    public void Dispose() => Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(_root, throwOnMissingSubKey: false);
+    private WindowsStart New(string command = "\"C:\\a b\\app.exe\" --startup") => new("App", command, _root);
+
+    private void Windows(byte first)
+    {
+        using var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(_root + @"\Explorer\StartupApproved\Run");
+        k.SetValue("App", new byte[] { first, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 });
+    }
+
+    [Fact]
+    public void Off_at_first_then_on_and_off_again_leaves_no_entry()
+    {
+        var s = New();
+        Assert.False(s.IsOn);
+        s.Set(false); // nothing there yet: no error
+        s.Set(true);
+        Assert.True(s.IsOn);
+        s.Set(false);
+        Assert.False(s.IsOn);
+        using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(_root + @"\Run");
+        Assert.Empty(k!.GetValueNames());
+    }
+
+    [Theory]
+    [InlineData(0x02, true)]
+    [InlineData(0x06, true)]
+    [InlineData(0x03, false)]
+    [InlineData(0x07, false)]
+    public void Off_in_windows_itself_wins_and_is_not_changed(byte first, bool on)
+    {
+        Windows(first);
+        var s = New();
+        s.Set(true);
+        Assert.Equal(on, s.IsOn);
+        Assert.Equal(!on, s.OffInWindows);
+        using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(_root + @"\Explorer\StartupApproved\Run");
+        Assert.Equal(first, ((byte[])k!.GetValue("App")!)[0]);
+    }
+
+    [Fact]
+    public void An_entry_of_another_copy_is_not_this_one()
+    {
+        New("\"D:\\old\\app.exe\" --startup").Set(true);
+        Assert.False(New().IsOn);
+    }
+}
+
 public class StorageTests
 {
+    [Fact]
+    public void Copied_links_are_detected_from_the_first_start()
+    {
+        var fresh = new SettingsStore(new AppPaths(TestDir.New())).Load().Upgraded(); // a clean installation passes through the upgrade too
+        Assert.True(fresh.ClipboardMonitor);
+        Assert.False(fresh.AskDetect);
+        Assert.False(fresh.MinimizeToTray);
+        Assert.Equal(4, fresh.UiVersion);
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void An_update_leaves_detection_off_and_asks_once(int version)
+    {
+        var paths = new AppPaths(TestDir.New());
+        File.WriteAllText(paths.Settings, $$"""{ "UiVersion": {{version}}, "ClipboardMonitor": false, "MinimizeToTray": true, "NotifyDone": false, "DefaultMaxHeight": 1080, "DefaultAudioFormat": "m4a", "Theme": "light" }""");
+        var before = new SettingsStore(paths).Load();
+        var now = before.Upgraded();
+        Assert.Equal(before with { UiVersion = 4, AskDetect = true }, now); // nothing else changes, detection included
+
+        new SettingsStore(paths).Save(now with { AskDetect = false }); // "Leave off"
+        var again = new SettingsStore(paths).Load();
+        Assert.Same(again, again.Upgraded());
+        Assert.False(again.ClipboardMonitor || again.AskDetect);
+    }
+
+    [Fact]
+    public void An_update_does_not_ask_who_already_turned_detection_on()
+    {
+        var now = new AppSettings { UiVersion = 3, ClipboardMonitor = true }.Upgraded();
+        Assert.True(now.ClipboardMonitor);
+        Assert.False(now.AskDetect);
+    }
+
     [Fact]
     public void Settings_round_trip_and_bad_json_falls_back()
     {

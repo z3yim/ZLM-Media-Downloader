@@ -1,6 +1,6 @@
 # ZLM Media Downloader — Terms of Use
 
-Version 1.4 · Effective 2026-12-28
+Version 1.5 · Effective 2026-12-29
 Copyright © 2026 ZLM Software
 
 These Terms apply to your use of ZLM Media Downloader ("the app") for Windows, published by ZLM Software. The app asks you to accept them the first time you start it. If you do not accept them, the app closes without changing anything, and you should not use it.
@@ -41,6 +41,7 @@ These Terms apply to your use of ZLM Media Downloader ("the app") for Windows, p
 - Get past paywalls, subscriptions, rentals, purchases, passwords, geographic limits or private-content settings that you do not have legitimate access to.
 - Use another person's account, sign-in or browser cookies.
 - Sell, publish, broadcast, re-upload or otherwise share downloaded content without the rights holder's permission, or remove copyright notices or rights information from it.
+- Use automatic cleaning of audio files to hide who made a work or who owns it. The option (MP3zero) saves audio files without tags; tags can hold the author's name, a copyright notice or a link to a licence, and removing them changes nobody's rights. Where the law or a licence, such as Creative Commons, requires this information to stay with the work, turn the option off in Settings, or keep the credit with the file.
 - Use the app for anything that is a crime under Federal Decree-Law No. 34 of 2021 on Combating Rumours and Cybercrimes, such as the unlawful use of broadcast, streaming or other paid channels, or for any other unlawful purpose.
 - Download or spread unlawful content, or use the app to harass people or to collect other people's personal data.
 - Overload or disrupt a website, for example with automated mass downloading that its terms do not allow.
@@ -86,4 +87,4 @@ These Terms are governed by the laws of the United Arab Emirates, without affect
 
 Questions or concerns: open an issue at https://github.com/z3yim/ZLM-Media-Downloader/issues. Intellectual property reports: use the "Intellectual property report" form in the same place. Please do not post personal details in public issues.
 
-ZLM Media Downloader · Terms of Use · Version 1.3 · Copyright © 2026 ZLM Software
+ZLM Media Downloader · Terms of Use · Version 1.5 · Copyright © 2026 ZLM Software

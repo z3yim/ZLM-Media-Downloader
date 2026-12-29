@@ -106,6 +106,21 @@ public class YtDlpArgumentsTests
         Assert.StartsWith("ba[acodec~='^(mp4a|aac)']/", After(a, "--format")); // copied, not encoded again
     }
 
+    [Theory]
+    [InlineData("https://www.tiktok.com/@a/video/1", true)]
+    [InlineData("https://vm.tiktok.com/ZMabc123/", true)]
+    [InlineData("https://nottiktok.com/x", false)]
+    [InlineData("https://www.instagram.com/reel/abc/", false)]
+    public void Tiktok_audio_is_the_sound_of_the_video_not_the_attached_song(string url, bool fromVideo)
+    {
+        foreach (var format in new[] { "mp3", "m4a", "flac", "wav" })
+        {
+            var f = After(YtDlpArguments.ForDownload(Req() with { Url = url, Kind = DownloadKind.AudioOnly, AudioFormat = format }, Eng), "--format");
+            Assert.Equal(fromVideo, f == "b[format_note!*=?watermark]/b");
+            Assert.Equal(!fromVideo, f.StartsWith("ba", StringComparison.Ordinal));
+        }
+    }
+
     [Fact]
     public void Cookies_only_when_set_and_password_never_in_redacted_log()
     {

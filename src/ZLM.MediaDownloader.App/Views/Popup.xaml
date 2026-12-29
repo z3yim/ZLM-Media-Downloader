@@ -77,7 +77,14 @@
                     <TextBlock Text="{l:T pop.done}" VerticalAlignment="Center"/>
                   </StackPanel>
                 </Grid>
-                <TextBlock Text="{Binding Note}" FontSize="11.5" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Note}" Margin="0,4,0,0" Visibility="{Binding Note, Converter={StaticResource Vis}}"/>
+                <TextBlock Text="{Binding Note}" FontSize="11.5" TextTrimming="CharacterEllipsis" ToolTip="{Binding Note}" Margin="0,4,0,0" Visibility="{Binding Note, Converter={StaticResource Vis}}" AutomationProperties.AutomationId="PopupNote">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+                      <Style.Triggers><DataTrigger Binding="{Binding State}" Value="Done"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Foreground" Value="{DynamicResource Text}"/></DataTrigger></Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
               </StackPanel>
             </DockPanel>
           </Button>

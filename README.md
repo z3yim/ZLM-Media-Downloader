@@ -19,7 +19,7 @@ Copy a link, see what it holds, choose video, audio or photos. Free, with no ads
 <img src="https://img.shields.io/badge/Facebook-0866FF?style=flat-square" alt="Facebook">
 <img src="https://img.shields.io/badge/Instagram-E4405F?style=flat-square" alt="Instagram">
 
-[![Download for Windows](https://img.shields.io/badge/%E2%AC%87_Download_for_Windows-1.1.9-0A5C63?style=for-the-badge&logo=windows&logoColor=white&labelColor=0E7C86)](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.9/ZLM-Media-Downloader-1.1.9-setup.exe)
+[![Download for Windows](https://img.shields.io/badge/%E2%AC%87_Download_for_Windows-1.1.10-0A5C63?style=for-the-badge&logo=windows&logoColor=white&labelColor=0E7C86)](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.10/ZLM-Media-Downloader-1.1.10-setup.exe)
 
 [English](#english) · [العربية](#arabic) · [Legal disclaimer](#legal-disclaimer) · [Security](#security)
 
@@ -34,9 +34,10 @@ Copy a link, see what it holds, choose video, audio or photos. Free, with no ads
 ## English
 
 > [!IMPORTANT]
-> **New in 1.1.9:** Instagram photos, sets and mixed posts; sharper text and icons; light and dark over the whole app, following
-> Windows at once; Maximum compatibility that keeps 4K and 60 fps; and an update schedule of its own for each download engine. The security fixes of 1.1.8 are included.
-> If your copy says the public release channel is not set up, install 1.1.9 once from the button above; later updates
+> **New in 1.1.10:** copied links are detected from the first start of a new installation; after an update from an older version
+> where that is off, the app asks you once. New optional **Start with Windows**, next to the clock and without a window.
+> Audio downloads can be cleaned of covers and tags by **MP3zero**, without encoding them again.
+> If your copy says the public release channel is not set up, install 1.1.10 once from the button above; later updates
 > then install from inside the app. Updates stay signed and checked with SHA-256.
 
 ### What it does
@@ -56,8 +57,10 @@ approximate size. Then one click downloads the video or the audio, with the prog
 | **Engines that look after themselves** | Each engine is checked every 24 hours in the background (a new FFmpeg at most once in 7 days); a new engine is verified and tested before it is used, never during a download, and the last good one comes back by itself if the new one fails. Damaged engines are repaired from their official source. |
 | **Arabic and English** | With a full right-to-left layout in Arabic. |
 | **Highest quality or Maximum compatibility** | Highest quality takes the best video the site offers, 4K, 60 fps and HDR included, without re-encoding it. Maximum compatibility gives an MP4 with H.264 video and AAC audio at the same resolution and frame rate: taken from the site as it is when offered, and otherwise converted with FFmpeg at high quality, which gives a larger file and takes longer for 4K. HDR becomes SDR there, with its light and colours adapted to a normal screen. |
-| **Detect copied links** | Off by default: see [Copied links](#copied-links). |
+| **Clean audio files (MP3zero)** | Audio is saved without a cover, title, artist, links or other tags; the sound itself stays the same. See [Clean audio files](#clean-audio-files). |
+| **Detect copied links** | On from the first start; you can turn it off: see [Copied links](#copied-links). |
 | **Minimize next to the clock** | Off by default: see [Next to the clock](#next-to-the-clock). |
+| **Start with Windows** | Off by default: see [Start with Windows](#start-with-windows). |
 | **Desktop popup** | See [The desktop popup](#the-desktop-popup). |
 | **Cleanup when you close the app** | See [Privacy and cleanup](#privacy-and-cleanup). |
 | **Updates you can trust** | The app checks this repository's releases and installs an update only if its ZLM Software publisher signature and SHA-256 match. |
@@ -90,7 +93,7 @@ approximate size. Then one click downloads the video or the audio, with the prog
 <i>NASA Webb Telescope</i>. Source: NASA. NASA does not endorse this app.</sub>
 
 ### ⬇️ Install (new users)
-1. Download [`ZLM-Media-Downloader-1.1.9-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.9/ZLM-Media-Downloader-1.1.9-setup.exe)
+1. Download [`ZLM-Media-Downloader-1.1.10-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.10/ZLM-Media-Downloader-1.1.10-setup.exe)
    with the button above, or from the [latest release](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
 2. Optional: check its SHA-256 (see [Security](#security)).
 3. Run it. It installs for your Windows account only and needs no administrator rights.
@@ -113,11 +116,25 @@ approximate size. Then one click downloads the video or the audio, with the prog
 
 Files are saved to `Downloads\ZLM` unless you choose another folder in Settings.
 
+### Clean audio files
+**Settings › Downloads › Automatically clean audio files – MP3zero** uses the engine of ZLM Software's
+[MP3zero](https://github.com/z3yim/MP3zero), built into the app; MP3zero itself need not be installed.
+- It is on in a new installation. After an update from an older version it stays off until you turn it on.
+- **Download audio** then saves MP3, M4A, FLAC and WAV files without cover pictures, title, artist, album, date, comments,
+  lyrics, links, chapters or custom tags. What a player needs, such as the seek table and gapless data, stays.
+- The sound is never encoded again: it is copied, and its SHA-256 is compared before the file reaches your folder.
+- If a file cannot be cleaned, you get the sound file as it is, and the app says so.
+- Videos and photos are not affected. Turned off, audio files get the title, details and cover as before.
+- Tags can hold an author's name or licence. If you share a work whose licence asks for credit, keep the credit with it.
+
 ### Copied links
-Turn on **Settings › Detect copied links automatically**.
-- The app listens to the Windows clipboard; it does not poll.
-- It reacts only to links from the four supported sites. Plain text, pictures, other sites and the same link twice are
-  ignored.
+On from the first start of a new installation, once you accept the terms. After an update from 1.1.9 or older, where it was
+off by default, the app asks you once. To change it: **Settings › Links and notifications › Detect copied
+links automatically**, or the menu of the icon next to the clock.
+- Windows tells the app when something is copied, also while its window is minimized or hidden. After sleep, and twice a
+  minute, the app only makes sure that this still works.
+- It reacts only when what you copy is one link from the four supported sites. Other text, pictures, other sites and the
+  same link reported twice are ignored, and text a password manager marks as private is not read.
 - Nothing you copy is stored.
 - A link is only read, never downloaded on its own, and a running download is never interrupted.
 
@@ -129,6 +146,13 @@ Turn on **Settings › Minimize next to the clock**.
 - While this option is on, the close button also hides the window next to the clock. Copied links, the popup and
   downloads keep working. To quit, choose **Exit** in the icon's menu; the cleanup runs then.
 - While it is off, the close and minimize buttons work as usual.
+
+### Start with Windows
+Turn on **Settings › General › Start with Windows**.
+- The app then starts when you sign in, next to the clock, without opening its window, and offers the links you copy.
+- It uses the start-up list of your own Windows account: no service, no administrator. Windows lists it under
+  **Settings › Apps › Startup**; if you turn it off there, it stays off until you turn it on there again.
+- Turning the option off or uninstalling the app removes the entry. An update keeps it.
 
 ### The desktop popup
 When you copy a supported link, a small card slides up at once at the bottom right, above the taskbar. It shows
@@ -179,7 +203,7 @@ checks. The failure card then offers **Try again** and, as an option, **Sign in*
 
 | | |
 |---|---|
-| **System** | Windows 10 version 1809 or later, or Windows 11, 64-bit |
+| **System** | Windows 10 version 1809 or later, or Windows 11, 64-bit. On Windows 10, install all updates from Windows Update: on some PCs the app does not open without them, and Setup says so |
 | **Disk** | about 150 MB for the app, plus the engines it downloads on first start |
 | **Network** | an internet connection for reading links, downloading and updates |
 
@@ -261,7 +285,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 ## العربية
 
 > [!IMPORTANT]
-> **الجديد في 1.1.9:** صور Instagram ومجموعاته ومنشوراته المختلطة، وخط وأيقونات أوضح، ووضعان فاتح وداكن يشملان التطبيق كله ويتبعان Windows فورًا، و«أقصى توافق» يحافظ على 4K و60 إطارًا، وجدول تحديث مستقل لكل محرك تنزيل. ويتضمن الإصلاحات الأمنية في 1.1.8. إذا ظهرت في نسختك رسالة أن قناة الإصدارات العامة غير معدّة، فثبّت 1.1.9 مرة واحدة من الزر أعلاه، وبعدها تصل التحديثات من داخل التطبيق. تبقى التحديثات موقّعة ومُتحقَّقًا منها ببصمة SHA-256.
+> **الجديد في 1.1.10:** اكتشاف الروابط المنسوخة من أول تشغيل في التثبيت الجديد، وبعد التحديث من إصدار أقدم كان فيه متوقفًا يسألك التطبيق مرة واحدة. وخيار جديد «التشغيل مع بدء Windows»، بجانب الساعة ودون فتح نافذة. ويمكن تنظيف الملفات الصوتية من الغلاف والبيانات بمحرك **MP3zero** دون إعادة ترميز. إذا ظهرت في نسختك رسالة أن قناة الإصدارات العامة غير معدّة، فثبّت 1.1.10 مرة واحدة من الزر أعلاه، وبعدها تصل التحديثات من داخل التطبيق. تبقى التحديثات موقّعة ومُتحقَّقًا منها ببصمة SHA-256.
 
 <div dir="rtl" lang="ar">
 
@@ -285,8 +309,10 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 | **محركات تعتني بنفسها** | يُفحص كل محرك كل 24 ساعة في الخلفية (ولا يُحدَّث FFmpeg تلقائيًا أكثر من مرة كل 7 أيام)، ويُتحقق من المحرك الجديد ويُختبر قبل استخدامه، ولا يُبدَّل أبدًا أثناء التنزيل، وتعود آخر نسخة سليمة تلقائيًا إذا فشل الجديد. وتُصلَح المحركات التالفة من مصدرها الرسمي. |
 | **العربية والإنجليزية** | والواجهة العربية كاملة من اليمين إلى اليسار. |
 | **أعلى جودة أو أقصى توافق** | أعلى جودة تأخذ أفضل فيديو يتيحه الموقع دون إعادة ترميز، بما في ذلك 4K و60 إطارًا وHDR. أقصى توافق ينتج ملف MP4 بترميز H.264 وصوت AAC بالدقة ومعدل الإطارات نفسيهما، يُؤخذ من الموقع كما هو إن كان متاحًا، وإلا حُوِّل بـ FFmpeg بجودة عالية، فيكون الملف أكبر ويستغرق فيديو 4K وقتًا أطول. ويتحوّل HDR فيه إلى SDR مع ضبط الإضاءة والألوان للشاشات العادية. |
-| **اكتشاف الروابط المنسوخة** | معطّل افتراضيًا، ومشروح في قسم «اكتشاف الروابط تلقائيًا». |
+| **تنظيف الملفات الصوتية (MP3zero)** | يُحفظ الصوت دون غلاف أو عنوان أو اسم فنان أو روابط أو بيانات أخرى، ويبقى الصوت نفسه كما هو. مشروح في قسمه أدناه. |
+| **اكتشاف الروابط المنسوخة** | مفعّل من أول تشغيل ويمكنك إيقافه، ومشروح في قسم «اكتشاف الروابط تلقائيًا». |
 | **التصغير بجانب الساعة** | معطّل افتراضيًا، ومشروح في قسمه أدناه. |
+| **التشغيل مع بدء Windows** | معطّل افتراضيًا، ومشروح في قسمه أدناه. |
 | **النافذة المنبثقة المستقلة** | مشروحة في قسمها أدناه. |
 | **تنظيف تلقائي عند الإغلاق** | مشروح في قسم الخصوصية والتنظيف. |
 | **تحديثات موثوقة** | يتحقق التطبيق من إصدارات هذا المستودع، ولا يثبّت أي تحديث إلا إذا طابق توقيع ناشر ZLM Software وبصمة SHA-256. |
@@ -311,7 +337,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 | ![الصورة الثانية من منشور فيه ثلاث صور](docs/screenshots/photos-light-ar.png) | ![تنزيل فيديو](docs/screenshots/downloading-light-ar.png) |
 
 ### ⬇️ التثبيت للمستخدم الجديد
-1. نزّل الملف [`ZLM-Media-Downloader-1.1.9-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.9/ZLM-Media-Downloader-1.1.9-setup.exe) من زر التنزيل أعلاه، أو من [أحدث إصدار](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
+1. نزّل الملف [`ZLM-Media-Downloader-1.1.10-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.10/ZLM-Media-Downloader-1.1.10-setup.exe) من زر التنزيل أعلاه، أو من [أحدث إصدار](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
 2. اختياري: طابق بصمته كما في [قسم الأمان](#security).
 3. شغّله. يُثبَّت لحسابك في ويندوز فقط، ولا يحتاج صلاحيات المسؤول.
 4. عند أول تشغيل ينزّل التطبيق محركاته (yt-dlp وFFmpeg/FFprobe وDeno)، ويتحقق من كل منها ببصمة SHA-256.
@@ -335,10 +361,19 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 
 تُحفظ الملفات في `Downloads\ZLM` ما لم تختر مجلدًا آخر من الإعدادات.
 
+### تنظيف الملفات الصوتية
+يستخدم خيار **الإعدادات › التنزيل › تنظيف الملفات الصوتية تلقائياً – MP3zero** محرك برنامج [MP3zero](https://github.com/z3yim/MP3zero) من ZLM Software، وهو مدمج في التطبيق، فلا حاجة إلى تثبيت MP3zero نفسه.
+- مفعّل في التثبيت الجديد. وبعد التحديث من إصدار أقدم يبقى متوقفًا حتى تفعّله أنت.
+- يحفظ **تنزيل صوت** عندئذ ملفات MP3 وM4A وFLAC وWAV دون صور غلاف أو عنوان أو فنان أو ألبوم أو تاريخ أو تعليقات أو كلمات أو روابط أو فصول أو وسوم مخصصة. ويبقى ما يحتاج إليه المشغّل، مثل جدول التنقل وبيانات التشغيل المتصل.
+- لا يُعاد ترميز الصوت أبدًا: يُنسخ كما هو، وتُقارن بصمته SHA-256 قبل أن يصل الملف إلى مجلدك.
+- إذا تعذّر تنظيف ملف، تحصل على الملف الصوتي كما هو، ويخبرك التطبيق بذلك.
+- لا يؤثر في الفيديو والصور. وعند إيقافه يُضاف العنوان والتفاصيل والغلاف إلى الصوت كما كان.
+- قد تحمل البيانات اسم المؤلف أو ترخيصه. إذا شاركت عملًا يشترط ترخيصه ذكر صاحبه، فأبقِ الإسناد معه.
+
 ### اكتشاف الروابط تلقائيًا
-فعّل **الإعدادات › اكتشاف الروابط المنسوخة تلقائيًا**:
-- يستمع التطبيق إلى حافظة Windows مباشرة، دون فحص دوري.
-- لا يتفاعل إلا مع روابط المنصات الأربع، ويتجاهل النصوص العادية والصور والمواقع الأخرى وتكرار الرابط نفسه.
+مفعّل من أول تشغيل في التثبيت الجديد بعد موافقتك على الشروط. وبعد التحديث من 1.1.9 أو أقدم، حيث كان معطّلًا افتراضيًا، يسألك التطبيق مرة واحدة. ولتغييره: **الإعدادات › الروابط والإشعارات › اكتشاف الروابط المنسوخة تلقائيًا**، أو من قائمة الأيقونة بجانب الساعة.
+- يُبلغ Windows التطبيق عند كل نسخ، حتى والنافذة مصغّرة أو مخفية. وبعد السكون، ومرتين في الدقيقة، يتأكد التطبيق فقط من أن ذلك ما زال يعمل.
+- لا يتفاعل إلا إذا كان المنسوخ رابطًا واحدًا من المنصات الأربع. ويتجاهل النصوص الأخرى والصور والمواقع الأخرى وتكرار الإبلاغ عن الرابط نفسه، ولا يقرأ النص الذي تضع عليه برامج كلمات المرور علامة الخصوصية.
 - لا يحفظ شيئًا مما تنسخه.
 - يقرأ الرابط فقط ولا يبدأ تنزيلًا من تلقاء نفسه، ولا يقاطع أي تنزيل جارٍ.
 
@@ -349,6 +384,12 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 - في قائمة الأيقونة: **فتح ZLM Media Downloader** و**اكتشاف الروابط** و**الإعدادات** و**خروج**.
 - ما دام الخيار مفعّلًا، يخفي زر الإغلاق أيضًا النافذة بجانب الساعة، وتستمر مراقبة الروابط والنافذة المنبثقة والتنزيلات. للخروج اختر **خروج** من قائمة الأيقونة، وعندها يتم التنظيف.
 - عند تعطيله يعمل زرّا الإغلاق والتصغير كالمعتاد.
+
+### التشغيل مع بدء Windows
+فعّل **الإعدادات › عام › التشغيل مع بدء Windows**:
+- يبدأ التطبيق عند تسجيل دخولك إلى Windows بجانب الساعة دون فتح نافذته، ويعرض عليك الروابط التي تنسخها.
+- يستخدم قائمة بدء التشغيل في حسابك على Windows، دون خدمة ودون صلاحيات مسؤول. ويعرضه Windows في **الإعدادات › التطبيقات › بدء التشغيل**، وإن أوقفته هناك يبقى متوقفًا حتى تفعّله هناك.
+- إيقاف الخيار أو إزالة التطبيق يحذف التسجيل، والتحديث يُبقيه.
 
 ### النافذة المنبثقة المستقلة
 عند نسخ رابط مدعوم تظهر فورًا بطاقة صغيرة أسفل يمين الشاشة، فوق شريط المهام، وتعرض «جارٍ قراءة الرابط…» خلال الثواني التي تستغرقها قراءته ثم تكتمل:
@@ -386,7 +427,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 
 | | |
 |---|---|
-| **النظام** | ويندوز 10 إصدار 1809 أو أحدث، أو ويندوز 11، بنظام 64 بت |
+| **النظام** | ويندوز 10 إصدار 1809 أو أحدث، أو ويندوز 11، بنظام 64 بت. ثبّت على ويندوز 10 كل التحديثات من Windows Update: لا يفتح التطبيق دونها في بعض الأجهزة، ويوضح المثبّت ذلك |
 | **المساحة** | نحو 150 ميغابايت للتطبيق، إضافة إلى المحركات التي ينزّلها عند أول تشغيل |
 | **الإنترنت** | اتصال بالإنترنت لقراءة الروابط والتنزيل والتحديثات |
 
@@ -451,7 +492,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 - **Engines** (yt-dlp, FFmpeg, Deno) are accepted only from their official GitHub release pages, checked with SHA-256.
 - **Check a download yourself:** compare the result with the `.sha256` file attached to the release.
   ```powershell
-  Get-FileHash .\ZLM-Media-Downloader-1.1.9-setup.exe -Algorithm SHA256
+  Get-FileHash .\ZLM-Media-Downloader-1.1.10-setup.exe -Algorithm SHA256
   ```
 - **Report a vulnerability privately:** see the [security policy](https://github.com/z3yim/.github/blob/main/SECURITY.md).
 

@@ -7,7 +7,7 @@
 #define AppName "ZLM Media Downloader"
 ; AppVersion and Publish can be overridden: ISCC /DAppVersion=1.0.1 /DPublish=... (used for the upgrade test)
 #ifndef AppVersion
-  #define AppVersion "1.1.9"
+  #define AppVersion "1.1.10"
 #endif
 #define AppExe "ZLMMediaDownloader.exe"
 ; the app's single-instance mutex (App.xaml.cs)
@@ -76,6 +76,14 @@ WelcomeFontName=Alexandria
 [CustomMessages]
 arabic.AppWorking=يوجد تنزيل أو تحويل قيد التنفيذ في ZLM Media Downloader، ولن يوقفه المثبت.%n%nعند انتهائه يتابع المثبت بنفسه: يغلق التطبيق ويثبّت الإصدار الجديد ويعيد فتحه.
 english.AppWorking=A download or conversion is running in ZLM Media Downloader. Setup does not stop it.%n%nWhen it finishes, Setup continues by itself: it closes the app, installs and opens it again.
+arabic.OldWindows=Windows على هذا الجهاز تنقصه تحديثات
+arabic.OldWindowsNote=يحتاجها ZLM Media Downloader، ولن يفتح التطبيق على الأرجح قبل تثبيتها.%n%nثبّت كل التحديثات المتاحة من Windows Update، ثم شغّل المثبت مرة أخرى.
+arabic.OpenUpdates=فتح Windows Update
+arabic.InstallAnyway=التثبيت على أي حال
+english.OldWindows=Windows on this PC is missing updates
+english.OldWindowsNote=ZLM Media Downloader needs them, and will probably not open until they are installed.%n%nInstall all available updates from Windows Update, then run Setup again.
+english.OpenUpdates=Open Windows Update
+english.InstallAnyway=Install anyway
 arabic.DataQuestion=ماذا تريد أن تفعل ببيانات التطبيق؟
 arabic.KeepData=الاحتفاظ بالإعدادات والمحركات (موصى به)
 arabic.KeepDataNote=تُستخدم مرة أخرى إن أعدت تثبيت التطبيق.
@@ -322,6 +330,26 @@ begin
   Result := ShellExecute(0, 'open', ExpandConstant('{srcexe}'), '/LANG=' + Wanted + ' ' + Params, '', SW_SHOWNORMAL) <= 32; // not started: go on in this language
 end;
 
+function NtQuerySystemInformation(InfoClass: DWORD; var Info: DWORD; Length: DWORD; var Returned: DWORD): LongInt; external 'NtQuerySystemInformation@ntdll.dll stdcall';
+
+// Windows 10 without its later updates turns the processor's stack protection (CET) on for programs, but lacks what .NET needs
+// to work with it: .NET then ends the app at its start (0x80131506) without a word on the screen. The updates bring it; the
+// protection stays on. False: the user goes to Windows Update, and this Setup ends.
+function WindowsReady(): Boolean;
+var
+  KernelBase: AnsiString;
+  Flags, Returned: DWORD;
+begin
+  Result := True;
+  // 221 = SystemShadowStackInformation: 1 the processor has it, 2 programs may use it; an error on a Windows that does not know it
+  if WizardSilent or (NtQuerySystemInformation(221, Flags, 4, Returned) <> 0) or (Flags and 3 <> 3) then Exit;
+  // what .NET looks for (QueueUserAPC2), by its name in the 64-bit file: Setup itself is a 32-bit program
+  if not LoadStringFromFile(ExpandConstant('{sys}\kernelbase.dll'), KernelBase) or (Pos('QueueUserAPC2', KernelBase) > 0) then Exit;
+  Log('ZLM: Windows lacks the updates .NET needs with CET');
+  Result := TaskDialogMsgBox(CustomMessage('OldWindows'), CustomMessage('OldWindowsNote'), mbInformation, MB_YESNO, [CustomMessage('OpenUpdates'), CustomMessage('InstallAnyway')], 0) = IDNO;
+  if not Result then ShellExecute(0, 'open', 'ms-settings:windowsupdate', '', '', SW_SHOWNORMAL);
+end;
+
 // The app's updater starts Setup with /SILENT /ZLMSTATE=window|tray and then closes itself. 1.1.5 and older pass only
 // /RESTARTAPPLICATIONS (they were open with their window), and may be gone before Setup can see them.
 function InitializeSetup(): Boolean;
@@ -332,7 +360,7 @@ begin
   if not Result then Exit;
   ExtractTemporaryFile('zlm-ui.ttf');
   LoadFont(ExpandConstant('{tmp}\zlm-ui.ttf'));
-  Result := CloseApp();
+  Result := WindowsReady() and CloseApp();
   Relaunch := Relaunch or Upgrade;
   Log(Format('ZLM: upgrade by hand=%d, relaunch=%d', [Ord(Upgrade), Ord(Relaunch)]));
 end;
@@ -508,6 +536,12 @@ begin
       RemoveFontResourceEx(ExpandConstant('{app}\zlm-ui.ttf'), $10, 0); // or the file could not be deleted
     end;
     Log(Format('ZLM: remove all data = %d', [Ord(RemoveAll)]));
+  end;
+  // "Start with Windows" (Core\WindowsStart.cs) goes with the app, whatever happens to its data
+  if CurUninstallStep = usPostUninstall then
+  begin
+    RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', '{#AppName}');
+    RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run', '{#AppName}');
   end;
   if (CurUninstallStep = usPostUninstall) and RemoveAll then RemoveAppData();
 end;

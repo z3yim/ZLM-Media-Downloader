@@ -28,7 +28,7 @@ public sealed class WorkFolder : IDisposable
     public static WorkFolder Take(string temp, DownloadRequest r)
     {
         // what decides the content; not how the link is reached (sign-in, proxy, saved analysis), which a retry may change
-        var what = string.Join('\n', r.Url, r.Item, r.Kind, r.FormatId, r.MaxHeight, r.Container, r.AudioFormat, r.AudioQuality, r.AudioLanguage, r.Compatible, r.OutputTemplate, r.Section, r.OutputDirectory);
+        var what = string.Join('\n', r.Url, r.Item, r.Kind, r.FormatId, r.MaxHeight, r.Container, r.AudioFormat, r.AudioQuality, r.CleanAudio, r.AudioLanguage, r.Compatible, r.OutputTemplate, r.Section, r.OutputDirectory);
         var key = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(what)))[..10];
         for (var n = 1; ; n++)
         {

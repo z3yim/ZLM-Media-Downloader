@@ -11,7 +11,7 @@ using ZLM.MediaDownloader.Localization;
 namespace ZLM.MediaDownloader.App;
 
 /// <summary>
-/// What works while the window is out of sight: copied links (Windows' clipboard listener, no polling), the icon in
+/// What works while the window is out of sight: copied links (<see cref="ClipboardWatch"/>), the icon in
 /// the notification area and the app's own desktop popups. A copied link is read in the background and offered in a
 /// popup above the taskbar, whether the window is open, minimized or hidden (also while Windows' Do not disturb is on:
 /// the popup is the app's own window, not a Windows notification); when the window is open and free, the screen shows
@@ -19,7 +19,7 @@ namespace ZLM.MediaDownloader.App;
 /// </summary>
 public sealed class Companion : IDisposable
 {
-    private const int WM_CLIPBOARDUPDATE = 0x031D, WM_SETTINGCHANGE = 0x001A;
+    private const int WM_SETTINGCHANGE = 0x001A;
     private const int MaxPopups = 4;
     private readonly MainWindow _win;
     private readonly MainViewModel _vm;
@@ -27,15 +27,19 @@ public sealed class Companion : IDisposable
     private readonly Tray _tray;
     private readonly List<Popup> _popups = [];       // oldest first, stacked from the taskbar up
     private readonly HashSet<long> _ours = [];       // downloads whose popup was closed while they ran
-    private bool _listening;
+    private readonly ClipboardWatch _clipboard;
+    private readonly bool _keepIcon;
     private string? _last;
     private DateTime _lastAt;
     /// <summary>Some apps report one copy two or three times; a link copied again after this is a new request.</summary>
     private static readonly TimeSpan SameCopy = TimeSpan.FromSeconds(2);
     private IntPtr _monitor;
 
-    public Companion(MainWindow win, MainViewModel vm)
+    /// <param name="keepIcon">Started by Windows without a window: the icon is the way to it, whatever "Minimize next to the clock" says.</param>
+    public Companion(MainWindow win, MainViewModel vm, bool keepIcon)
     {
+        _keepIcon = keepIcon;
+        _clipboard = new ClipboardWatch(Copied);
         _win = win;
         _vm = vm;
         _source = HwndSource.FromHwnd(new WindowInteropHelper(win).EnsureHandle())!;
@@ -59,13 +63,10 @@ public sealed class Companion : IDisposable
     {
         if (App.Exiting) return;
         var s = Services.S;
-        if (s.ClipboardMonitor != _listening)
-        {
-            _listening = s.ClipboardMonitor && AddClipboardFormatListener(_source.Handle);
-            if (!s.ClipboardMonitor) { RemoveClipboardFormatListener(_source.Handle); _last = null; }
-        }
-        _tray.Visible = s.MinimizeToTray;
-        if (!s.MinimizeToTray && !_win.IsVisible) _win.Bring(); // never leave the window hidden without its icon
+        _clipboard.On = s.ClipboardMonitor;
+        if (!s.ClipboardMonitor) _last = null;
+        _tray.Visible = s.MinimizeToTray || _keepIcon;
+        if (!_tray.Visible && !_win.IsVisible) _win.Bring(); // never leave the window hidden without its icon
     }
 
     private IReadOnlyList<Tray.Item?> Menu() =>
@@ -80,8 +81,7 @@ public sealed class Companion : IDisposable
 
     private IntPtr Hook(IntPtr hwnd, int msg, IntPtr w, IntPtr l, ref bool handled)
     {
-        if (msg == WM_CLIPBOARDUPDATE) _win.Dispatcher.BeginInvoke(OnClipboard);
-        else if (msg == WM_SETTINGCHANGE && l != IntPtr.Zero && Marshal.PtrToStringUni(l) == "ImmersiveColorSet") _win.Dispatcher.BeginInvoke(Theme.Follow); // also while it waits next to the clock
+        if (msg == WM_SETTINGCHANGE && l != IntPtr.Zero && Marshal.PtrToStringUni(l) == "ImmersiveColorSet") _win.Dispatcher.BeginInvoke(Theme.Follow); // also while it waits next to the clock
 #if DEBUG
         // test builds only: a popup for the link in <data>\test-link.txt (WM_APP + 1), so a test does not touch the clipboard
         if (msg == 0x8001) _win.Dispatcher.BeginInvoke(() => Find(System.IO.File.ReadAllText(System.IO.Path.Combine(Environment.GetEnvironmentVariable("ZLM_DATA_DIR")!, "test-link.txt")).Trim(), System.Diagnostics.Stopwatch.StartNew()));
@@ -89,20 +89,12 @@ public sealed class Companion : IDisposable
         return IntPtr.Zero;
     }
 
-    private async void OnClipboard()
+    private void Copied(string url, bool missed)
     {
-        if (!_listening || App.Exiting) return;
+        if (App.Exiting) return;
         var took = System.Diagnostics.Stopwatch.StartNew();
-        string? text = null;
-        for (var i = 0; i < 5 && text is null; i++)
-        {
-            try { text = Clipboard.ContainsText() ? Clipboard.GetText() : ""; } // pictures and files are not text: ignored
-            catch (COMException) { await Task.Delay(30); } // the copying app still holds the clipboard
-        }
-        var url = UrlText.Copied(text);
-        if (url is null) return;
         var now = DateTime.UtcNow;
-        if (url == _last && now - _lastAt < SameCopy) return; // the same copy, reported again
+        if (url == _last && (missed || now - _lastAt < SameCopy)) return; // the same copy, reported again
         _last = url;
         _lastAt = now;
         if (_popups.FirstOrDefault(p => p.Vm.Url == url && !p.IsLeaving) is { } open)
@@ -213,8 +205,7 @@ public sealed class Companion : IDisposable
     {
         Services.Settings.Changed -= OnSettings;
         Services.Queue.JobFinished -= OnFinished;
-        if (_listening) RemoveClipboardFormatListener(_source.Handle);
-        _listening = false;
+        _clipboard.Dispose();
         _source.RemoveHook(Hook);
         _tray.Dispose();
         foreach (var p in _popups.ToList()) p.Close();
@@ -226,8 +217,6 @@ public sealed class Companion : IDisposable
     private const int MONITOR_DEFAULTTOPRIMARY = 1;
     private const uint SWP_NOSIZE = 0x1, SWP_NOACTIVATE = 0x10;
     private static readonly IntPtr HWND_TOPMOST = new(-1);
-    [DllImport("user32.dll", SetLastError = true)] private static extern bool AddClipboardFormatListener(IntPtr hwnd);
-    [DllImport("user32.dll", SetLastError = true)] private static extern bool RemoveClipboardFormatListener(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern bool GetCursorPos(out POINT p);
     [DllImport("user32.dll")] private static extern IntPtr MonitorFromPoint(POINT p, int flags);
 #if DEBUG

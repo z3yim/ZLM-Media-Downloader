@@ -83,7 +83,7 @@ public static class LegalDialogs
     };
 
     /// <summary>true = accepted. Declining, Esc and closing the window all mean "I do not agree".</summary>
-    public static bool AskConsent(Core.LegalInfo info)
+    public static bool AskConsent(Core.LegalInfo info, bool detects)
     {
         var w = DialogKit.Make(Core.AppInfo.Name, 520);
         w.ShowInTaskbar = true; // the first window of the app: it must be findable
@@ -100,6 +100,28 @@ public static class LegalDialogs
         {
             Margin = new Thickness(20),
             Children = { title, DialogKit.Text(Loc.T("consent.body")), Links(w), DialogKit.Text(Loc.F("consent.note", info.TermsVersion, info.EffectiveDate), true), DialogKit.Buttons(no, yes) },
+        };
+        if (detects) ((StackPanel)w.Content).Children.Insert(2, DialogKit.Text(Loc.T("consent.clipboard"))); // not after an update where it is still off: that is asked by itself
+        return w.ShowDialog() == true;
+    }
+
+    /// <summary>Asked once after an update: may the app look at what is copied? No answer is preselected; Esc and closing mean no.</summary>
+    public static bool AskDetect(Window owner)
+    {
+        var w = DialogKit.Make(Core.AppInfo.Name, 520);
+        w.Owner = owner;
+        var yes = DialogKit.Button(Loc.T("ask.detect.yes"), primary: true);
+        var no = DialogKit.Button(Loc.T("ask.detect.no"));
+        yes.Click += (_, _) => w.DialogResult = true;
+        no.IsCancel = true;
+        System.Windows.Automation.AutomationProperties.SetAutomationId(yes, "DetectYes");
+        System.Windows.Automation.AutomationProperties.SetAutomationId(no, "DetectNo");
+        var title = DialogKit.Text(Loc.T("ask.detect.title"));
+        title.SetResourceReference(TextBlock.FontSizeProperty, "FsTitle"); title.FontWeight = FontWeights.Bold;
+        w.Content = new StackPanel
+        {
+            Margin = new Thickness(20),
+            Children = { title, DialogKit.Text(Loc.T("ask.detect.body")), DialogKit.Text(Loc.T("ask.detect.privacy")), DialogKit.Text(Loc.T("ask.detect.note"), true), DialogKit.Buttons(no, yes) },
         };
         return w.ShowDialog() == true;
     }

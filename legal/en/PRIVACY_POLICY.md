@@ -1,6 +1,6 @@
 # ZLM Media Downloader — Privacy Policy
 
-Version 1.4 · Effective 2026-12-28
+Version 1.5 · Effective 2026-12-29
 Copyright © 2026 ZLM Software
 
 This policy explains what ZLM Media Downloader ("the app") does with data. It describes what the app's code does in this version. It was checked against the code before release.
@@ -9,7 +9,7 @@ This policy explains what ZLM Media Downloader ("the app") does with data. It de
 
 - No account, no ads, no analytics, no telemetry and no crash reports. The app sends nothing to ZLM Software.
 - ZLM Software runs no servers for the app and receives no personal data from it.
-- The app connects only to GitHub (for engines and app updates) and to the websites of the links you choose to download. If you choose to sign in to a site inside the app, Microsoft Edge WebView2 (part of Windows) shows that site's page.
+- The app connects only to GitHub (for engines and app updates) and to the websites of the links you paste or open, or copy while the clipboard watch is on (section 4). If you choose to sign in to a site inside the app, Microsoft Edge WebView2 (part of Windows) shows that site's page.
 - Your settings and the app's working files stay on your PC.
 
 ## 2. Network connections
@@ -28,9 +28,9 @@ Each connection below sends your IP address and normal web request details (such
 - Can it be turned off: yes, simply do not use "Check for updates".
 
 **The links you download**
-- What: when you paste or open a link, yt-dlp (helped by Deno for YouTube) connects to that website and its content servers to read the media details and download the files you choose. The app also loads the preview picture (thumbnail) from the site's image server, for example i.ytimg.com for YouTube, and keeps it in its cache folder until the app closes. Photos of an Instagram post are read the same way, and the app itself downloads the ones you choose from Instagram's image servers (cdninstagram.com and fbcdn.net).
+- What: when you paste or open a link, or copy one while the clipboard watch is on, yt-dlp (helped by Deno for YouTube) connects to that website and its content servers to read the media details and download the files you choose. The app also loads the preview picture (thumbnail) from the site's image server, for example i.ytimg.com for YouTube, and keeps it in its cache folder until the app closes. Photos of an Instagram post are read the same way, and the app itself downloads the ones you choose from Instagram's image servers (cdninstagram.com and fbcdn.net).
 - Who receives it: the website of the link, for example YouTube (Google), TikTok, Facebook or Instagram (Meta), or another site supported by yt-dlp. That website sees your IP address and the request, as it would in a browser, and may apply its own tracking and terms.
-- When: only for links you paste or open yourself, or links found by the optional clipboard watch (see below).
+- When: only for links you paste or open yourself, or links to the four supported sites that you copy while the clipboard watch is on (see section 4).
 - Privacy policies: Google and YouTube https://policies.google.com/privacy · TikTok https://www.tiktok.com/legal/privacy-policy · Meta (Facebook) https://www.facebook.com/privacy/policy · Instagram https://privacycenter.instagram.com/policy · for any other site, see that site's own policy.
 
 **Proxy (optional)**
@@ -53,21 +53,26 @@ Some content is available only when signed in, and some sites ask for it before 
 - The app does not save, copy, log or export these cookies, and it never deletes or changes browser data.
 - Use this only with your own browser and account.
 
-## 4. Clipboard watch (off by default)
+## 4. Clipboard watch (on by default in a new installation)
 
-If you turn on "Detect copied links automatically", the app reads text you copy while it runs, on your PC only. It uses only links to the supported sites and keeps nothing else. When it finds such a link it may read its details from the website, as described in section 2.
+In a new installation, once you accept these terms, the app looks at text you copy while it runs, also while its window is minimized or next to the clock. This is so it can offer you a link as soon as you copy it. If you update from a version before 1.1.10, in which it was off by default, the app does not turn it on by itself: it asks you once, and it stays off unless you choose to turn it on.
+- It happens on your PC only. The app uses only links to the supported sites. Anything else is dropped at once: it is not kept, logged or sent anywhere.
+- Text that a password manager marks as private is not read, nor are pictures and files.
+- You can turn it off at any time: in Settings, under "Links and notifications", turn off "Detect copied links automatically", or use the menu of the icon next to the clock. It then stays off.
+When it finds such a link, the app reads its details and preview picture from that website at once, before you choose to download anything, as described in section 2. That website then sees your IP address.
 
 ## 5. What is stored on your PC
 
-All app data is in one folder: %LOCALAPPDATA%\ZLM Media Downloader (a test copy may use another folder set by the ZLM_DATA_DIR variable).
+Apart from the start-up entry named below, all app data is in one folder: %LOCALAPPDATA%\ZLM Media Downloader (a test copy may use another folder set by the ZLM_DATA_DIR variable).
 
 - settings.json: your settings, such as language, theme, download folder, formats, proxy if you set one, the size and position of the window, and the version and time you accepted these terms (legal_accepted_version and legal_accepted_at). It contains no passwords or cookies. settings.json.bak is the same file as it was before the last change, used if settings.json gets damaged.
 - signin: the sign-ins you made inside the app, if any, one folder per site (see section 3).
+- Start with Windows (off by default): if you turn it on in Settings, one entry in your own Windows account's start-up list (registry, HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run) holds the location of the app. It is removed when you turn the option off or uninstall the app.
 - engines: the installed yt-dlp, FFmpeg/FFprobe and Deno, plus the previous version of each for rollback.
 - logs: a daily log of what the app did, with passwords, tokens and cookies masked. Logs are deleted when the app closes and again at the next start.
 - cache and temp: thumbnails, yt-dlp's cache, unfinished downloads, downloaded update installers, and the media details yt-dlp read for a link you download (so the download does not read the website again; never kept when a sign-in was used). They are deleted when the app closes and again at the next start.
 - Download list: the list of downloads is kept in memory for the current session only and is not saved to disk. A history database left by version 1.0 (zlm.db) is deleted.
-- Your downloads: saved in the folder you choose (by default Downloads\ZLM). If enabled, the title, details and cover picture from the website are written into the file. The app never deletes your finished downloads.
+- Your downloads: saved in the folder you choose (by default Downloads\ZLM). If enabled, the title, details and cover picture from the website are written into the file. With "Automatically clean audio files – MP3zero" (on in a new installation; you can turn it off in Settings) audio files get none of this, and tags and pictures already in them are removed on your PC, inside the app, before the file is saved; nothing is sent anywhere for it. The app never deletes your finished downloads.
 
 ## 6. Your choices and rights
 
@@ -87,4 +92,4 @@ When the app's data handling changes, this policy is updated with a new version 
 
 Questions about privacy: open an issue at https://github.com/z3yim/ZLM-Media-Downloader/issues (issues are public, so do not post personal details). Security problems: follow the security policy at https://github.com/z3yim/.github/blob/main/SECURITY.md.
 
-ZLM Media Downloader · Privacy Policy · Version 1.3 · Copyright © 2026 ZLM Software
+ZLM Media Downloader · Privacy Policy · Version 1.5 · Copyright © 2026 ZLM Software

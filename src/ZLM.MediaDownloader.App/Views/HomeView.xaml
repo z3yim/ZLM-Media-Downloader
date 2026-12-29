@@ -218,9 +218,9 @@
                           </TextBlock.Style>
                         </TextBlock>
                       </DockPanel>
-                      <DockPanel Visibility="{Binding PartText, Converter={StaticResource Vis}}" AutomationProperties.AutomationId="PartPanel">
+                      <DockPanel Visibility="{Binding AlertText, Converter={StaticResource Vis}}" ToolTip="{Binding AlertText}" AutomationProperties.AutomationId="PartPanel">
                         <l:LineIcon Width="16" Height="16" Margin="0,2,7,0" VerticalAlignment="Top" Data="{StaticResource Ico.alert}" Foreground="{DynamicResource Danger}" Weight="1.9"/>
-                        <TextBlock Style="{StaticResource Line}" Foreground="{DynamicResource Text}" FontWeight="Medium" TextWrapping="Wrap" LineHeight="20" Text="{Binding PartText}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.AutomationId="PartText"/>
+                        <TextBlock Style="{StaticResource Line}" Foreground="{DynamicResource Text}" FontWeight="Medium" TextWrapping="Wrap" LineHeight="20" Text="{Binding AlertText}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.AutomationId="PartText"/>
                       </DockPanel>
                     </Grid>
                   </DockPanel>

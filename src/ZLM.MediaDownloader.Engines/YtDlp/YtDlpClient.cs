@@ -1,3 +1,4 @@
+using ZLM.MediaDownloader.Engines.Audio;
 using ZLM.MediaDownloader.Engines.FFmpeg;
 using ZLM.MediaDownloader.Engines.Engines;
 using ZLM.MediaDownloader.Engines.Processes;
@@ -14,6 +15,8 @@ public sealed record DownloadOutcome(int ExitCode, IReadOnlyList<string> Files, 
 {
     /// <summary>It stopped while the cover picture was put into the file; the video or sound itself is complete.</summary>
     public bool AtCover { get; init; }
+    /// <summary>Saved, but the tags that were to be removed from the sound could not be; the file itself is as it was.</summary>
+    public bool NotCleaned { get; init; }
     /// <summary>A set that was not saved whole: the items that are missing.</summary>
     public IReadOnlyList<DownloadRequest>? Left { get; init; }
     public bool Success => ExitCode == 0 && Error == ErrorCode.None;
@@ -233,6 +236,12 @@ public sealed class YtDlpClient(EngineManager engines, AppPaths paths, HttpClien
             }
             catch (InvalidOperationException e) { return new DownloadOutcome(1, existing, e.Message.Contains(Compatibility.DiskFull) ? ErrorCode.DiskFull : ErrorCode.ProcessingFailed, e.Message); }
         }
+        if (existing.Count > 0 && request.CleanAudio && request.Kind == DownloadKind.AudioOnly)
+        {
+            stage?.Invoke(new StageInfo("started", CleaningStage));
+            var all = await Task.Run(() => existing.Count(f => Cleaned(f, work.Parts, log, ct)) == existing.Count, ct).ConfigureAwait(false);
+            return Delivered(existing) with { NotCleaned = !all };
+        }
         if (existing.Count > 0) return Delivered(existing);
         return skipped ? new DownloadOutcome(0, [], ErrorCode.None, null, Skipped: true)
             : new DownloadOutcome(0, files, ErrorCode.FileMissing, "yt-dlp finished but the output file was not found.");
@@ -250,6 +259,22 @@ public sealed class YtDlpClient(EngineManager engines, AppPaths paths, HttpClien
                 log?.Invoke("[ZLM] " + e.Message);
                 return new DownloadOutcome(1, [], (e.HResult & 0xFFFF) is 0x70 or 0x27 ? ErrorCode.DiskFull : ErrorCode.SaveDenied, e.Message);
             }
+        }
+    }
+
+    /// <summary>Still in the download's own folder. A file that cannot be cleaned stays as it is: the sound must not be lost over its tags.</summary>
+    private static bool Cleaned(string file, string temp, Action<string>? log, CancellationToken ct)
+    {
+        try
+        {
+            var r = Mp3Zero.Clean(file, temp, ct);
+            log?.Invoke($"[ZLM] MP3zero: {r.Format}, {r.Removed} bytes of tags and pictures removed, sound unchanged (sha256 {r.Audio[..16]}…)");
+            return true;
+        }
+        catch (Exception e) when (e is not OperationCanceledException) // whatever a damaged or unknown file leads to
+        {
+            log?.Invoke("[ZLM] MP3zero could not clean the file: " + e.Message);
+            return false;
         }
     }
 
@@ -274,6 +299,7 @@ public sealed class YtDlpClient(EngineManager engines, AppPaths paths, HttpClien
 
     /// <summary>Stage name while a file is converted to H.264/AAC for maximum compatibility.</summary>
     public const string CompatibilityStage = "Compatibility";
+    public const string CleaningStage = "Mp3Zero";
 
     private static void TryDelete(string file)
     {

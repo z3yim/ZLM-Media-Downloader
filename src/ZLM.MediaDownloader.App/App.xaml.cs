@@ -14,6 +14,8 @@ public partial class App : Application
     private EventWaitHandle? _wake, _quit, _working;
     private Companion? _companion;
     public static bool Exiting { get; private set; }
+    /// <summary>The "Start with Windows" entry of this copy (a test copy with its own data folder has its own).</summary>
+    public static WindowsStart StartWithWindows { get; private set; } = null!;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -22,7 +24,9 @@ public partial class App : Application
         var tag = Environment.GetEnvironmentVariable("ZLM_DATA_DIR") is { Length: > 0 } own ? "." + Path.GetFileName(Path.TrimEndingDirectorySeparator(own)) : "";
         _single = new Mutex(true, @"Local\ZLM.MediaDownloader.Single" + tag, out var first);
         _wake = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\ZLM.MediaDownloader.Wake" + tag);
-        if (!first) { _wake.Set(); Shutdown(); return; } // bring the running copy to the front instead
+        var atSignIn = e.Args.Contains(WindowsStart.Argument); // started by Windows, not by the user: no window comes up by itself
+        if (!first) { if (!atSignIn) _wake.Set(); Shutdown(); return; } // bring the running copy to the front instead
+        StartWithWindows = new WindowsStart(AppInfo.Name + tag, $"\"{Environment.ProcessPath}\" {WindowsStart.Argument}");
         // for Setup (installer\ZLM_Media_Downloader.iss): it reads "Working" and asks with "Quit", so nobody has to close the app by hand
         _working = new EventWaitHandle(false, EventResetMode.ManualReset, @"Local\ZLM.MediaDownloader.Working" + tag);
         _quit = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\ZLM.MediaDownloader.Quit" + tag);
@@ -46,9 +50,10 @@ public partial class App : Application
             var before = SettingsStore.Read(Path.Combine(ZLM.MediaDownloader.Engines.AppPaths.ResolveRoot(), "settings.json"));
             if (Legal.NeedsConsent(before.LegalAcceptedVersion, legal.TermsVersion))
             {
+                if (atSignIn) { Shutdown(); return; } // new terms are asked when the user opens the app
                 Loc.SetLanguage(before.Language);
                 Theme.Apply(before);
-                if (!Views.LegalDialogs.AskConsent(legal)) { Shutdown(); return; }
+                if (!Views.LegalDialogs.AskConsent(legal, before.Upgraded().ClipboardMonitor)) { Shutdown(); return; }
                 accepted = true;
             }
         }
@@ -65,15 +70,16 @@ public partial class App : Application
         var win = new MainWindow { DataContext = vm };
         MainWindow = win;
         // after a silent update Setup starts the app again as it was: next to the clock (--tray) or with its window
-        if (e.Args.Contains("--tray") && Services.S.MinimizeToTray) win.ToTray();
+        if (atSignIn || e.Args.Contains("--tray") && Services.S.MinimizeToTray) win.ToTray();
         else win.Show();
-        _companion = new Companion(win, vm);
+        win.AskDetectOnce();
+        _companion = new Companion(win, vm, keepIcon: atSignIn);
 
         new Thread(() => { while (_wake.WaitOne()) Dispatcher.BeginInvoke(() => win.Bring()); }) { IsBackground = true }.Start();
         Services.Queue.ActiveCountChanged += () => { if (Services.Queue.HasWork) _working!.Set(); else _working!.Reset(); };
         // never during a download or a conversion: Setup sees "Working" and waits
         new Thread(() => { while (_quit!.WaitOne()) Dispatcher.BeginInvoke(() => { if (!Services.Queue.HasWork) ExitApp(ask: false); }); }) { IsBackground = true }.Start();
-        Dispatcher.BeginInvoke(DispatcherPriority.Background, () => vm.Engines.AutoAsync());
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, () => vm.Engines.AutoAsync(later: atSignIn));
     }
 
     private string? _told;

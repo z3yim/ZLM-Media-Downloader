@@ -35,6 +35,8 @@ public sealed partial class DownloadJob : ObservableObject
     /// <summary>A set: how many of the items this run was asked for are saved.</summary>
     [ObservableProperty] public partial int ItemsDone { get; set; }
     [ObservableProperty] public partial string? OutputPath { get; set; }
+    /// <summary><see cref="DownloadOutcome.NotCleaned"/></summary>
+    [ObservableProperty] public partial bool NotCleaned { get; set; }
     /// <summary>The connection or the site failed and the download is waiting to go on by itself.</summary>
     [ObservableProperty] public partial bool Waiting { get; set; }
     [ObservableProperty] public partial ErrorCode Error { get; set; }

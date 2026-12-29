@@ -10,7 +10,7 @@ public sealed record AppSettings
 {
     public string Language { get; init; } = "auto";         // auto ar en
     public string Theme { get; init; } = "system";          // system light dark
-    /// <summary>Settings layout version; 2 = the single-screen app, 3 = its one design (migration in the app's start-up).</summary>
+    /// <summary>Settings layout version; 2 = the single-screen app, 3 = its one design, 4 = copied links are detected from the start of a new installation (<see cref="Upgraded"/>).</summary>
     public int UiVersion { get; init; }
     /// <summary>The window's size and place on the screen ("left,top,right,bottom"); null = the standard size, centred.</summary>
     public string? WindowPlace { get; init; }
@@ -26,6 +26,8 @@ public sealed record AppSettings
     public string DefaultContainer { get; init; } = "mp4";
     public string DefaultAudioFormat { get; init; } = "mp3";
     public string DefaultAudioQuality { get; init; } = "0";
+    /// <summary>Audio files are saved without tags and pictures (MP3zero). On for a new installation; a file from before the switch existed keeps it off (<see cref="SettingsStore"/>).</summary>
+    public bool CleanAudio { get; init; } = true;
     public bool EmbedMetadata { get; init; } = true;
     public bool EmbedThumbnail { get; init; } = true;
     public bool WriteSubtitles { get; init; }
@@ -45,8 +47,10 @@ public sealed record AppSettings
     public bool PreventSleep { get; init; }
     /// <summary>Minimizing hides the window to the notification area (off by default).</summary>
     public bool MinimizeToTray { get; init; }
-    /// <summary>Links to the four sites copied while the app runs are read at once (off by default; nothing copied is kept).</summary>
-    public bool ClipboardMonitor { get; init; }
+    /// <summary>Links to the four sites copied while the app runs are read at once (on by default; nothing copied is kept).</summary>
+    public bool ClipboardMonitor { get; init; } = true;
+    /// <summary>Updated from a version where that was off by default: the question whether to turn it on is still to be answered.</summary>
+    public bool AskDetect { get; init; }
     public bool NotifyFound { get; init; } = true;
     public bool NotifyDone { get; init; } = true;
     public bool NotifyFailed { get; init; } = true;
@@ -83,12 +87,31 @@ public sealed record AppSettings
     public DownloadRequest NewRequest(string url) => new()
     {
         Url = url, OutputDirectory = DownloadFolder, Kind = DefaultKind, MaxHeight = DefaultMaxHeight, Container = DefaultContainer,
-        AudioFormat = DefaultAudioFormat, AudioQuality = DefaultAudioQuality, EmbedMetadata = EmbedMetadata, EmbedThumbnail = EmbedThumbnail,
+        AudioFormat = DefaultAudioFormat, AudioQuality = DefaultAudioQuality, CleanAudio = CleanAudio, EmbedMetadata = EmbedMetadata, EmbedThumbnail = EmbedThumbnail,
         WriteSubtitles = WriteSubtitles, AutoSubtitles = AutoSubtitles, SubtitleLanguages = SubtitleLanguages, SubtitleFormat = SubtitleFormat,
         EmbedSubtitles = EmbedSubtitles, OutputTemplate = FileNameTemplate, RateLimit = RateLimit, Retries = Retries,
         FragmentConcurrency = FragmentConcurrency, Proxy = Proxy, ForceIpVersion = ForceIpVersion,
         Advanced = ShowAdvanced ? Advanced : new AdvancedOptions(),
     };
+
+    /// <summary>
+    /// The settings in today's layout; a new installation passes here too. Before version 2 (the single-screen app): highest
+    /// quality, and options of the old pages that no longer have a place are off. Before version 4 "Detect copied links" was
+    /// off from the start and written like that to every file, so nobody can tell that "off" from the user's own: it stays
+    /// off, and the user is asked once (<see cref="AskDetect"/>). Everything else stays as it was.
+    /// </summary>
+    public AppSettings Upgraded()
+    {
+        if (UiVersion >= 4) return this;
+        var s = this with { UiVersion = 4, AskDetect = !ClipboardMonitor };
+        return UiVersion >= 2 ? s : s with
+        {
+            DefaultMaxHeight = null, DefaultKind = DownloadKind.VideoAudio,
+            DefaultContainer = DefaultContainer is "mp4" or "mkv" ? DefaultContainer : "mp4",
+            DefaultAudioFormat = DefaultAudioFormat is "mp3" or "m4a" or "flac" or "wav" ? DefaultAudioFormat : "mp3",
+            ShowAdvanced = false, BeforeProgram = null, AfterProgram = null, MinimizeToTray = false,
+        };
+    }
 
     public EngineCheck CheckOf(string engine) => EngineChecks.GetValueOrDefault(engine) ?? new EngineCheck { Checked = LastEngineCheck };
 
@@ -190,10 +213,16 @@ public sealed class SettingsStore(AppPaths paths)
     private static AppSettings? ReadOne(string file)
     {
         for (var i = 0; i < 5 && File.Exists(file); i++)
-            try { return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(file), Json); }
+            try { return Parse(File.ReadAllText(file)); }
             catch (JsonException) { return null; }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Thread.Sleep(100); } // held for a moment (a backup, an antivirus)
         return null;
+    }
+
+    private static AppSettings? Parse(string json)
+    {
+        var s = JsonSerializer.Deserialize<AppSettings>(json, Json);
+        return s is null || json.Contains($"\"{nameof(AppSettings.CleanAudio)}\"", StringComparison.Ordinal) ? s : s with { CleanAudio = false }; // written before the switch existed: audio files go on as they were
     }
 
     public void Save(AppSettings s)
@@ -215,7 +244,7 @@ public sealed class SettingsStore(AppPaths paths)
 
     public void Import(string file)
     {
-        var s = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(file), Json) ?? throw new InvalidDataException("Not a settings file.");
+        var s = Parse(File.ReadAllText(file)) ?? throw new InvalidDataException("Not a settings file.");
         Save(s with { WindowPlace = Current.WindowPlace, LastEngineCheck = Current.LastEngineCheck, EngineChecks = Current.EngineChecks, FirstRunDone = true, LegalAcceptedVersion = Current.LegalAcceptedVersion, LegalAcceptedAt = Current.LegalAcceptedAt });
     }
 

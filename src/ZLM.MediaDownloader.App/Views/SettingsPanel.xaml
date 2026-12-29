@@ -80,6 +80,7 @@
           <TextBlock Style="{StaticResource Label}" Text="{l:T set.appearance}"/>
         </DockPanel>
         <CheckBox Style="{StaticResource Switch}" Content="{l:T set.totray}" IsChecked="{Binding Settings.ToTray}" AutomationProperties.AutomationId="ToTray"/>
+        <CheckBox Style="{StaticResource Switch}" Content="{l:T set.startup}" IsChecked="{Binding Settings.StartWithWindows}" AutomationProperties.AutomationId="StartWithWindows"/>
       </StackPanel>
     </Expander>
 
@@ -132,6 +133,8 @@
           </Border>
           <TextBlock Style="{StaticResource Label}" Text="{l:T set.aformat}"/>
         </DockPanel>
+        <CheckBox Style="{StaticResource Switch}" Content="{l:T set.clean}" IsChecked="{Binding Settings.CleanAudio}" AutomationProperties.AutomationId="CleanAudio"/>
+        <TextBlock Style="{StaticResource MutedText}" Text="{l:T set.clean.note}" Margin="0,4,0,8"/>
       </StackPanel>
     </Expander>
 

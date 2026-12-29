@@ -2,6 +2,36 @@
 
 All notable changes to ZLM Media Downloader. Format: Keep a Changelog; versions: SemVer.
 
+## [1.1.10] - 2026-12-29
+
+### Added
+- Settings › Downloads › **Automatically clean audio files – MP3zero**: audio downloads are saved without cover, title, artist,
+  links, comments, chapters or other tags, in MP3, M4A, FLAC and WAV. The sound is copied, not encoded again, and is
+  compared with the original (SHA-256) before the file is saved; if a file cannot be cleaned, the sound file is kept and the app
+  says so. On in a new installation; after an update it stays off until you turn it on. Videos and photos are not affected.
+- Settings › General › **Start with Windows** (off by default). The app starts at sign-in next to the clock, without a
+  window, and looks for engine updates only a minute later. It uses the start-up list of the user's own Windows account and
+  respects "off" in Windows' own Startup list; uninstalling removes the entry.
+
+### Changed
+- A new installation detects copied links from the first start, after the terms are accepted. It was off until the user found
+  the switch, so nothing happened when a link was copied.
+- After an update from an older version where it is off, the app asks once whether to turn it on, and keeps the answer.
+- Terms version 1.5: the Privacy Policy describes this, Start with Windows and the cleaning of audio files; the Terms say when
+  credit has to stay with a work.
+- Text that a password manager marks as private is no longer read.
+
+### Fixed
+- **Download audio** on TikTok saved the song a post uses, whole and without the speech, instead of the sound of the video.
+  It now takes the sound out of the video itself.
+- Windows 10 without its later updates, on a PC whose processor protects the stack (CET): .NET ended the app at its start without a
+  word. Setup now says that Windows is missing updates and opens Windows Update. The protection itself stays on.
+- Copied links no longer depend on the app's window, and a program that holds the clipboard for a moment no longer makes the
+  app wait or lose the link. If Windows stops reporting copies, or after sleep, the app starts listening again by itself.
+- A copied link surrounded by invisible marks, quotes or angle brackets, as some chat apps copy it, is recognised.
+- The icon next to the clock also appears when the app starts before the taskbar is ready.
+- The last line of the legal texts named an older version.
+
 ## [1.1.9] - 2026-12-28
 
 ### Added

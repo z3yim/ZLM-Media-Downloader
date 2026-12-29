@@ -170,6 +170,7 @@ public sealed partial class PopupViewModel : FailureHost
         {
             case JobStatus.Completed or JobStatus.Skipped:
                 SavedName = j.OutputPath is { } f ? Path.GetFileName(f) : j.Title;
+                Note = j.NotCleaned ? Loc.T("pop.unclean") : null;
                 State = PopupState.Done;
                 break;
             case JobStatus.Failed:
