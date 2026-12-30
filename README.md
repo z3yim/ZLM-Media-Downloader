@@ -19,7 +19,7 @@ Copy a link, see what it holds, choose video, audio or photos. Free, with no ads
 <img src="https://img.shields.io/badge/Facebook-0866FF?style=flat-square" alt="Facebook">
 <img src="https://img.shields.io/badge/Instagram-E4405F?style=flat-square" alt="Instagram">
 
-[![Download for Windows](https://img.shields.io/badge/%E2%AC%87_Download_for_Windows-1.1.11-0A5C63?style=for-the-badge&logo=windows&logoColor=white&labelColor=0E7C86)](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.11/ZLM-Media-Downloader-1.1.11-setup.exe)
+[![Download for Windows](https://img.shields.io/badge/%E2%AC%87_Download_for_Windows-1.1.12-0A5C63?style=for-the-badge&logo=windows&logoColor=white&labelColor=0E7C86)](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.12/ZLM-Media-Downloader-1.1.12-setup.exe)
 
 [English](#english) · [العربية](#arabic) · [Legal disclaimer](#legal-disclaimer) · [Security](#security)
 
@@ -34,10 +34,9 @@ Copy a link, see what it holds, choose video, audio or photos. Free, with no ads
 ## English
 
 > [!IMPORTANT]
-> **New in 1.1.11:** a glass look in light and dark, with the same window and the same places for everything, and a new icon.
-> Copy a supported link while Settings are open and the app goes back to the main view and reads it at once. The MP3zero
-> option is now called **Remove Audio Metadata**; your choice stays as it was.
-> If your copy says the public release channel is not set up, install 1.1.11 once from the button above; later updates
+> **New in 1.1.12:** **Download Thumbnail** for YouTube, at the largest size YouTube has and exactly as the site sends it. A new icon,
+> one set of icons inside the app, and Setup and Uninstall in the app's glass look, light and dark, in Arabic and English.
+> If your copy says the public release channel is not set up, install 1.1.12 once from the button above; later updates
 > then install from inside the app. Updates stay signed and checked with SHA-256.
 
 ### What it does
@@ -52,6 +51,7 @@ approximate size. Then one click downloads the video or the audio, with the prog
 | **One screen** | The link box, the video's details and two buttons, **Download video** and **Download audio**. Progress and **Cancel** show in place, then **Open file** and **Open folder**. |
 | **Four platforms** | YouTube, TikTok, Facebook and Instagram. |
 | **Instagram photos** | One photo, a whole set, or a mixed post of photos and videos, shown in the same window with arrows and a counter. Download the item you see or all of them, in order, in one folder. Photos are saved as Instagram sends them, and Try again fetches only what is missing. |
+| **YouTube thumbnails** | **Download Thumbnail** saves the largest picture YouTube has for the video, as the site sends it: not converted, resized or marked. The button shows its real size. It is there even when YouTube refuses the video itself, unless the video is private, removed or limited to some viewers. |
 | **Light and dark** | One calm interface for the window, the popup and Settings, light, dark or as Windows is set, also when Windows changes while the app is open. |
 | **Try again, always in reach** | When reading, downloading, merging, converting or saving fails, the card says which step failed and why. **Try again** repeats only that, with the same choices, and continues a file that was partly downloaded. |
 | **Engines that look after themselves** | Each engine is checked every 24 hours in the background (a new FFmpeg at most once in 7 days); a new engine is verified and tested before it is used, never during a download, and the last good one comes back by itself if the new one fails. Damaged engines are repaired from their official source. |
@@ -79,6 +79,9 @@ approximate size. Then one click downloads the video or the audio, with the prog
 | **Instagram photos** | **The same in Arabic** |
 | ![The second photo of an Instagram post with three](docs/screenshots/photos-dark-en.png) | ![The same post, light, Arabic](docs/screenshots/photos-light-ar.png) |
 | The arrows show each photo or video of the post. Download the one you see, or all of them into one folder. | Laid out right to left; the next photo is on the left. |
+| **YouTube thumbnail** | **The same in Arabic** |
+| ![A YouTube video with Download Thumbnail, light, English](docs/screenshots/thumbnail-light-en.png) | ![The same video, dark, Arabic](docs/screenshots/thumbnail-dark-ar.png) |
+| Download Thumbnail, with the size of the picture. | Laid out right to left. |
 
 **The desktop popup**
 
@@ -90,10 +93,11 @@ approximate size. Then one click downloads the video or the audio, with the prog
 | ![Popup with Try again](docs/screenshots/popup-retry-en.png) | ![Popup with Try again, Arabic](docs/screenshots/popup-retry-ar.png) |
 
 <sub>The video in the screenshots is <i>What's Up: July 2023 Skywatching Tips from NASA</i>, and the photos are from a post by
-<i>NASA Webb Telescope</i>. Source: NASA. NASA does not endorse this app.</sub>
+<i>NASA Webb Telescope</i>. Source: NASA. NASA does not endorse this app. The YouTube pictures show <i>Big Buck Bunny</i>,
+© 2008 Blender Foundation, www.bigbuckbunny.org, under CC BY 3.0; they were taken with a saved reading of the video.</sub>
 
 ### ⬇️ Install (new users)
-1. Download [`ZLM-Media-Downloader-1.1.11-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.11/ZLM-Media-Downloader-1.1.11-setup.exe)
+1. Download [`ZLM-Media-Downloader-1.1.12-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.12/ZLM-Media-Downloader-1.1.12-setup.exe)
    with the button above, or from the [latest release](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
 2. Optional: check its SHA-256 (see [Security](#security)).
 3. Run it. It installs for your Windows account only and needs no administrator rights.
@@ -111,7 +115,8 @@ approximate size. Then one click downloads the video or the audio, with the prog
 ### How to use
 1. Copy a video link, or press **Paste** (Ctrl+V).
 2. The app reads it and shows the video.
-3. Press **Download video** or **Download audio** (MP3). For Instagram photos, press **Download photo** or **Download all**.
+3. Press **Download video** or **Download audio** (MP3). For Instagram photos, press **Download photo** or **Download all**,
+   and for a YouTube picture **Download Thumbnail**.
 4. Follow the progress or press **Cancel**. When it finishes, open the file or its folder.
 
 Files are saved to `Downloads\ZLM` unless you choose another folder in Settings.
@@ -194,9 +199,9 @@ checks. The failure card then offers **Try again** and, as an option, **Sign in*
 - The app never sees or stores your password. The sign-in is kept on this PC only, protected by Windows, and is used only
   when that site asks for one. **Settings › Sign-ins** removes it at any time.
 
-> **YouTube, December 2026:** YouTube sometimes refuses a connection with "Sign in to confirm you're not a bot". It refused
-> every video in our tests on 20 December 2026 and has worked again since 27 December 2026, so the refusal may come back. The
-> app installs official updates of its download engine by itself. TikTok, Facebook and Instagram are not affected.
+> **YouTube, December 2026:** YouTube sometimes refuses a connection with "Sign in to confirm you're not a bot". On the
+> connection used for our tests it did so on 20 December 2026, stopped on 27 December and does so again since 29 December. It
+> differs from one connection to another. The app offers Try again and an optional sign-in, and installs official updates of its download engine by itself. TikTok, Facebook and Instagram are not affected.
 
 <a id="requirements"></a>
 
@@ -286,7 +291,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 ## العربية
 
 > [!IMPORTANT]
-> **الجديد في 1.1.11:** مظهر زجاجي في الوضعين الفاتح والداكن، مع بقاء شكل النافذة ومكان كل شيء كما هو، وأيقونة جديدة. وإذا نسخت رابطًا مدعومًا والإعدادات مفتوحة، يعود التطبيق إلى الشاشة الرئيسية ويقرؤه فورًا. وصار اسم خيار MP3zero «حذف البيانات الوصفية من الصوت»، ويبقى اختيارك كما كان. إذا ظهرت في نسختك رسالة أن قناة الإصدارات العامة غير معدّة، فثبّت 1.1.11 مرة واحدة من الزر أعلاه، وبعدها تصل التحديثات من داخل التطبيق. تبقى التحديثات موقّعة ومُتحقَّقًا منها ببصمة SHA-256.
+> **الجديد في 1.1.12:** زر **تنزيل الصورة المصغرة** لمقاطع YouTube بأكبر مقاس يتيحه الموقع وكما يرسلها تمامًا. وأيقونة جديدة، وأيقونات موحدة داخل التطبيق، ومظهر زجاجي للمثبّت وإزالة التثبيت في الوضعين الفاتح والداكن وبالعربية والإنجليزية. إذا ظهرت في نسختك رسالة أن قناة الإصدارات العامة غير معدّة، فثبّت 1.1.12 مرة واحدة من الزر أعلاه، وبعدها تصل التحديثات من داخل التطبيق. تبقى التحديثات موقّعة ومُتحقَّقًا منها ببصمة SHA-256.
 
 <div dir="rtl" lang="ar">
 
@@ -305,6 +310,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 | **واجهة واحدة** | خانة الرابط وتفاصيل الفيديو وزرّان: **تنزيل فيديو** و**تنزيل صوت**. يظهر التقدّم وزر **إلغاء** في المكان نفسه، ثم **فتح الملف** و**فتح المجلد**. |
 | **أربع منصات** | YouTube وTikTok وFacebook وInstagram. |
 | **صور Instagram** | صورة واحدة أو مجموعة كاملة أو منشور يجمع الصور والفيديو، في النافذة نفسها بأسهم وعدّاد. نزّل العنصر المعروض أو المجموعة كلها بترتيبها في مجلد واحد. تُحفظ الصور كما يرسلها Instagram، وتعيد **إعادة المحاولة** ما نقص فقط. |
+| **الصورة المصغرة من YouTube** | يحفظ زر **تنزيل الصورة المصغرة** أكبر صورة لدى YouTube للمقطع كما يرسلها الموقع، دون تحويل أو تغيير مقاس أو علامة مائية، ويعرض الزر مقاسها الحقيقي. ويبقى متاحًا حتى إذا رفض YouTube المقطع نفسه، ما لم يكن خاصًا أو محذوفًا أو مقيّدًا لبعض المشاهدين. |
 | **فاتح وداكن** | واجهة واحدة هادئة للنافذة الرئيسية والنافذة المنبثقة والإعدادات، فاتحة أو داكنة أو مثل Windows، وتتبعه فور تغيّره والتطبيق مفتوح. |
 | **إعادة المحاولة في المتناول دائمًا** | عند فشل القراءة أو التنزيل أو الدمج أو التحويل أو الحفظ، توضّح البطاقة المرحلة التي فشلت وسببها. زر **إعادة المحاولة** يعيد تلك المرحلة فقط بالاختيارات نفسها، ويُكمل الملف الذي نُزّل جزء منه. |
 | **محركات تعتني بنفسها** | يُفحص كل محرك كل 24 ساعة في الخلفية (ولا يُحدَّث FFmpeg تلقائيًا أكثر من مرة كل 7 أيام)، ويُتحقق من المحرك الجديد ويُختبر قبل استخدامه، ولا يُبدَّل أبدًا أثناء التنزيل، وتعود آخر نسخة سليمة تلقائيًا إذا فشل الجديد. وتُصلَح المحركات التالفة من مصدرها الرسمي. |
@@ -327,7 +333,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 - الإعدادات؛
 - النافذة المنبثقة وهي تعرض الفيديو ثم أثناء التنزيل.
 
-الفيديو الظاهر فيها هو What's Up: July 2023 Skywatching Tips from NASA، والصور من منشور لحساب NASA Webb Telescope. المصدر: NASA، وهي لا تعتمد هذا التطبيق ولا ترعاه.
+الفيديو الظاهر فيها هو What's Up: July 2023 Skywatching Tips from NASA، والصور من منشور لحساب NASA Webb Telescope. المصدر: NASA، وهي لا تعتمد هذا التطبيق ولا ترعاه. وفي صورة YouTube فيلم Big Buck Bunny، © 2008 Blender Foundation، www.bigbuckbunny.org، بترخيص CC BY 3.0، والتُقطت بقراءة محفوظة للمقطع.
 
 | فيديو جاهز للتنزيل | عند الفشل |
 |---|---|
@@ -336,9 +342,11 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 | ![الإعدادات](docs/screenshots/settings-ar.png) | ![النافذة المنبثقة](docs/screenshots/popup-ar.png) |
 | **صور Instagram** | **أثناء التنزيل** |
 | ![الصورة الثانية من منشور فيه ثلاث صور](docs/screenshots/photos-light-ar.png) | ![تنزيل فيديو](docs/screenshots/downloading-light-ar.png) |
+| **الصورة المصغرة من YouTube** | |
+| ![مقطع YouTube وزر تنزيل الصورة المصغرة](docs/screenshots/thumbnail-dark-ar.png) | |
 
 ### ⬇️ التثبيت للمستخدم الجديد
-1. نزّل الملف [`ZLM-Media-Downloader-1.1.11-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.11/ZLM-Media-Downloader-1.1.11-setup.exe) من زر التنزيل أعلاه، أو من [أحدث إصدار](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
+1. نزّل الملف [`ZLM-Media-Downloader-1.1.12-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.12/ZLM-Media-Downloader-1.1.12-setup.exe) من زر التنزيل أعلاه، أو من [أحدث إصدار](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
 2. اختياري: طابق بصمته كما في [قسم الأمان](#security).
 3. شغّله. يُثبَّت لحسابك في ويندوز فقط، ولا يحتاج صلاحيات المسؤول.
 4. عند أول تشغيل ينزّل التطبيق محركاته (yt-dlp وFFmpeg/FFprobe وDeno)، ويتحقق من كل منها ببصمة SHA-256.
@@ -357,7 +365,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 ### طريقة الاستخدام
 1. انسخ رابط الفيديو أو اضغط **لصق** (Ctrl+V).
 2. يقرأ التطبيق الرابط ويعرض الفيديو.
-3. اضغط **تنزيل فيديو** أو **تنزيل صوت** (MP3). ولصور Instagram اضغط **تحميل الصورة** أو **تحميل المجموعة**.
+3. اضغط **تنزيل فيديو** أو **تنزيل صوت** (MP3). ولصور Instagram اضغط **تحميل الصورة** أو **تحميل المجموعة**، ولصورة مقطع YouTube اضغط **تنزيل الصورة المصغرة**.
 4. تابع التقدّم أو اضغط **إلغاء**، وعند الاكتمال افتح الملف أو مجلده.
 
 تُحفظ الملفات في `Downloads\ZLM` ما لم تختر مجلدًا آخر من الإعدادات.
@@ -423,7 +431,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 - بعد موافقتك تُفتح صفحة الدخول الخاصة بالموقع نفسه في نافذة منفصلة لها تخزينها الخاص، ولا تُقرأ متصفحاتك.
 - لا يرى التطبيق كلمة مرورك ولا يحفظها. يُحفظ الدخول على هذا الجهاز فقط محميًا من Windows، ولا يُستخدم إلا عندما يطلبه ذلك الموقع، ويمكنك إزالته في أي وقت من **الإعدادات › تسجيلات الدخول**.
 
-> **YouTube، ديسمبر 2026:** يرفض YouTube أحيانًا بعض الاتصالات ويطلب إثبات أنك لست روبوتًا. رفض كل المقاطع في اختباراتنا يوم 20 ديسمبر 2026، وعاد إلى العمل منذ 27 ديسمبر 2026، فقد يعود الرفض. يثبّت التطبيق التحديثات الرسمية لمحرك التنزيل بنفسه. لا تتأثر TikTok وFacebook وInstagram.
+> **YouTube، ديسمبر 2026:** يرفض YouTube أحيانًا بعض الاتصالات ويطلب إثبات أنك لست روبوتًا. حدث ذلك على اتصال اختباراتنا يوم 20 ديسمبر 2026، وتوقف يوم 27 ديسمبر، ثم عاد منذ 29 ديسمبر، ويختلف من اتصال إلى آخر. يعرض التطبيق إعادة المحاولة وتسجيل الدخول الاختياري، ويثبّت التطبيق التحديثات الرسمية لمحرك التنزيل بنفسه. لا تتأثر TikTok وFacebook وInstagram.
 
 ### 📋 متطلبات التشغيل
 
@@ -494,7 +502,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 - **Engines** (yt-dlp, FFmpeg, Deno) are accepted only from their official GitHub release pages, checked with SHA-256.
 - **Check a download yourself:** compare the result with the `.sha256` file attached to the release.
   ```powershell
-  Get-FileHash .\ZLM-Media-Downloader-1.1.11-setup.exe -Algorithm SHA256
+  Get-FileHash .\ZLM-Media-Downloader-1.1.12-setup.exe -Algorithm SHA256
   ```
 - **Report a vulnerability privately:** see the [security policy](https://github.com/z3yim/.github/blob/main/SECURITY.md).
 
