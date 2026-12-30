@@ -42,6 +42,8 @@ DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 ; Per-user by default (no admin needed); the user may choose an all-users install
+; tells Windows at the end that icons changed: without it an updated copy keeps its old icon on the desktop
+ChangesAssociations=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesAllowed=x64compatible
