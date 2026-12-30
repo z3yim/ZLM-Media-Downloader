@@ -10,7 +10,7 @@
       <Border x:Name="Stop" DockPanel.Dock="Right" Width="50" BorderBrush="#2EFFFFFF" BorderThickness="1,0,0,0">
         <Button x:Name="Cancel" Foreground="{DynamicResource OnKey}" l:Look.Corner="0" Command="{Binding CancelCommand}" ToolTip="{l:T ui.cancel}" AutomationProperties.Name="{l:T ui.cancel}" AutomationProperties.AutomationId="CancelButton">
           <Button.Style><Style TargetType="Button" BasedOn="{StaticResource Flat}"><Setter Property="FocusVisualStyle" Value="{StaticResource RingOnKey}"/><Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#1FFFFFFF"/></Trigger></Style.Triggers></Style></Button.Style>
-          <l:LineIcon Width="18" Height="18" Data="{StaticResource Ico.close}"/>
+          <l:LineIcon x:Name="Cross" Width="20" Height="20" Data="{StaticResource Ico.close}"/>
         </Button>
       </Border>
       <Rectangle Fill="{DynamicResource Key}" RenderTransformOrigin="0,0.5">

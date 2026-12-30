@@ -93,6 +93,15 @@ public sealed partial class ScreenViewModel : FailureHost
     [ObservableProperty] public partial bool IsSetJob { get; set; }
     [ObservableProperty] public partial string? OpenText { get; set; }
 
+    // a YouTube video's own picture. The two keys take turns: under them the picture, and beside a running or finished download the other two
+    [ObservableProperty] public partial bool IsPictureOnly { get; set; }        // the video could not be read, its picture is public all the same
+    [ObservableProperty] public partial bool IsPictureJob { get; set; }         // what is downloaded is a photo or a picture
+    [ObservableProperty] public partial string? PictureTag { get; set; }        // 1280×720, as measured
+    [ObservableProperty] public partial bool MoreVideo { get; set; }
+    [ObservableProperty] public partial bool MoreAudio { get; set; }
+    [ObservableProperty] public partial bool MorePicture { get; set; }
+    [ObservableProperty] public partial bool HasMore { get; set; }
+
     // the current download
     [ObservableProperty] public partial DownloadJob? Job { get; set; }
     [ObservableProperty] public partial double Percent { get; set; }
@@ -119,7 +128,8 @@ public sealed partial class ScreenViewModel : FailureHost
     {
         foreach (var p in new[] { nameof(IsStart), nameof(IsAnalyzing), nameof(HasMedia), nameof(IsReady), nameof(IsWorking), nameof(IsDone) }) OnPropertyChanged(p);
         UpdateArrows();
-        ClearLinkCommand.NotifyCanExecuteChanged();
+        UpdateMore();
+        foreach (var c in new IRelayCommand[] { ClearLinkCommand, DownloadVideoCommand, DownloadAudioCommand, DownloadPictureCommand }) c.NotifyCanExecuteChanged();
     }
 
     partial void OnUrlChanged(string value)
@@ -192,7 +202,25 @@ public sealed partial class ScreenViewModel : FailureHost
         _taking = true;
         try { Url = url; } finally { _taking = false; }
         Failure = failure;
+        _ = OfferPictureAsync(url, failure, (_cts = new CancellationTokenSource()).Token);
     }
+
+    /// <summary>The video could not be read, but its picture is on YouTube's public servers: that one can still be downloaded.</summary>
+    private async Task OfferPictureAsync(string url, Failure failure, CancellationToken ct)
+    {
+        if (await PictureOnlyAsync(url, failure) is not { } picture || ct.IsCancellationRequested || State != ScreenState.Empty || Failure != failure) return;
+        _analyzed = url;
+        _info = picture;
+        _at = 0;
+        DescribeMedia();
+        State = ScreenState.Ready;
+    }
+
+    /// <summary>Null when there is none, or when the video itself is not for everyone: then its picture is not offered either.</summary>
+    public static async Task<MediaInfo?> PictureOnlyAsync(string url, Failure failure) =>
+        failure.Code is ErrorCode.BotCheck or ErrorCode.RateLimited or ErrorCode.SiteChanged or ErrorCode.SiteDown or ErrorCode.Expired or ErrorCode.FormatMissing or ErrorCode.EngineMissing or ErrorCode.EngineBroken or ErrorCode.Unknown
+        && YtDlpClient.YouTubeId(url) is { } id && (await ThumbLoader.PicturesAsync(id, null)).Count > 0
+            ? new MediaInfo(id, id, null, null, null, "https://www.youtube.com/watch?v=" + id, "Youtube", false, [], [], [], [], null, false) { IsPictureOnly = true } : null;
 
     private void Clear()
     {
@@ -225,6 +253,7 @@ public sealed partial class ScreenViewModel : FailureHost
             _info = null;
             State = ScreenState.Empty;
             Failure = new Failure(FailStage.Read, e.Code, e.Message);
+            await OfferPictureAsync(url, Failure, cts.Token);
         }
         catch (AnalyzeException) { } // another link took its place
     }
@@ -285,6 +314,7 @@ public sealed partial class ScreenViewModel : FailureHost
         SetCount = IsSet ? post.Items.Count.ToString(Loc.Culture) : null;
         Counter = IsSet ? $"{_at + 1} / {post.Items.Count}" : null;
         DimensionsText = f.DimensionsText;
+        IsPictureOnly = info.IsPictureOnly;
         UpdateArrows();
         // the frame keeps the first item's shape, so it does not jump from one to the next; three keys and four rows have no room for more
         if (IsSet) f = f with { Shape = ShapeOf(post.Items[0]), VideoTag = null, AudioTag = null, FpsText = null, SizeText = info.IsPhoto || f.DurationText is not { Length: > 0 } ? f.SizeText : null };
@@ -294,6 +324,33 @@ public sealed partial class ScreenViewModel : FailureHost
         IsHdr = f.IsHdr; ResolutionText = f.ResolutionText; ResolutionBadge = f.ResolutionBadge; FpsText = f.FpsText;
         HasVideo = f.HasVideo; HasAudio = f.HasAudio;
         VideoHint = f.VideoHint; CompatNote = f.CompatNote; SizeText = f.SizeText; AudioHint = f.AudioHint; Note = f.Note; VideoTag = f.VideoTag; AudioTag = f.AudioTag;
+        if (IsPictureOnly) Note = null;
+        PictureTag = null;
+        if (PictureId(info, _analyzed ?? Url) is { } id) _ = TagPictureAsync(info, id);
+        UpdateMore();
+    }
+
+    /// <summary>In the background: the two other keys do not wait for it.</summary>
+    private async Task TagPictureAsync(MediaInfo info, string id)
+    {
+        var tag = TagOf(await ThumbLoader.PicturesAsync(id, info.Json));
+        if (Shown == info) PictureTag = tag;
+    }
+
+    public static string? TagOf(IReadOnlyList<PictureVersion> pictures) => pictures.Count > 0 ? $"{pictures[0].Width}\u200E×\u200E{pictures[0].Height}" : null; // the width first, also in an Arabic line
+
+    /// <summary>The id of the YouTube video whose picture can be downloaded; null for every other site.</summary>
+    public static string? PictureId(MediaInfo info, string analyzed) => YtDlpClient.YouTubeId(info.WebpageUrl) ?? YtDlpClient.YouTubeId(analyzed);
+
+    /// <summary>Which of the three stand in the second row.</summary>
+    public static (bool Video, bool Audio, bool Picture) More(MediaInfo? info, string analyzed, bool ready, DownloadKind? job) =>
+        info is null || PictureId(info, analyzed) is null ? default
+        : ready ? (false, false, true) : (info.MayHaveVideo && job is (DownloadKind.AudioOnly or DownloadKind.Thumbnail), info.MayHaveAudio && job is not (null or DownloadKind.AudioOnly), job is DownloadKind.VideoAudio or DownloadKind.AudioOnly);
+
+    private void UpdateMore()
+    {
+        (MoreVideo, MoreAudio, MorePicture) = HasMedia ? More(Shown, _analyzed ?? "", IsReady, Job?.Request.Kind) : default;
+        HasMore = MoreVideo || MoreAudio || MorePicture;
     }
 
     private async Task MeasureAsync(MediaInfo photo)
@@ -379,19 +436,23 @@ public sealed partial class ScreenViewModel : FailureHost
     private static string? BestThumbnail(MediaInfo info, string link) =>
         YtDlpClient.YouTubeId(link) is { } id ? $"https://i.ytimg.com/vi/{id}/{(ShapeOf(info) < 1 ? "oardefault" : "maxresdefault")}.jpg" : info.Thumbnail;
 
-    [RelayCommand(CanExecute = nameof(HasVideo))] private void DownloadVideo() => Start(audio: false);
-    [RelayCommand(CanExecute = nameof(HasAudio))] private void DownloadAudio() => Start(audio: true);
+    private bool CanVideo => HasVideo && !IsBusy;
+    private bool CanAudio => HasAudio && !IsBusy;
+
+    [RelayCommand(CanExecute = nameof(CanVideo))] private void DownloadVideo() => Start(audio: false);
+    [RelayCommand(CanExecute = nameof(CanAudio))] private void DownloadAudio() => Start(audio: true);
+    [RelayCommand(CanExecute = nameof(CanClear))] private void DownloadPicture() => Start(audio: false, picture: true);
     [RelayCommand] private void DownloadPhoto() => Start(audio: false);
     [RelayCommand] private void DownloadSet() => Start(audio: false, set: true);
 
-    private void Start(bool audio, bool set = false)
+    private void Start(bool audio, bool set = false, bool picture = false)
     {
-        if ((set ? _info : Shown) is not { } info || State != ScreenState.Ready) return;
+        if ((set ? _info : Shown) is not { } info || State is not (ScreenState.Ready or ScreenState.Done)) return;
         Notice = null;
         _failed = null;
-        try { Job = Enqueue(info, _analyzed!, audio); }
+        try { Job = Enqueue(info, _analyzed!, audio, picture); }
         catch (ArgumentException e) { Failure = new Failure(FailStage.Start, ErrorCode.Unknown, e.Message); return; } // a refused option in the settings
-        Failure = null;
+        if (!info.IsPictureOnly || Failure is not { Stage: FailStage.Read }) Failure = null; // why there is no video stays, with its way back
         State = ScreenState.Working;
     }
 
@@ -406,9 +467,9 @@ public sealed partial class ScreenViewModel : FailureHost
     }
 
     /// <summary>Starts a download of analysed media with the user's current choices (the screen's buttons and the popup's). A set goes into a folder of its own.</summary>
-    public static DownloadJob Enqueue(MediaInfo info, string analyzed, bool audio)
+    public static DownloadJob Enqueue(MediaInfo info, string analyzed, bool audio, bool picture = false)
     {
-        var r = Request(info, analyzed, audio);
+        var r = Request(info, analyzed, audio, picture);
         if (info.Items.Count > 0)
         {
             var folder = Path.Combine(r.OutputDirectory, $"{PostDownloader.SafeName(info.Title)} [{PostDownloader.SafeName(info.Id)}]");
@@ -421,14 +482,20 @@ public sealed partial class ScreenViewModel : FailureHost
         return Services.Queue.Enqueue(r, j =>
         {
             j.Title = info.Title; j.Uploader = info.Uploader; j.ThumbnailUrl = BestThumbnail(info, r.Url); j.Duration = info.Duration;
-            j.MediaId = $"{Platform.Detect(r.Url).Id}:{info.Id}"; j.FormatLabel = audio ? "{kind.AudioOnly}" : "{kind.VideoAudio}";
+            j.MediaId = $"{Platform.Detect(r.Url).Id}:{info.Id}"; j.FormatLabel = picture ? "{kind.Thumbnail}" : audio ? "{kind.AudioOnly}" : "{kind.VideoAudio}";
         });
     }
 
-    private static DownloadRequest Request(MediaInfo info, string analyzed, bool audio)
+    private static DownloadRequest Request(MediaInfo info, string analyzed, bool audio, bool picture = false)
     {
         var s = Services.S;
         var link = info.WebpageUrl.Length > 0 ? info.WebpageUrl : analyzed;
+        if (picture)
+            return s.NewRequest(link) with
+            {
+                Kind = DownloadKind.Thumbnail, PhotoUrl = PictureId(info, analyzed) is { } id && ThumbLoader.PicturesAsync(id, info.Json) is { IsCompletedSuccessfully: true, Result: [var best, ..] } ? best.Url : null,
+                OutputTemplate = PostDownloader.SafeName(info.Title, 100, info.Id) + ".%(ext)s",
+            };
         if (info.IsPhoto)
             return s.NewRequest(link) with
             {
@@ -460,7 +527,9 @@ public sealed partial class ScreenViewModel : FailureHost
     {
         PartText = AlertText = LeftCount = null;
         IsSetJob = Job?.Request.Kind == DownloadKind.Set;
-        OpenText = Loc.T(Job?.Request.Kind == DownloadKind.Photo ? "ui.openphoto" : "ui.open");
+        IsPictureJob = Job?.Request.Kind is DownloadKind.Photo or DownloadKind.Thumbnail;
+        UpdateMore();
+        OpenText = Loc.T(IsPictureJob ? "ui.openphoto" : "ui.open");
         if (Job is not { } j) { Percent = 0; PercentText = null; StageText = null; BytesText = SpeedText = EtaText = null; return; }
         var now = Progress(j);
         IsProcessing = now.IsProcessing;
@@ -521,7 +590,7 @@ public sealed partial class ScreenViewModel : FailureHost
                 YtDlpClient.CompatibilityStage => Loc.T("ui.compat.converting"),
                 _ => Loc.T("ui.finishing"),
             },
-            _ => Loc.T(j.Request.Kind switch { DownloadKind.AudioOnly => "ui.dl.audio", DownloadKind.Photo => "ui.dl.photo", DownloadKind.Set => "ui.dl.set", _ => "ui.dl.video" }),
+            _ => Loc.T(j.Request.Kind switch { DownloadKind.AudioOnly => "ui.dl.audio", DownloadKind.Photo => "ui.dl.photo", DownloadKind.Thumbnail => "ui.dl.picture", DownloadKind.Set => "ui.dl.set", _ => "ui.dl.video" }),
         };
         var bytes = j.Request.Kind == DownloadKind.Set ? Loc.F("ui.of", j.ItemsDone, j.Request.Set.Count) : processing ? null : j.TotalBytes is { } t && t > 0 ? Loc.F("ui.of", Fmt.Size(j.DownloadedBytes), Fmt.Size(t, j.TotalIsEstimate)) : j.DownloadedBytes > 0 ? Fmt.Size(j.DownloadedBytes) : null;
         return new JobFacts(processing, percent, $"{Math.Floor(percent).ToString(Loc.Culture)}%", stage, bytes,

@@ -7,7 +7,7 @@
 #define AppName "ZLM Media Downloader"
 ; AppVersion and Publish can be overridden: ISCC /DAppVersion=1.0.1 /DPublish=... (used for the upgrade test)
 #ifndef AppVersion
-  #define AppVersion "1.1.11"
+  #define AppVersion "1.1.12"
 #endif
 #define AppExe "ZLMMediaDownloader.exe"
 ; the app's single-instance mutex (App.xaml.cs)

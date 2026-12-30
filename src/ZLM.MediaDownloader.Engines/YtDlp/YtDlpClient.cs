@@ -147,7 +147,7 @@ public sealed class YtDlpClient(EngineManager engines, AppPaths paths, HttpClien
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var u)) return null;
         var host = u.Host.ToLowerInvariant();
-        if (!(host is "youtu.be" or "youtube.com" || host.EndsWith(".youtube.com", StringComparison.Ordinal))) return null;
+        if (!(host is "youtu.be" or "youtube.com" or "youtube-nocookie.com" || host.EndsWith(".youtube.com", StringComparison.Ordinal) || host.EndsWith(".youtube-nocookie.com", StringComparison.Ordinal))) return null;
         var m = System.Text.RegularExpressions.Regex.Match(url, @"(?:[?&]v=|youtu\.be/|/shorts/|/embed/|/live/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])");
         return m.Success ? m.Groups[1].Value : null;
     }

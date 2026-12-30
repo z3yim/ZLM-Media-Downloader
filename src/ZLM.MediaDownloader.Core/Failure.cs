@@ -3,7 +3,7 @@ using ZLM.MediaDownloader.Engines.YtDlp;
 namespace ZLM.MediaDownloader.Core;
 
 /// <summary>What the app was doing when it failed. The order is the order of the work.</summary>
-public enum FailStage { Link, Read, Start, Video, Audio, Merge, Convert, Save, Engine, Photo, Set }
+public enum FailStage { Link, Read, Start, Video, Audio, Merge, Convert, Save, Engine, Photo, Set, Thumbnail }
 
 /// <summary>
 /// The one description of a failure, for every site, the main screen and the popup: what was being done, why it
@@ -18,7 +18,7 @@ public sealed record Failure(FailStage Stage, ErrorCode Code, string? Detail = n
     public bool NeedsSignIn => ErrorClassifier.NeedsSignIn(Code) || Code == ErrorCode.CookiesUnreadable;
 
     /// <summary>An engine is missing, damaged or behind the site: "Update and repair" is the cure, then the same thing again.</summary>
-    public bool NeedsRepair => Code is ErrorCode.EngineMissing or ErrorCode.EngineBroken or ErrorCode.SiteChanged;
+    public bool NeedsRepair => Stage != FailStage.Thumbnail && Code is ErrorCode.EngineMissing or ErrorCode.EngineBroken or ErrorCode.SiteChanged;
 
     /// <summary>Nothing to repeat: the page in the browser shows whether the post is still there.</summary>
     public bool CanOpenPage => !CanRetry && Code is not (ErrorCode.InvalidUrl or ErrorCode.Unsupported);
@@ -30,6 +30,7 @@ public sealed record Failure(FailStage Stage, ErrorCode Code, string? Detail = n
         ErrorCode.SaveDenied or ErrorCode.DiskFull or ErrorCode.FileMissing => FailStage.Save,
         _ when kind == DownloadKind.Photo => FailStage.Photo,
         _ when kind == DownloadKind.Set => FailStage.Set,
+        _ when kind == DownloadKind.Thumbnail => FailStage.Thumbnail,
         _ => step switch
         {
             "Merger" => FailStage.Merge,

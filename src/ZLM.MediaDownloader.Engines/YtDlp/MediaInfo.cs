@@ -38,15 +38,17 @@ public sealed record MediaInfo(
     public bool WithCookies => CookiesFrom is not null;
     /// <summary>A photo: <see cref="Thumbnail"/> is the photo itself, whole and in its largest size.</summary>
     public bool IsPhoto { get; init; }
+    /// <summary>A YouTube video that could not be read: only its public thumbnail can be had.</summary>
+    public bool IsPictureOnly { get; init; }
     /// <summary>An Instagram post with several photos or videos, in its order; empty for anything else.</summary>
     public IReadOnlyList<MediaInfo> Items { get; init; } = [];
     /// <summary>With an item of <see cref="Items"/>: its place in the post, from 1.</summary>
     public int? Item { get; init; }
 
     /// <summary>False only when the site clearly offers sound or photos alone (a TikTok photo post); unknown counts as yes.</summary>
-    public bool MayHaveVideo => !IsPhoto && (Formats.Count == 0 || Formats.Any(f => f.VCodec != "none"));
+    public bool MayHaveVideo => !IsPhoto && !IsPictureOnly && (Formats.Count == 0 || Formats.Any(f => f.VCodec != "none"));
     /// <summary>False only when every stream clearly has no sound.</summary>
-    public bool MayHaveAudio => !IsPhoto && (Formats.Count == 0 || Formats.Any(f => f.ACodec != "none"));
+    public bool MayHaveAudio => !IsPhoto && !IsPictureOnly && (Formats.Count == 0 || Formats.Any(f => f.ACodec != "none"));
 
     /// <summary>The videos a limit leaves to choose from, as the download does: up to it, or the smallest above when there are none.</summary>
     public List<MediaFormat> VideoUpTo(int? maxHeight)

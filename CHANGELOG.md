@@ -2,6 +2,24 @@
 
 All notable changes to ZLM Media Downloader. Format: Keep a Changelog; versions: SemVer.
 
+## [1.1.12] - 2026-12-30
+
+### Added
+- **Download Thumbnail** for YouTube, under the video and audio keys in the window and in the popup, with the picture's real
+  size on it. It saves the largest picture YouTube has for the video, byte for byte as the site sends it: not converted,
+  resized, cropped or marked. The size is read from the picture itself, not from its name; stand-ins, damaged files and pictures of
+  other videos are refused, and a smaller one is never given because the best one did not answer.
+- After a YouTube download the other two are offered at once, without copying the link again.
+- When YouTube refuses to give the video, its public thumbnail can still be downloaded, unless the video is private,
+  removed or limited to some viewers.
+
+### Changed
+- A new icon, The Pocket: film, picture and sound slip into a pocket of glass. The same one in the app, Setup, on the desktop and the
+  taskbar, in Start and next to the clock, drawn for each size from 16 to 256 pixels.
+- One set of icons in the window, Settings, popups and messages: the same line, the same corners and three sizes, in place
+  of five line weights and seven sizes. Photos and thumbnails have a picture sign of their own; Paste and "Update and repair" have one now.
+- File names that Windows keeps for devices (CON, NUL, COM1) get a "_" in front.
+
 ## [1.1.11] - 2026-12-29
 
 ### Added

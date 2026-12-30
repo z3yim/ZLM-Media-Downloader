@@ -19,6 +19,7 @@ public sealed partial class PopupViewModel : FailureHost
 {
     private readonly CancellationTokenSource _gone = new();
     private MediaInfo? _info;
+    private MediaInfo? _picture; // the video could not be read; only its public picture can be had
 
     /// <summary>A copied link, shown at once; <see cref="ReadAsync"/> fills it in.</summary>
     public PopupViewModel(string url)
@@ -75,12 +76,32 @@ public sealed partial class PopupViewModel : FailureHost
     [ObservableProperty] public partial string? SetCount { get; set; }
     [ObservableProperty] public partial string? OpenText { get; set; }
 
+    // YouTube: the picture under the two keys, and beside a running or finished download the other two
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(PictureSize))] public partial string? PictureTag { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(PictureSize))] public partial bool MoreVideo { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(PictureSize))] public partial bool MoreAudio { get; set; }
+    /// <summary>The size stands on the key only while it has the row to itself.</summary>
+    public string? PictureSize => MoreVideo || MoreAudio ? null : PictureTag;
+    [ObservableProperty] public partial bool MorePicture { get; set; }
+    [ObservableProperty] public partial bool HasMore { get; set; }
+
+    private void UpdateMore()
+    {
+        (MoreVideo, MoreAudio, MorePicture) = State == PopupState.Reading ? default : ScreenViewModel.More(_info ?? _picture, Url, State is PopupState.Found or PopupState.Failed, Job?.Request.Kind);
+        HasMore = MoreVideo || MoreAudio || MorePicture;
+    }
+
+    private async Task TagPictureAsync(MediaInfo info)
+    {
+        if (ScreenViewModel.PictureId(info, Url) is { } id) PictureTag = ScreenViewModel.TagOf(await ThumbLoader.PicturesAsync(id, info.Json));
+    }
+
     public MediaInfo? Info => _info;
 
     /// <summary>The bar moves only while the link is read (a hidden moving bar would still cost CPU).</summary>
     public bool IsReading => State == PopupState.Reading;
     public bool IsWorking => State == PopupState.Working;
-    partial void OnStateChanged(PopupState value) { OnPropertyChanged(nameof(IsReading)); OnPropertyChanged(nameof(IsWorking)); }
+    partial void OnStateChanged(PopupState value) { OnPropertyChanged(nameof(IsReading)); OnPropertyChanged(nameof(IsWorking)); UpdateMore(); foreach (var c in new IRelayCommand[] { VideoCommand, AudioCommand, PictureCommand }) c.NotifyCanExecuteChanged(); }
 
     private static string[] Parts(params string?[] parts) => parts.Where(p => !string.IsNullOrEmpty(p)).Select(p => p!).ToArray();
 
@@ -88,32 +109,40 @@ public sealed partial class PopupViewModel : FailureHost
     public async Task ReadAsync(string? browser = null)
     {
         Failure = null;
+        _picture = null;
         Title = Loc.T("ui.reading");
         State = PopupState.Reading;
         try
         {
             _info = await LinkReader.ReadAsync(Url, _gone.Token, browser);
-            var f = ScreenViewModel.Facts(_info, Url);
-            Title = f.Title;
-            Shape = f.Shape;
-            ThumbnailUrl = f.ThumbnailUrl;
-            Facts = Parts(f.VideoTag, f.DurationText, f.SizeText);
-            HasVideo = f.HasVideo; HasAudio = f.HasAudio;
+            var m = ScreenViewModel.Facts(_info, Url);
+            Title = m.Title;
+            Shape = m.Shape;
+            ThumbnailUrl = m.ThumbnailUrl;
+            Facts = Parts(m.VideoTag, m.DurationText, m.SizeText);
+            HasVideo = m.HasVideo; HasAudio = m.HasAudio;
             IsPhoto = _info.IsPhoto;
             IsSet = _info.Items.Count > 0;
-            if (IsPhoto) Facts = Parts(f.DimensionsText, f.SizeText);
+            if (IsPhoto) Facts = Parts(m.DimensionsText, m.SizeText);
             if (IsSet)
             {
                 Shape = ScreenViewModel.ShapeOf(_info.Items[0]);
                 Facts = Parts(ScreenViewModel.CountOf(_info));
                 SetCount = _info.Items.Count.ToString(Loc.Culture);
             }
-            Note = f.HasVideo && f.HasAudio ? f.CompatNote : f.Note;
+            Note = m.HasVideo && m.HasAudio ? m.CompatNote : m.Note;
             State = PopupState.Found;
+            _ = TagPictureAsync(_info);
         }
         catch (OperationCanceledException) { return; }
         catch (AnalyzeException e) { Fail(new Failure(FailStage.Read, e.Code, e.Message)); }
         LinkRead?.Invoke(this);
+        if (_info is null && Failure is { } f && await ScreenViewModel.PictureOnlyAsync(Url, f) is { } picture && State == PopupState.Failed && Failure == f && !_gone.IsCancellationRequested)
+        {
+            _picture = picture;
+            UpdateMore();
+            _ = TagPictureAsync(picture);
+        }
     }
 
     private void Fail(Failure f)
@@ -157,8 +186,9 @@ public sealed partial class PopupViewModel : FailureHost
     private void Describe()
     {
         if (Job is not { } j) return;
-        IsPhoto = j.Request.Kind == DownloadKind.Photo;
+        IsPhoto = j.Request.Kind is DownloadKind.Photo or DownloadKind.Thumbnail;
         IsSet = j.Request.Kind == DownloadKind.Set;
+        UpdateMore();
         OpenText = Loc.T(IsPhoto ? "ui.openphoto" : "ui.open");
         var p = ScreenViewModel.Progress(j);
         Percent = p.Percent;
@@ -173,13 +203,14 @@ public sealed partial class PopupViewModel : FailureHost
                 Note = j.NotCleaned ? Loc.T("pop.unclean") : null;
                 State = PopupState.Done;
                 break;
+            case JobStatus.Failed when _info is not null && j.Request.Kind == DownloadKind.Thumbnail: // the video and the sound do not depend on it
+                BackToKeys(new Failure(j.FailedAt, j.Error, j.ErrorText));
+                break;
             case JobStatus.Failed:
                 if (State != PopupState.Failed) Fail(new Failure(j.FailedAt, j.Error, j.ErrorText));
                 break;
             case JobStatus.Cancelled when _info is not null: // the two buttons come back
-                Note = Loc.T("ui.cancelled");
-                State = PopupState.Found;
-                Job = null;
+                BackToKeys(null);
                 break;
             case JobStatus.Cancelled:
                 if (State != PopupState.Failed) Fail(new Failure(FailStage.Start, ErrorCode.Cancelled));
@@ -190,16 +221,31 @@ public sealed partial class PopupViewModel : FailureHost
         }
     }
 
-    [RelayCommand(CanExecute = nameof(HasVideo))] private void Video() => Start(audio: false);
-    [RelayCommand(CanExecute = nameof(HasAudio))] private void Audio() => Start(audio: true);
+    /// <summary>The keys come back, with one line about why (null: the user cancelled).</summary>
+    private void BackToKeys(Failure? why)
+    {
+        Note = why is null ? Loc.T("ui.cancelled") : TextOf(why);
+        IsPhoto = _info!.IsPhoto;
+        State = PopupState.Found;
+        Job = null;
+        UpdateMore();
+    }
+
+    private bool CanVideo => HasVideo && !IsWorking;
+    private bool CanAudio => HasAudio && !IsWorking;
+    private bool CanPicture => !IsWorking;
+
+    [RelayCommand(CanExecute = nameof(CanVideo))] private void Video() => Start(audio: false);
+    [RelayCommand(CanExecute = nameof(CanAudio))] private void Audio() => Start(audio: true);
+    [RelayCommand(CanExecute = nameof(CanPicture))] private void Picture() => Start(audio: false, picture: true);
     /// <summary>The photo, or the whole set.</summary>
     [RelayCommand] private void Photos() => Start(audio: false);
 
-    private void Start(bool audio)
+    private void Start(bool audio, bool picture = false)
     {
-        if (_info is null || State != PopupState.Found) return;
+        if ((_info ?? (picture ? _picture : null)) is not { } info || State is PopupState.Reading or PopupState.Working) return;
         Note = null;
-        try { Job = ScreenViewModel.Enqueue(_info, Url, audio); } // in the background; the window stays closed
+        try { Job = ScreenViewModel.Enqueue(info, Url, audio, picture); } // in the background; the window stays closed
         catch (ArgumentException e) { Fail(new Failure(FailStage.Start, ErrorCode.Unknown, e.Message)); }
     }
 

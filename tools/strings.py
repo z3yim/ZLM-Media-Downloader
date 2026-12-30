@@ -436,6 +436,11 @@ S = {
 "ui.unclean": ("The audio is saved, but its metadata could not be removed. The sound itself is fine.", "حُفظ الصوت، لكن تعذّر حذف بياناته الوصفية. الصوت نفسه سليم."),
 "pop.unclean": ("Saved, but its metadata was not removed.", "حُفظ، لكن لم تُحذف بياناته الوصفية."),
 "ui.view": ("View photos", "عرض الصور"),
+# 1.1.12
+"ui.picture": ("Download Thumbnail", "تنزيل الصورة المصغرة"),
+"ui.dl.picture": ("Thumbnail", "الصورة المصغرة"),
+"fail.Thumbnail": ("The thumbnail download stopped", "توقف تنزيل الصورة المصغرة"),
+"err.nopicture": ("YouTube has no thumbnail for this video.", "لا يوفّر YouTube صورة مصغرة لهذا الفيديو."),
 }
 here = os.path.dirname(os.path.abspath(__file__))
 out = os.path.join(here, "..", "src", "ZLM.MediaDownloader.Localization")

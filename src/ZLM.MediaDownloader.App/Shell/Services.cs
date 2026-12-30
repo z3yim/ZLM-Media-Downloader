@@ -60,7 +60,7 @@ public static class Services
     private static async Task<DownloadOutcome> RunAsync(DownloadRequest r, IProgress<DownloadProgress> progress, Action<StageInfo> stage, Action<string> log, CancellationToken ct)
     {
         var o = await Posts.RunAsync(r, progress, stage, log, ct).ConfigureAwait(false);
-        if (!o.Success && r.Kind is DownloadKind.Photo or DownloadKind.Set)
+        if (!o.Success && r.Kind is DownloadKind.Photo or DownloadKind.Set or DownloadKind.Thumbnail)
             FileLog.Info($"{r.Kind} not saved whole ({Platform.Detect(r.Url).Id}, {o.Error}, {o.Left?.Count ?? 1} left): {UrlText.HideLinks(o.ErrorText ?? "")}");
         return o;
     }

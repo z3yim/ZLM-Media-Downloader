@@ -96,6 +96,29 @@ public static class ThumbLoader
         catch (Exception e) when (Expected(e)) { return null; }
     }
 
+    private static readonly Dictionary<string, Task<IReadOnlyList<PictureVersion>>> Pictures = [];
+
+    /// <summary>The pictures YouTube has for a video, the best first; asked for once however many show it (UI thread). Empty = none, or not to be reached now.</summary>
+    public static async Task<IReadOnlyList<PictureVersion>> PicturesAsync(string id, string? json)
+    {
+        if (Pictures.Count > 200) Pictures.Clear();
+        try
+        {
+            if (!Pictures.TryGetValue(id, out var find))
+            {
+                var http = Client();
+                Pictures[id] = find = Task.Run(() => YouTubePicture.FindAsync(id, json, http, CancellationToken.None));
+            }
+            return await find;
+        }
+        catch (Exception e) when (Expected(e))
+        {
+            Pictures.Remove(id);
+            FileLog.Info($"Thumbnail not measured: {UrlText.HideLinks(e.Message)}");
+            return [];
+        }
+    }
+
     private static (string Proxy, HttpClient Client)? _viaProxy;
 
     /// <summary>The proxy set for downloads also carries the pictures, from the moment it is changed.</summary>

@@ -17,6 +17,10 @@ public static class LinkReader
     /// <exception cref="AnalyzeException">Every failure, with its cause.</exception>
     public static async Task<MediaInfo> ReadAsync(string url, CancellationToken ct, string? browser = null)
     {
+#if DEBUG
+        // pictures of the window without the site: a reading of its own in the test folder
+        if (Environment.GetEnvironmentVariable("ZLM_TEST_READING") is { Length: > 0 } sample) return MediaInfo.Parse(await System.IO.File.ReadAllTextAsync(sample, ct));
+#endif
         if (browser is null && MediaCache.Get(url) is { } known) return known;
         var key = url + "|" + browser;
         if (!Runs.TryGetValue(key, out var run))

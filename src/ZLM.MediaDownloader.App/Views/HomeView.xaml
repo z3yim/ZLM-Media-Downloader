@@ -82,7 +82,7 @@
           <ControlTemplate TargetType="Button">
             <Grid Background="Transparent">
               <Ellipse x:Name="disc" Width="36" Height="36" Fill="{DynamicResource Scrim}"/>
-              <l:LineIcon Width="20" Height="20" Weight="2" Foreground="White" Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+              <l:LineIcon Width="20" Height="20" Foreground="White" Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
             </Grid>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="disc" Property="Fill" Value="#081417"/></Trigger>
@@ -138,10 +138,10 @@
                 </StackPanel.Style>
                 <Border Style="{StaticResource Panel}" Margin="12,0,12,12"><StackPanel>
                 <UniformGrid Columns="4" Height="42" FlowDirection="LeftToRight">
-                  <Border Style="{StaticResource SiteCell}" BorderThickness="0"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><l:SiteIcon Width="18" Height="18" Site="youtube"/><TextBlock Style="{StaticResource SiteName}" Text="YouTube"/></StackPanel></Border>
-                  <Border Style="{StaticResource SiteCell}"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><l:SiteIcon Width="18" Height="18" Site="tiktok"/><TextBlock Style="{StaticResource SiteName}" Text="TikTok"/></StackPanel></Border>
-                  <Border Style="{StaticResource SiteCell}"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><l:SiteIcon Width="18" Height="18" Site="facebook"/><TextBlock Style="{StaticResource SiteName}" Text="Facebook"/></StackPanel></Border>
-                  <Border Style="{StaticResource SiteCell}"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><l:SiteIcon Width="18" Height="18" Site="instagram"/><TextBlock Style="{StaticResource SiteName}" Text="Instagram"/></StackPanel></Border>
+                  <Border Style="{StaticResource SiteCell}" BorderThickness="0"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><l:SiteIcon Width="20" Height="20" Site="youtube"/><TextBlock Style="{StaticResource SiteName}" Text="YouTube"/></StackPanel></Border>
+                  <Border Style="{StaticResource SiteCell}"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><l:SiteIcon Width="20" Height="20" Site="tiktok"/><TextBlock Style="{StaticResource SiteName}" Text="TikTok"/></StackPanel></Border>
+                  <Border Style="{StaticResource SiteCell}"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><l:SiteIcon Width="20" Height="20" Site="facebook"/><TextBlock Style="{StaticResource SiteName}" Text="Facebook"/></StackPanel></Border>
+                  <Border Style="{StaticResource SiteCell}"><StackPanel Orientation="Horizontal" HorizontalAlignment="Center"><l:SiteIcon Width="20" Height="20" Site="instagram"/><TextBlock Style="{StaticResource SiteName}" Text="Instagram"/></StackPanel></Border>
                 </UniformGrid>
                 <Border Style="{StaticResource RowLine}" Padding="15,9" Visibility="{Binding Notice, Converter={StaticResource Vis}}">
                   <TextBlock Text="{Binding Notice}" Style="{StaticResource MutedText}" AutomationProperties.AutomationId="Notice" AutomationProperties.LiveSetting="Polite"/>
@@ -217,7 +217,7 @@
                       </StackPanel>
                       <DockPanel ToolTip="{Binding SavedName}" AutomationProperties.AutomationId="DonePanel">
                         <DockPanel.Visibility><MultiBinding Converter="{l:AllOf}"><Binding Path="IsDone"/><Binding Path="IsWhole"/></MultiBinding></DockPanel.Visibility>
-                        <l:LineIcon Width="16" Height="16" Margin="0,2,7,0" VerticalAlignment="Top" Data="{StaticResource Ico.check}" Foreground="{DynamicResource Accent}" Weight="2.4"/>
+                        <l:LineIcon Width="16" Height="16" Margin="0,2,7,0" VerticalAlignment="Top" Data="{StaticResource Ico.check}" Foreground="{DynamicResource Accent}"/>
                         <TextBlock Foreground="{DynamicResource Text}" FontWeight="Medium" Text="{Binding SavedWhere}" AutomationProperties.LiveSetting="Polite">
                           <TextBlock.Style>
                             <Style TargetType="TextBlock" BasedOn="{StaticResource Line}">
@@ -227,7 +227,7 @@
                         </TextBlock>
                       </DockPanel>
                       <DockPanel Visibility="{Binding AlertText, Converter={StaticResource Vis}}" ToolTip="{Binding AlertText}" AutomationProperties.AutomationId="PartPanel">
-                        <l:LineIcon Width="16" Height="16" Margin="0,2,7,0" VerticalAlignment="Top" Data="{StaticResource Ico.alert}" Foreground="{DynamicResource Danger}" Weight="1.9"/>
+                        <l:LineIcon Width="16" Height="16" Margin="0,2,7,0" VerticalAlignment="Top" Data="{StaticResource Ico.alert}" Foreground="{DynamicResource Danger}"/>
                         <TextBlock Style="{StaticResource Line}" Foreground="{DynamicResource Text}" FontWeight="Medium" TextWrapping="Wrap" LineHeight="20" Text="{Binding AlertText}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.AutomationId="PartText"/>
                       </DockPanel>
                     </Grid>
@@ -282,7 +282,9 @@
               </l:MediaLayout>
 
               <!-- what went wrong; what helps is in the keys below -->
-              <v:FailureCard Margin="12,0" l:Motion.Reveal="True" Visibility="{Binding Failure, Converter={StaticResource Vis}}"/>
+              <v:FailureCard l:Motion.Reveal="True" Visibility="{Binding Failure, Converter={StaticResource Vis}}">
+                <v:FailureCard.Style><Style TargetType="UserControl"><Setter Property="Margin" Value="12,0"/><Style.Triggers><DataTrigger Binding="{Binding HasMedia}" Value="True"><Setter Property="Margin" Value="12,8,12,0"/></DataTrigger></Style.Triggers></Style></v:FailureCard.Style>
+              </v:FailureCard>
               <TextBlock Text="{Binding OthersText}" Style="{StaticResource MutedText}" Margin="18,6,18,8" Visibility="{Binding OthersText, Converter={StaticResource Vis}}"/>
             </StackPanel>
           </Grid>
@@ -321,7 +323,7 @@
           <l:LineIcon Width="16" Height="16" Data="{StaticResource Ico.minimize}"/>
         </Button>
         <Button DockPanel.Dock="Right" Style="{StaticResource BarButton}" Command="{Binding ToggleSettingsCommand}" ToolTip="{l:T ui.settings}" AutomationProperties.Name="{l:T ui.settings}" AutomationProperties.AutomationId="SettingsButton">
-          <l:LineIcon Width="17" Height="17" Data="{StaticResource Ico.sliders}"/>
+          <l:LineIcon Width="16" Height="16" Data="{StaticResource Ico.sliders}"/>
         </Button>
         <Image Source="{StaticResource Logo.zlm}" Width="20" Height="20" Margin="14,0,9,0" IsHitTestVisible="False"/>
         <TextBlock Text="ZLM Media Downloader" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource OnHead}" VerticalAlignment="Center" IsHitTestVisible="False"/>
@@ -342,10 +344,12 @@
             </Grid>
             <Button DockPanel.Dock="Right" Style="{StaticResource HeadButton}" Margin="6,0,0,0" Command="{Binding ClearLinkCommand}" Visibility="{Binding HasUrl, Converter={StaticResource Vis}}"
                     ToolTip="{l:T ui.clear}" AutomationProperties.Name="{l:T ui.clear}" AutomationProperties.AutomationId="ClearButton">
-              <l:LineIcon Width="18" Height="18" Data="{StaticResource Ico.close}"/>
+              <l:LineIcon Width="20" Height="20" Data="{StaticResource Ico.close}"/>
             </Button>
-            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" VerticalAlignment="Center" Margin="11,0,0,0" Content="{l:T ui.paste}" Command="{Binding PasteCommand}" Visibility="{Binding HasUrl, Converter={StaticResource VisNot}}"
-                    AutomationProperties.Name="{l:T ui.paste}" AutomationProperties.AutomationId="PasteButton"/>
+            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" VerticalAlignment="Center" Margin="11,0,0,0" Command="{Binding PasteCommand}" Visibility="{Binding HasUrl, Converter={StaticResource VisNot}}"
+                    AutomationProperties.Name="{l:T ui.paste}" AutomationProperties.AutomationId="PasteButton">
+              <StackPanel Orientation="Horizontal"><l:LineIcon Width="16" Height="16" Margin="0,0,7,0" Data="{StaticResource Ico.paste}"/><TextBlock Text="{l:T ui.paste}"/></StackPanel>
+            </Button>
             <Grid>
               <TextBlock Text="{l:T ui.placeholder}" Foreground="{DynamicResource OnHeadMuted}" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" Visibility="{Binding HasUrl, Converter={StaticResource VisNot}}"/>
               <TextBox Text="{Binding Url, UpdateSourceTrigger=PropertyChanged}" FontSize="13.5" Foreground="{DynamicResource OnHead}" AutomationProperties.Name="{l:T ui.placeholder}" AutomationProperties.AutomationId="UrlBox">
@@ -379,10 +383,17 @@
       </Button>
       <StackPanel DataContext="{Binding Screen}">
         <StackPanel.Visibility><MultiBinding Converter="{l:AllOf}"><Binding Path="DataContext.ShowSetup" RelativeSource="{RelativeSource AncestorType=v:HomeView}" Converter="{StaticResource Not}"/><Binding Path="DataContext.ShowSettings" RelativeSource="{RelativeSource AncestorType=v:HomeView}" Converter="{StaticResource Not}"/></MultiBinding></StackPanel.Visibility>
-        <v:FailureKeys Margin="12,8,12,12" Visibility="{Binding Failure, Converter={StaticResource Vis}}"/>
-        <l:KeyRow Margin="12,8,12,12" FitFrom="3" Visibility="{Binding IsReady, Converter={StaticResource Vis}}">
+        <v:FailureKeys Visibility="{Binding Failure, Converter={StaticResource Vis}}">
+          <!-- 8 to the row under it, whichever that is -->
+          <v:FailureKeys.Style><Style TargetType="UserControl"><Setter Property="Margin" Value="12,8,12,12"/><Style.Triggers>
+            <DataTrigger Binding="{Binding HasMedia}" Value="True"><Setter Property="Margin" Value="12,8,12,0"/></DataTrigger>
+            <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsReady}" Value="True"/><Condition Binding="{Binding IsPictureOnly}" Value="True"/></MultiDataTrigger.Conditions><Setter Property="Margin" Value="12,8,12,12"/></MultiDataTrigger>
+          </Style.Triggers></Style></v:FailureKeys.Style>
+        </v:FailureKeys>
+        <l:KeyRow Margin="12,8,12,12" FitFrom="3">
+          <l:KeyRow.Visibility><MultiBinding Converter="{l:AllOf}"><Binding Path="IsReady"/><Binding Path="IsPictureOnly" Converter="{StaticResource Not}"/></MultiBinding></l:KeyRow.Visibility>
           <Button Style="{StaticResource MainKey}" Click="Pressed" Visibility="{Binding IsPhoto, Converter={StaticResource Vis}}" Command="{Binding DownloadPhotoCommand}" AutomationProperties.AutomationId="DownloadPhoto" AutomationProperties.Name="{l:T ui.photo}">
-            <DockPanel><l:LineIcon Width="20" Height="20" Data="{StaticResource Site.instagram}"/><TextBlock Style="{StaticResource KeyName}" Text="{l:T ui.photo}"/></DockPanel>
+            <DockPanel><l:LineIcon Width="20" Height="20" Data="{StaticResource Ico.image}"/><TextBlock Style="{StaticResource KeyName}" Text="{l:T ui.photo}"/></DockPanel>
           </Button>
           <Button Style="{StaticResource ReadyMain}" Click="Pressed" Visibility="{Binding IsPhoto, Converter={StaticResource VisNot}}" Command="{Binding DownloadVideoCommand}" ToolTip="{Binding VideoHint}" ToolTipService.ShowOnDisabled="True"
                   AutomationProperties.AutomationId="DownloadVideo" AutomationProperties.Name="{l:T ui.video}" AutomationProperties.HelpText="{Binding VideoHint}">
@@ -400,7 +411,7 @@
         <l:KeyRow Margin="12,8,12,12" Visibility="{Binding IsDone, Converter={StaticResource Vis}}">
           <Button Style="{StaticResource MainKey}" Command="{Binding OpenFileCommand}" Visibility="{Binding IsSetJob, Converter={StaticResource VisNot}}" AutomationProperties.Name="{Binding OpenText}" AutomationProperties.AutomationId="OpenFile">
             <DockPanel>
-              <Grid><l:LineIcon Width="20" Height="20" Data="{StaticResource Ico.play}" Visibility="{Binding IsPhoto, Converter={StaticResource VisNot}}"/><l:LineIcon Width="20" Height="20" Data="{StaticResource Site.instagram}" Visibility="{Binding IsPhoto, Converter={StaticResource Vis}}"/></Grid>
+              <Grid><l:LineIcon Width="20" Height="20" Data="{StaticResource Ico.play}" Visibility="{Binding IsPictureJob, Converter={StaticResource VisNot}}"/><l:LineIcon Width="20" Height="20" Data="{StaticResource Ico.image}" Visibility="{Binding IsPictureJob, Converter={StaticResource Vis}}"/></Grid>
               <TextBlock Style="{StaticResource KeyName}" Text="{Binding OpenText}"/>
             </DockPanel>
           </Button>
@@ -419,6 +430,18 @@
               </Style>
             </Button.Style>
             <DockPanel><l:LineIcon Width="20" Height="20" Data="{StaticResource Ico.folder}"/><TextBlock Style="{StaticResource KeyName}" Text="{l:T ui.folder}"/></DockPanel>
+          </Button>
+        </l:KeyRow>
+        <!-- YouTube: the picture under the two keys; while one of the three runs and after it, the other two -->
+        <l:KeyRow Main="1" FitFrom="2" Margin="12,-4,12,12" Visibility="{Binding HasMore, Converter={StaticResource Vis}}">
+          <Button Style="{StaticResource QuietKey}" Click="Pressed" Visibility="{Binding MoreVideo, Converter={StaticResource Vis}}" Command="{Binding DownloadVideoCommand}" AutomationProperties.AutomationId="MoreVideo" AutomationProperties.Name="{l:T ui.video}">
+            <DockPanel><l:LineIcon Width="20" Height="20" Data="{StaticResource Ico.video}"/><TextBlock Style="{StaticResource KeyName}" Text="{l:T ui.video}"/></DockPanel>
+          </Button>
+          <Button Style="{StaticResource QuietKey}" Click="Pressed" Visibility="{Binding MoreAudio, Converter={StaticResource Vis}}" Command="{Binding DownloadAudioCommand}" AutomationProperties.AutomationId="MoreAudio" AutomationProperties.Name="{l:T ui.audio}">
+            <DockPanel><l:LineIcon Width="20" Height="20" Data="{StaticResource Ico.audio}"/><TextBlock Style="{StaticResource KeyName}" Text="{l:T ui.audio}"/></DockPanel>
+          </Button>
+          <Button Style="{StaticResource QuietKey}" Click="Pressed" Visibility="{Binding MorePicture, Converter={StaticResource Vis}}" Command="{Binding DownloadPictureCommand}" AutomationProperties.AutomationId="DownloadThumbnail" AutomationProperties.Name="{l:T ui.picture}" AutomationProperties.HelpText="{Binding PictureTag}">
+            <DockPanel><l:LineIcon Width="20" Height="20" Data="{StaticResource Ico.image}"/><TextBlock Style="{StaticResource KeyTag}" Text="{Binding PictureTag}"/><TextBlock Style="{StaticResource KeyName}" Text="{l:T ui.picture}"/></DockPanel>
           </Button>
         </l:KeyRow>
       </StackPanel>

@@ -36,7 +36,7 @@ public abstract partial class FailureHost : ObservableObject
     public static string TextOf(Failure f)
     {
         if (f.Code == ErrorCode.Cancelled) return Loc.T("fail.cancelled");
-        var text = Loc.T("err." + (f.Code == ErrorCode.None ? ErrorCode.Unknown : f.Code));
+        var text = Loc.T(f is { Stage: FailStage.Thumbnail, Code: ErrorCode.Unavailable } ? "err.nopicture" : "err." + (f.Code == ErrorCode.None ? ErrorCode.Unknown : f.Code));
         // the engine's own words help only where ours cannot name the cause
         return f.Detail is { Length: > 0 } d && f.Code is ErrorCode.Unknown or ErrorCode.EngineBroken or ErrorCode.ProcessingFailed or ErrorCode.SaveDenied
             ? text + "\n\u202A" + (d.Length > 220 ? d[..220] + "…" : d) + "\u202C" : text; // its own direction, also in Arabic

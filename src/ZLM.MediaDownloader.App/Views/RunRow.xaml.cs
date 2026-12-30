@@ -16,6 +16,7 @@ public partial class RunRow
             if (!value) return;
             Row.Height = 36;
             Stop.Width = 38;
+            Cross.Width = Cross.Height = 18;
             Words.Margin = new Thickness(13, 0, 47, 0);
             (Number.FontSize, Number.MinWidth, Stage.FontSize, Bytes.FontSize) = (15, 40, 12, 11);
             Cancel.Focusable = false;

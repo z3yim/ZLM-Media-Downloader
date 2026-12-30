@@ -5,7 +5,7 @@ using ZLM.MediaDownloader.Engines.YtDlp;
 namespace ZLM.MediaDownloader.Core;
 
 /// <summary>
-/// Photos and whole sets (Instagram). A photo is saved byte for byte as the site's image server sends it; the videos of a set go
+/// Photos and whole sets (Instagram), and the thumbnail of a YouTube video. A photo is saved byte for byte as the site's image server sends it; the videos of a set go
 /// through <paramref name="video"/>, the way every video does. Files reach the user's folder through <see cref="WorkFolder"/>,
 /// so nothing that is there already is replaced. <paramref name="read"/> reads the post again when a photo's link has run out.
 /// </summary>
@@ -17,7 +17,28 @@ public sealed class PostDownloader(DownloadRunner video, Func<DownloadRequest, C
     private const long Largest = 50_000_000;
 
     public Task<DownloadOutcome> RunAsync(DownloadRequest r, IProgress<DownloadProgress> progress, Action<StageInfo> stage, Action<string> log, CancellationToken ct) =>
-        r.Kind == DownloadKind.Photo ? PhotoAsync(r, new Again(), progress, log, ct) : r.Kind == DownloadKind.Set ? SetAsync(r, progress, log, ct) : video(r, progress, stage, log, ct);
+        r.Kind == DownloadKind.Photo ? PhotoAsync(r, new Again(), progress, log, ct) : r.Kind == DownloadKind.Set ? SetAsync(r, progress, log, ct)
+        : r.Kind == DownloadKind.Thumbnail && YtDlpClient.YouTubeId(r.Url) is { } id ? ThumbnailAsync(id, r, progress, log, ct) : video(r, progress, stage, log, ct);
+
+    /// <summary>The best picture YouTube has, as it is; when it does not arrive whole, the next best one.</summary>
+    private async Task<DownloadOutcome> ThumbnailAsync(string id, DownloadRequest r, IProgress<DownloadProgress> progress, Action<string> log, CancellationToken ct)
+    {
+        bool Server(Uri? u) => YouTubePicture.IsOf(id, u);
+        DownloadOutcome? why = null;
+        if (r.PhotoUrl is not null && (why = await FetchAsync(r, Server, progress, log, ct).ConfigureAwait(false)) is { Success: true } or { Error: ErrorCode.DiskFull or ErrorCode.SaveDenied }) return why;
+        try
+        {
+            foreach (var v in await YouTubePicture.FindAsync(id, null, client(r.Proxy), ct).ConfigureAwait(false))
+            {
+                if (v.Url == r.PhotoUrl && why?.Error != ErrorCode.Network) continue; // it was refused a moment ago
+                why = await FetchAsync(r with { PhotoUrl = v.Url }, Server, progress, log, ct).ConfigureAwait(false);
+                if (why.Success || why.Error is ErrorCode.DiskFull or ErrorCode.SaveDenied or ErrorCode.Network) return why; // no smaller one only because the connection dropped
+            }
+        }
+        catch (Exception e) when (e is HttpRequestException) { return new DownloadOutcome(1, [], ErrorCode.Network, e.Message); }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException or InvalidOperationException) { return new DownloadOutcome(1, [], ErrorCode.Unknown, e.Message); } // the proxy setting
+        return why ?? new DownloadOutcome(1, [], ErrorCode.Unavailable, "YouTube has no picture for this video.");
+    }
 
     /// <summary>One item after the other, in the post's order. One that fails does not stop the rest; it is what a retry asks for.</summary>
     private async Task<DownloadOutcome> SetAsync(DownloadRequest set, IProgress<DownloadProgress> progress, Action<string> log, CancellationToken ct)
@@ -56,21 +77,21 @@ public sealed class PostDownloader(DownloadRunner video, Func<DownloadRequest, C
 
     private async Task<DownloadOutcome> PhotoAsync(DownloadRequest r, Again again, IProgress<DownloadProgress> progress, Action<string> log, CancellationToken ct)
     {
-        var o = await FetchAsync(r, progress, log, ct).ConfigureAwait(false);
+        var o = await FetchAsync(r, IsPhotoServer, progress, log, ct).ConfigureAwait(false);
         if (o.Error != ErrorCode.Expired) return o;
         try
         {
             var post = await (again.Reading ??= read(r, ct)).ConfigureAwait(false);
             var now = post.Items.FirstOrDefault(i => i.Item == r.Item) ?? post;
-            return now is { IsPhoto: true, Thumbnail: { } url } && url != r.PhotoUrl ? await FetchAsync(r with { PhotoUrl = url }, progress, log, ct).ConfigureAwait(false) : o;
+            return now is { IsPhoto: true, Thumbnail: { } url } && url != r.PhotoUrl ? await FetchAsync(r with { PhotoUrl = url }, IsPhotoServer, progress, log, ct).ConfigureAwait(false) : o;
         }
         catch (AnalyzeException e) { return new DownloadOutcome(1, [], e.Code, e.Message); }
     }
 
-    private async Task<DownloadOutcome> FetchAsync(DownloadRequest r, IProgress<DownloadProgress> progress, Action<string> log, CancellationToken ct)
+    private async Task<DownloadOutcome> FetchAsync(DownloadRequest r, Func<Uri?, bool> server, IProgress<DownloadProgress> progress, Action<string> log, CancellationToken ct)
     {
         static DownloadOutcome Failed(ErrorCode code, string text) => new(1, [], code, text);
-        if (!Uri.TryCreate(r.PhotoUrl, UriKind.Absolute, out var u) || !IsPhotoServer(u)) return Failed(ErrorCode.SiteChanged, "The photo's address is not one of the site's image servers.");
+        if (!Uri.TryCreate(r.PhotoUrl, UriKind.Absolute, out var u) || !server(u)) return Failed(ErrorCode.SiteChanged, "The photo's address is not one of the site's image servers.");
         byte[] bytes;
         using (var stop = CancellationTokenSource.CreateLinkedTokenSource(ct))
         {
@@ -81,7 +102,7 @@ public sealed class PostDownloader(DownloadRunner video, Func<DownloadRequest, C
                 req.Headers.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
                 req.Headers.Accept.ParseAdd("image/jpeg, image/png;q=0.9, image/*;q=0.5");
                 using var res = await client(r.Proxy).SendAsync(req, HttpCompletionOption.ResponseHeadersRead, stop.Token).ConfigureAwait(false);
-                if (!IsPhotoServer(res.RequestMessage?.RequestUri)) return Failed(ErrorCode.SiteChanged, "The photo's address led to another site.");
+                if (!server(res.RequestMessage?.RequestUri)) return Failed(ErrorCode.SiteChanged, "The photo's address led to another site.");
                 if (!res.IsSuccessStatusCode)
                     return Failed((int)res.StatusCode switch { 403 or 404 or 410 => ErrorCode.Expired, 429 => ErrorCode.RateLimited, >= 500 => ErrorCode.SiteDown, _ => ErrorCode.Unknown }, $"HTTP {(int)res.StatusCode}");
                 bytes = await ProxyHttp.ReadCappedAsync(res.Content, Largest, stop.Token).ConfigureAwait(false);
@@ -92,6 +113,7 @@ public sealed class PostDownloader(DownloadRunner video, Func<DownloadRequest, C
             catch (Exception e) when (e is ArgumentException or NotSupportedException or InvalidOperationException) { return Failed(ErrorCode.Unknown, e.Message); } // the proxy setting, or far too large
         }
         if (Extension(bytes) is not { } ext) return Failed(ErrorCode.SiteChanged, "The site's answer is not a picture.");
+        if (r.Kind == DownloadKind.Thumbnail && !YouTubePicture.IsWhole(bytes)) return Failed(ErrorCode.Expired, "The picture is damaged or a stand-in.");
         progress.Report(new DownloadProgress("downloading", bytes.Length, bytes.Length, false, null, null, null));
         try
         {
@@ -116,12 +138,13 @@ public sealed class PostDownloader(DownloadRunner video, Func<DownloadRequest, C
         : b.Length > 12 && b[4..].StartsWith("ftypavif"u8) ? "avif" : b.Length > 12 && b[4..].StartsWith("ftyphei"u8) ? "heic" : null;
 
     /// <summary>A post's title as part of a file or folder name: nothing Windows refuses, and short enough for a long path.</summary>
-    public static string SafeName(string title)
+    public static string SafeName(string title, int longest = 80, string without = "Instagram")
     {
         var bad = Path.GetInvalidFileNameChars();
         var s = string.Join(' ', new string([.. title.Select(c => bad.Contains(c) || char.IsControl(c) ? ' ' : c)]).Split(' ', StringSplitOptions.RemoveEmptyEntries));
-        if (s.Length > 80) s = s[..(char.IsHighSurrogate(s[79]) ? 79 : 80)];
+        if (s.Length > longest) s = s[..(char.IsHighSurrogate(s[longest - 1]) ? longest - 1 : longest)];
         s = s.Trim().TrimEnd('.');
-        return s.Length == 0 ? "Instagram" : s;
+        if (s.Length == 0) return without;
+        return System.Text.RegularExpressions.Regex.IsMatch(s, @"^(CON|PRN|AUX|NUL|COM\d|LPT\d) *(\.|$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase) ? "_" + s : s; // Windows keeps these names for devices
     }
 }
