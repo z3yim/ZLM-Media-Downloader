@@ -42,7 +42,7 @@ DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 ; Per-user by default (no admin needed); the user may choose an all-users install
-; tells Windows at the end that icons changed: without it an updated copy keeps its old icon on the desktop
+; tells Windows at the end that icons changed (the taskbar); the shortcuts have an icon file of their own
 ChangesAssociations=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
@@ -109,6 +109,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 ; first, so that Setup can take it out for its own window without unpacking the rest
 Source: "..\src\ZLM.MediaDownloader.App\Fonts\Alexandria-wght.ttf"; DestDir: "{app}"; DestName: "zlm-ui.ttf"; Flags: ignoreversion
+Source: "..\assets\brand\zlm.ico"; DestDir: "{app}"; DestName: "zlm-pocket.ico"; Flags: ignoreversion
 ; includes legal\ (Terms, Privacy, Disclaimer, Third-party licences, Credits; en + ar), copied there by the app build (ZLM-LEGAL-1)
 Source: "{#Publish}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; the ZLM logo shown by the uninstaller's data choice
@@ -132,8 +133,9 @@ Type: files; Name: "{app}\ZLM.MediaDownloader.Data.dll"
 Type: files; Name: "{app}\e_sqlite3.dll"
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+; Windows keeps the icon it once read from a path, also after an update: a new icon needs a new file name here and in [Files]
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\zlm-pocket.ico"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\zlm-pocket.ico"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent; Check: not Upgrading
