@@ -16,6 +16,8 @@ All notable changes to ZLM Media Downloader. Format: Keep a Changelog; versions:
 ### Changed
 - A new icon, The Pocket: film, picture and sound slip into a pocket of glass. The same one in the app, Setup, on the desktop and the
   taskbar, in Start and next to the clock, drawn for each size from 16 to 256 pixels. After an update Setup has Windows show it at once.
+- Setup and Uninstall in the app's glass look, in light and dark like Windows, in Arabic and English, with the app's font: every page,
+  the progress with its percentage, questions and errors. The steps, the choices, silent updates and what is kept are as they were.
 - One set of icons in the window, Settings, popups and messages: the same line, the same corners and three sizes, in place
   of five line weights and seven sizes. Photos and thumbnails have a picture sign of their own; Paste and "Update and repair" have one now.
 - File names that Windows keeps for devices (CON, NUL, COM1) get a "_" in front.

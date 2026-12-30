@@ -53,7 +53,11 @@ LicenseFile=..\LICENSE
 SetupIconFile=..\assets\brand\zlm.ico
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
-WizardStyle=modern
+; light or dark like Windows; everything on top of these colours is painted by glass.iss
+WizardStyle=modern dynamic windows11 hidebevels
+WizardSizePercent=125,125
+WizardBackColor=#e5eff1
+WizardBackColorDynamicDark=#12191d
 OutputDir={#OutDir}
 OutputBaseFilename={#OutName}
 Compression=lzma2/ultra64
@@ -74,10 +78,139 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 ; the ZLM interface font (OFL 1.1), loaded for this process only (LoadFont): nothing is added to Windows' fonts
 DialogFontName=Alexandria
 WelcomeFontName=Alexandria
+; the app's text sizes (14 pixels, Arabic one more), and what the font measures there, so that ScaleX(1) is one pixel at 100%
+DialogFontSize=10
+DialogFontBaseScaleWidth=8
+DialogFontBaseScaleHeight=22
+arabic.DialogFontSize=11
+arabic.DialogFontBaseScaleWidth=10
+arabic.DialogFontBaseScaleHeight=25
+
+[Messages]
+; the window before the first page has little room and Windows' own font: short words
+english.PrivilegesRequiredOverrideTitle=Setup
+english.PrivilegesRequiredOverrideInstruction=Who is it for?
+english.PrivilegesRequiredOverrideText2=Installing for all users needs administrator rights.
+english.PrivilegesRequiredOverrideCurrentUserRecommended=Only for &me
+english.PrivilegesRequiredOverrideAllUsers=For &all users
+english.ButtonBack=&Back
+english.ButtonNext=&Next
+english.WizardLicense=License
+english.LicenseLabel=ZLM Media Downloader is free and open source.
+english.LicenseLabel3=Read the license. You need to accept it to continue.
+english.LicenseAccepted=I &accept the license
+english.LicenseNotAccepted=I &do not accept it
+english.WizardSelectDir=Where to install
+english.SelectDirDesc=The suggested folder suits most people.
+english.SelectDirLabel3=[name] will be installed in this folder.
+english.SelectDirBrowseLabel=To use another folder, press Browse.
+english.BrowseDialogTitle=Choose a folder
+english.BrowseDialogLabel=Choose a folder, then press OK.
+english.WizardSelectTasks=Shortcuts
+english.SelectTasksDesc=The app always gets a place in the Start menu.
+english.SelectTasksLabel2=Choose what else you would like.
+english.WizardReady=Ready to install
+english.ReadyLabel1=Everything is set to install [name].
+english.ReadyLabel2a=Press Install, or Back to change something.
+english.ReadyLabel2b=Press Install to start.
+english.WizardPreparing=Getting ready
+english.PreparingDesc=Checking what is needed to install [name].
+english.ApplicationsFound=These apps are using files that Setup has to replace.
+english.ApplicationsFound2=These apps are using files that Setup has to replace. It can close them now and open them again when it is done.
+english.CloseApplications=&Close them for me (recommended)
+english.DontCloseApplications=&Do not close them
+english.InstallingLabel=This takes less than a minute on most PCs.
+english.FinishedHeadingLabel=[name] is installed
+english.FinishedLabel=You will find it in the Start menu. Paste a link, and it does the rest.
+english.FinishedLabelNoIcons=Paste a link, and it does the rest.
+english.ClickFinish=
+english.SetupAborted=[name] was not installed.%n%nFix the problem shown before, then run Setup again.
+english.ExitSetupMessage=The app is not installed yet. You can run Setup again at any time.%n%nLeave Setup now?
+english.ConfirmUninstall=Uninstall %1 from this PC?
+english.UninstallStatusLabel=Please wait while %1 is removed.
+english.WizardUninstalling=Uninstalling
+english.UninstalledAll=%1 has been uninstalled.
+english.UninstalledMost=%1 has been uninstalled.%n%nSome of its files could not be removed. You can delete them by hand.
+arabic.SetupAppTitle=المثبّت
+arabic.PrivilegesRequiredOverrideTitle=المثبّت
+arabic.PrivilegesRequiredOverrideInstruction=لمن تريد تثبيته؟
+arabic.PrivilegesRequiredOverrideText2=يتطلب التثبيت لجميع المستخدمين صلاحيات المسؤول.
+arabic.PrivilegesRequiredOverrideCurrentUserRecommended=ل&ي فقط
+arabic.PrivilegesRequiredOverrideAllUsers=ل&جميع المستخدمين
+arabic.ButtonBack=ال&سابق
+arabic.ButtonNext=ال&تالي
+arabic.ButtonOK=&موافق
+arabic.ButtonCancel=إل&غاء
+; the bold font as Windows draws it here loses vowel marks and the dots of a last ya: titles and headings do without them
+arabic.WizardLicense=الترخيص
+arabic.LicenseLabel=ZLM Media Downloader مجاني ومفتوح المصدر.
+arabic.LicenseLabel3=اقرأ الترخيص. يلزم قبوله للمتابعة.
+arabic.LicenseAccepted=أ&وافق على الترخيص
+arabic.LicenseNotAccepted=&لا أوافق
+arabic.WizardSelectDir=مكان التثبيت
+arabic.SelectDirDesc=المجلد المقترح مناسب لمعظم المستخدمين.
+arabic.SelectDirLabel3=سيُثبَّت [name] في هذا المجلد.
+arabic.SelectDirBrowseLabel=لاختيار مجلد آخر، اضغط استعراض.
+arabic.DiskSpaceGBLabel=يلزم توفر [gb] GB على الأقل من المساحة.
+arabic.DiskSpaceMBLabel=يلزم توفر [mb] MB على الأقل من المساحة.
+arabic.DiskSpaceWarning=يحتاج التثبيت إلى %1 KB على الأقل، والمتاح على القرص المختار %2 KB فقط.%n%nهل تريد المتابعة على أي حال؟
+arabic.DirExists=المجلد:%n%n%1%n%nموجود مسبقًا. هل تريد التثبيت فيه؟
+arabic.BrowseDialogTitle=اختيار مجلد
+arabic.BrowseDialogLabel=اختر مجلدًا، ثم اضغط موافق.
+arabic.WizardSelectTasks=الاختصارات
+arabic.SelectTasksDesc=يُضاف التطبيق إلى قائمة ابدأ دائمًا.
+arabic.SelectTasksLabel2=اختر ما تريد إضافته.
+arabic.WizardReady=جاهز للتثبيت
+arabic.ReadyLabel1=كل شيء جاهز لتثبيت [name].
+arabic.ReadyLabel2a=اضغط تثبيت، أو السابق لتغيير شيء.
+arabic.ReadyLabel2b=اضغط تثبيت للبدء.
+arabic.ReadyMemoDir=مجلد التثبيت:
+arabic.ReadyMemoTasks=إضافات:
+arabic.WizardPreparing=التحضير للتثبيت
+arabic.PreparingDesc=يجري التحضير لتثبيت [name].
+arabic.ApplicationsFound=تستخدم هذه التطبيقات ملفات يحتاج المثبّت إلى استبدالها.
+arabic.ApplicationsFound2=تستخدم هذه التطبيقات ملفات يحتاج المثبّت إلى استبدالها. يمكنه إغلاقها الآن وإعادة فتحها عند الانتهاء.
+arabic.CloseApplications=أ&غلقها تلقائيًا (موصى به)
+arabic.DontCloseApplications=&لا تغلقها
+arabic.CannotContinue=لا يمكن متابعة التثبيت. اضغط إلغاء للخروج.
+arabic.WizardInstalling=قيد التثبيت
+arabic.InstallingLabel=يستغرق ذلك أقل من دقيقة على معظم الأجهزة.
+arabic.StatusClosingApplications=جارٍ إغلاق التطبيقات...
+arabic.StatusCreateDirs=جارٍ إنشاء المجلدات...
+arabic.StatusExtractFiles=جارٍ نسخ الملفات...
+arabic.StatusCreateIcons=جارٍ إنشاء الاختصارات...
+arabic.StatusSavingUninstall=جارٍ حفظ معلومات إزالة التثبيت...
+arabic.StatusRunProgram=جارٍ إنهاء التثبيت...
+arabic.StatusRollback=جارٍ التراجع عن التغييرات...
+arabic.FinishedHeadingLabel=تم تثبيت [name]
+arabic.FinishedLabel=ستجده في قائمة ابدأ. الصق رابطًا، ويتولى التطبيق الباقي.
+arabic.FinishedLabelNoIcons=الصق رابطًا، ويتولى التطبيق الباقي.
+arabic.ClickFinish=
+arabic.SetupAborted=لم يُثبَّت [name].%n%nعالج المشكلة التي ظهرت، ثم شغّل المثبّت مرة أخرى.
+arabic.ExitSetupTitle=الخروج من المثبّت
+arabic.ExitSetupMessage=لم يُثبَّت التطبيق بعد. يمكنك تشغيل المثبّت مرة أخرى في أي وقت.%n%nهل تريد الخروج الآن؟
+arabic.ConfirmUninstall=هل تريد إزالة %1 من هذا الجهاز؟
+arabic.UninstallStatusLabel=يرجى الانتظار حتى تكتمل إزالة %1.
+arabic.WizardUninstalling=قيد إزالة التثبيت
+arabic.StatusUninstalling=جارٍ إزالة %1...
+arabic.UninstalledAll=تمت إزالة %1.
+arabic.UninstalledMost=تمت إزالة %1.%n%nتعذر حذف بعض ملفاته، ويمكنك حذفها يدويًا.
 
 [CustomMessages]
-arabic.AppWorking=يوجد تنزيل أو تحويل قيد التنفيذ في ZLM Media Downloader، ولن يوقفه المثبت.%n%nعند انتهائه يتابع المثبت بنفسه: يغلق التطبيق ويثبّت الإصدار الجديد ويعيد فتحه.
-english.AppWorking=A download or conversion is running in ZLM Media Downloader. Setup does not stop it.%n%nWhen it finishes, Setup continues by itself: it closes the app, installs and opens it again.
+arabic.AppWorking=يوجد تنزيل أو تحويل قيد التنفيذ
+arabic.AppWorkingNote=لن يوقفه المثبّت. عند انتهائه يتابع المثبّت بنفسه: يغلق التطبيق ويثبّت الإصدار الجديد ويعيد فتحه.
+arabic.TryAgain=إعادة المحاولة
+english.AppWorking=A download or conversion is running
+english.AppWorkingNote=Setup does not stop it. When it finishes, Setup continues by itself: it closes the app, installs and opens it again.
+english.TryAgain=Try again
+arabic.Leave=هل تريد الخروج من المثبت؟
+arabic.LeaveNote=لم يُثبَّت التطبيق بعد. يمكنك تشغيل المثبّت مرة أخرى في أي وقت.
+arabic.LeaveButton=خروج
+arabic.StayButton=متابعة التثبيت
+english.Leave=Leave Setup?
+english.LeaveNote=The app is not installed yet. You can run Setup again at any time.
+english.LeaveButton=Leave
+english.StayButton=Keep installing
 arabic.OldWindows=Windows على هذا الجهاز تنقصه تحديثات
 arabic.OldWindowsNote=يحتاجها ZLM Media Downloader، ولن يفتح التطبيق على الأرجح قبل تثبيتها.%n%nثبّت كل التحديثات المتاحة من Windows Update، ثم شغّل المثبت مرة أخرى.
 arabic.OpenUpdates=فتح Windows Update
@@ -93,7 +226,9 @@ arabic.RemoveData=إزالة كل شيء
 arabic.RemoveDataNote=تُحذف الإعدادات والمحركات المنزّلة وعمليات تسجيل الدخول والسجلات والملفات المؤقتة نهائيًا.
 arabic.MediaKept=الفيديوهات والملفات الصوتية التي نزّلتها لا تُحذف أبدًا.
 arabic.UninstallButton=إزالة
-arabic.ConfirmRemove=هل تريد حذف كل بيانات ZLM Media Downloader نهائيًا؟%n%n%1%n%nستُحذف الإعدادات والمحركات وعمليات تسجيل الدخول والسجلات والملفات المؤقتة، ولا يمكن استعادتها. تبقى الفيديوهات والملفات الصوتية التي نزّلتها.
+arabic.ConfirmRemove=هل تريد حذف كل بيانات التطبيق بلا رجعة؟
+arabic.RemoveButton=حذف الكل
+arabic.ConfirmRemoveNote=%1%n%nستُحذف الإعدادات والمحركات وعمليات تسجيل الدخول والسجلات والملفات المؤقتة، ولا يمكن استعادتها. تبقى الفيديوهات والملفات الصوتية التي نزّلتها.
 english.DataQuestion=What should happen to the app's data?
 english.KeepData=Keep my settings and engines (recommended)
 english.KeepDataNote=They are used again if you reinstall the app.
@@ -101,19 +236,20 @@ english.RemoveData=Remove everything
 english.RemoveDataNote=Settings, downloaded engines, sign-ins, logs and temporary files are deleted for good.
 english.MediaKept=The videos and audio files you downloaded are never deleted.
 english.UninstallButton=Uninstall
-english.ConfirmRemove=Delete all of ZLM Media Downloader's data for good?%n%n%1%n%nSettings, engines, sign-ins, logs and temporary files are deleted and cannot be restored. The videos and audio files you downloaded are kept.
+english.ConfirmRemove=Delete all of the app's data for good?
+english.RemoveButton=Delete all
+english.ConfirmRemoveNote=%1%n%nSettings, engines, sign-ins, logs and temporary files are deleted and cannot be restored. The videos and audio files you downloaded are kept.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-; first, so that Setup can take it out for its own window without unpacking the rest
+; first, so that Setup can take them out for its own windows without unpacking the rest; Uninstall uses the installed ones
 Source: "..\src\ZLM.MediaDownloader.App\Fonts\Alexandria-wght.ttf"; DestDir: "{app}"; DestName: "zlm-ui.ttf"; Flags: ignoreversion
+Source: "..\assets\brand\zlm-256.png"; DestDir: "{app}"; DestName: "zlm.png"; Flags: ignoreversion
 Source: "..\assets\brand\zlm.ico"; DestDir: "{app}"; DestName: "zlm-pocket.ico"; Flags: ignoreversion
 ; includes legal\ (Terms, Privacy, Disclaimer, Third-party licences, Credits; en + ar), copied there by the app build (ZLM-LEGAL-1)
 Source: "{#Publish}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-; the ZLM logo shown by the uninstaller's data choice
-Source: "..\assets\brand\zlm-256.png"; DestDir: "{app}"; DestName: "zlm.png"; Flags: ignoreversion
 
 [InstallDelete]
 ; files of 1.0 that 1.1 no longer uses (download history database, notification-area icon); nothing else is touched
@@ -166,6 +302,8 @@ begin
     if CompareText(ParamStr(I), Name) = 0 then Result := True;
 end;
 
+#include "glass.iss"
+
 function OpenEvent(Access: DWORD; Inherit: BOOL; Name: String): THandle; external 'OpenEventW@kernel32.dll stdcall';
 function SetEvent(Event: THandle): BOOL; external 'SetEvent@kernel32.dll stdcall';
 function WaitForSingleObject(Handle: THandle; Milliseconds: DWORD): DWORD; external 'WaitForSingleObject@kernel32.dll stdcall';
@@ -176,8 +314,6 @@ function SendMessageTimeout(Wnd: HWND; Msg: UINT; WParam, LParam: LongInt; Flags
 
 function SetTimer(Wnd: HWND; Id, Milliseconds: UINT; Callback: LongWord): UINT; external 'SetTimer@user32.dll stdcall';
 function KillTimer(Wnd: HWND; Id: UINT): BOOL; external 'KillTimer@user32.dll stdcall';
-function FindWindowEx(Parent, After: HWND; ClassName, Title: String): HWND; external 'FindWindowExW@user32.dll stdcall';
-function GetCurrentProcessId(): DWORD; external 'GetCurrentProcessId@kernel32.dll stdcall';
 
 var
   OldPid: DWORD;       // a running copy from before 1.1.7's "Quit" event, 0 when there is none
@@ -248,20 +384,10 @@ begin
   EnumWindows(Callback, 0);
 end;
 
-// While the message below is open: presses its Retry once the app has finished its work.
+// While the window below is open: presses its first button once the app has finished its work.
 procedure WorkTimer(Wnd: HWND; Msg, Id: UINT; Time: DWORD);
-var
-  Box: HWND;
-  Pid: DWORD;
 begin
-  if AppWorking() then Exit;
-  Box := FindWindowEx(0, 0, '#32770', SetupMessage(msgSetupAppTitle));
-  while Box <> 0 do
-  begin
-    GetWindowThreadProcessId(Box, Pid);
-    if Pid = GetCurrentProcessId() then PostMessage(Box, $111, IDRETRY, 0); // WM_COMMAND
-    Box := FindWindowEx(0, Box, '#32770', SetupMessage(msgSetupAppTitle));
-  end;
+  if (AskRetry <> 0) and not AppWorking() then PostMessage(AskRetry, $F5, 0, 0); // BM_CLICK
 end;
 
 function WaitMessage(): Boolean;
@@ -269,7 +395,7 @@ var
   Timer: UINT;
 begin
   Timer := SetTimer(0, 0, 1000, CreateCallback(@WorkTimer));
-  Result := MsgBox(CustomMessage('AppWorking'), mbInformation, MB_RETRYCANCEL) = IDRETRY;
+  Result := Ask(CustomMessage('AppWorking'), CustomMessage('AppWorkingNote'), CustomMessage('TryAgain'), SetupMessage(msgButtonCancel), 1, False, True) = 1;
   KillTimer(0, Timer);
 end;
 
@@ -320,9 +446,10 @@ var
 begin
   Result := True;
   if WizardSilent or Upgrade or (ExpandConstant('{param:LANG|}') <> '') then Exit;
-  case TaskDialogMsgBox('Choose the language'#13#10'اختر اللغة', '', mbConfirmation, MB_YESNOCANCEL, ['English', 'العربية'], 0) of
-    IDYES: Wanted := 'english';
-    IDNO: Wanted := 'arabic';
+  if ActiveLanguage = 'arabic' then I := 2 else I := 1;
+  case Ask('Choose your language'#13#10'اختر لغتك', '', 'English', 'العربية', I, False, False) of
+    1: Wanted := 'english';
+    2: Wanted := 'arabic';
   else
     Result := False;
   end;
@@ -350,7 +477,7 @@ begin
   // what .NET looks for (QueueUserAPC2), by its name in the 64-bit file: Setup itself is a 32-bit program
   if not LoadStringFromFile(ExpandConstant('{sys}\kernelbase.dll'), KernelBase) or (Pos('QueueUserAPC2', KernelBase) > 0) then Exit;
   Log('ZLM: Windows lacks the updates .NET needs with CET');
-  Result := TaskDialogMsgBox(CustomMessage('OldWindows'), CustomMessage('OldWindowsNote'), mbInformation, MB_YESNO, [CustomMessage('OpenUpdates'), CustomMessage('InstallAnyway')], 0) = IDNO;
+  Result := Ask(CustomMessage('OldWindows'), CustomMessage('OldWindowsNote'), CustomMessage('OpenUpdates'), CustomMessage('InstallAnyway'), 1, False, False) = 2;
   if not Result then ShellExecute(0, 'open', 'ms-settings:windowsupdate', '', '', SW_SHOWNORMAL);
 end;
 
@@ -360,10 +487,12 @@ function InitializeSetup(): Boolean;
 begin
   Upgrade := not WizardSilent and RegKeyExists(HKA, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{8F3C2A71-5D4E-4B9A-9C61-2E7A0D4B6F13}_is1');
   Relaunch := WizardSilent and (CheckForMutexes('{#AppMutexName}') or (ExpandConstant('{param:ZLMSTATE|}') <> '') or HasParam('/RESTARTAPPLICATIONS'));
+  ExtractTemporaryFile('zlm-ui.ttf');
+  ExtractTemporaryFile('zlm.png');
+  LoadFont(ExpandConstant('{tmp}\zlm-ui.ttf'));
+  StartGlass(ExpandConstant('{tmp}\zlm.png'));
   Result := AskLanguage();
   if not Result then Exit;
-  ExtractTemporaryFile('zlm-ui.ttf');
-  LoadFont(ExpandConstant('{tmp}\zlm-ui.ttf'));
   Result := WindowsReady() and CloseApp();
   Relaunch := Relaunch or Upgrade;
   Log(Format('ZLM: upgrade by hand=%d, relaunch=%d', [Ord(Upgrade), Ord(Relaunch)]));
@@ -435,97 +564,78 @@ begin
   Log('ZLM: app data removed from ' + Data);
 end;
 
-function NewText(Form: TSetupForm; const Caption: String; Left, Top, Width: Integer; Size: Integer; Bold: Boolean; Color: TColor): TNewStaticText;
-begin
-  Result := TNewStaticText.Create(Form);
-  Result.Parent := Form;
-  Result.AutoSize := False;
-  Result.WordWrap := True;
-  Result.Left := Left;
-  Result.Top := Top;
-  Result.Width := Width;
-  Result.Caption := Caption;
-  Result.Font.Size := Size;
-  if Bold then Result.Font.Style := [fsBold];
-  Result.Font.Color := Color;
-  Result.AdjustHeight;
-end;
-
 // Keep (the default) or remove everything; removing asks once more. False: the user cancelled the uninstall.
 function AskData(): Boolean;
 var
   Form: TSetupForm;
-  Logo: TBitmapImage;
+  Note: TNewStaticText;
   Keep, Remove: TNewRadioButton;
   Ok, Cancel: TNewButton;
-  Teal, Muted: TColor;
-  W: Integer;
+  W, Wide, H, Y: Integer;
 begin
   Result := True;
-  Teal := StrToColor('#0A6873');
-  Muted := StrToColor('#59626C');
-  Form := CreateCustomForm(ScaleX(480), ScaleY(300), False, True);
+  W := ScaleX(520);
+  Wide := W - ScaleX(72);
+  H := TextHeight(CustomMessage('KeepDataNote'), 'Alexandria', 10, Wide - ScaleX(34)) + TextHeight(CustomMessage('RemoveDataNote'), 'Alexandria', 10, Wide - ScaleX(34)) + TextHeight(CustomMessage('MediaKept'), 'Alexandria', 10, Wide);
+  Form := NewForm(W, H + ScaleY(276));
   try
     Form.Caption := SetupMessage(msgUninstallAppTitle);
-    W := Form.ClientWidth - ScaleX(40);
-    if FileExists(ExpandConstant('{app}\zlm.png')) then
-    begin
-      Logo := TBitmapImage.Create(Form);
-      Logo.Parent := Form;
-      Logo.SetBounds(ScaleX(20), ScaleY(20), ScaleX(40), ScaleY(40));
-      Logo.Stretch := True;
-      Logo.PngImage.LoadFromFile(ExpandConstant('{app}\zlm.png'));
-    end;
-    NewText(Form, '{#AppName}', ScaleX(72), ScaleY(20), W - ScaleX(52), 12, True, Teal);
-    NewText(Form, CustomMessage('DataQuestion'), ScaleX(72), ScaleY(44), W - ScaleX(52), 10, False, clWindowText);
+    NewText(Form, '{#AppName}', gFace, ScaleX(84), ScaleY(18), W - ScaleX(104), 13, gAccent);
+    NewText(Form, CustomMessage('DataQuestion'), 'Alexandria', ScaleX(84), ScaleY(44), W - ScaleX(104), 10, gText);
 
     Keep := TNewRadioButton.Create(Form);
     Keep.Parent := Form;
-    Keep.SetBounds(ScaleX(20), ScaleY(84), W, ScaleY(20));
+    Keep.SetBounds(ScaleX(36), ScaleY(96), Wide, ScaleY(30));
     Keep.Caption := CustomMessage('KeepData');
-    Keep.Font.Style := [fsBold];
+    Keep.Font.Name := gFace;
     Keep.Checked := True;
-    NewText(Form, CustomMessage('KeepDataNote'), ScaleX(38), ScaleY(106), W - ScaleX(18), 9, False, Muted);
+    Note := NewText(Form, CustomMessage('KeepDataNote'), 'Alexandria', ScaleX(70), ScaleY(126), Wide - ScaleX(34), 10, gMuted);
 
     Remove := TNewRadioButton.Create(Form);
     Remove.Parent := Form;
-    Remove.SetBounds(ScaleX(20), ScaleY(140), W, ScaleY(20));
+    Remove.SetBounds(ScaleX(36), Note.Top + Note.Height + ScaleY(10), Wide, ScaleY(30));
     Remove.Caption := CustomMessage('RemoveData');
-    Remove.Font.Style := [fsBold];
-    NewText(Form, CustomMessage('RemoveDataNote'), ScaleX(38), ScaleY(162), W - ScaleX(18), 9, False, Muted).Top;
-    NewText(Form, CustomMessage('MediaKept'), ScaleX(20), ScaleY(210), W, 9, True, Teal);
+    Remove.Font.Name := gFace;
+    Note := NewText(Form, CustomMessage('RemoveDataNote'), 'Alexandria', ScaleX(70), Remove.Top + ScaleY(30), Wide - ScaleX(34), 10, gMuted);
+    Y := Note.Top + Note.Height + ScaleY(12);
+    Note := NewText(Form, CustomMessage('MediaKept'), 'Alexandria', ScaleX(36), Y, Wide, 10, gAccent);
+    Y := Note.Top + Note.Height + ScaleY(12);
 
-    Ok := TNewButton.Create(Form);
-    Ok.Parent := Form;
-    Ok.Caption := CustomMessage('UninstallButton');
-    Ok.ModalResult := mrOk;
-    Ok.Default := True;
-    Cancel := TNewButton.Create(Form);
-    Cancel.Parent := Form;
-    Cancel.Caption := SetupMessage(msgButtonCancel);
-    Cancel.ModalResult := mrCancel;
+    Cancel := NewKey(Form, SetupMessage(msgButtonCancel), W - ScaleX(20), Form.ClientHeight - ScaleY(54), gQuiet, mrCancel);
     Cancel.Cancel := True;
-    Ok.Width := Form.CalculateButtonWidth([Ok.Caption, Cancel.Caption]);
-    Cancel.Width := Ok.Width;
-    Ok.Height := ScaleY(25);
-    Cancel.Height := Ok.Height;
-    Cancel.Left := Form.ClientWidth - ScaleX(20) - Cancel.Width;
-    Ok.Left := Cancel.Left - ScaleX(8) - Ok.Width;
-    Ok.Top := Form.ClientHeight - ScaleY(20) - Ok.Height;
-    Cancel.Top := Ok.Top;
+    Ok := NewKey(Form, CustomMessage('UninstallButton'), Cancel.Left - ScaleX(8), Cancel.Top, gKey, mrOk);
+    Ok.Default := True;
     Form.ActiveControl := Ok;
     Form.FlipAndCenterIfNeeded(False, nil, False);
+    DressForm(Form, ScaleY(84), Y);
+    Dress(Keep, gRadio);
+    Dress(Remove, gRadio);
 
     while True do
     begin
       if Form.ShowModal() <> mrOk then begin Result := False; Exit; end;
       RemoveAll := Remove.Checked;
       if not RemoveAll then Exit;
-      if MsgBox(FmtMessage(CustomMessage('ConfirmRemove'), [DataFolder()]), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then Exit;
+      if Ask(CustomMessage('ConfirmRemove'), FmtMessage(CustomMessage('ConfirmRemoveNote'), [DataFolder()]), CustomMessage('RemoveButton'), SetupMessage(msgButtonCancel), 2, True, True) = 1 then Exit;
     end;
   finally
     Form.Free();
   end;
+end;
+
+// The font and the icon from copies: a file in use could not be deleted
+function InitializeUninstall(): Boolean;
+begin
+  Result := True;
+  if CopyFile(ExpandConstant('{app}\zlm-ui.ttf'), ExpandConstant('{tmp}\zlm-ui.ttf'), False) then LoadFont(ExpandConstant('{tmp}\zlm-ui.ttf'));
+  CopyFile(ExpandConstant('{app}\zlm.png'), ExpandConstant('{tmp}\zlm.png'), False);
+  StartGlass(ExpandConstant('{tmp}\zlm.png'));
+end;
+
+procedure DeinitializeUninstall();
+begin
+  EndGlass;
+  RemoveFontResourceEx(ExpandConstant('{tmp}\zlm-ui.ttf'), $10, 0); // or {tmp} would stay behind
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
@@ -533,12 +643,7 @@ begin
   // a silent uninstall keeps the data; the choice is asked after Windows' "Are you sure" and before anything is removed
   if (CurUninstallStep = usAppMutexCheck) and not UninstallSilent and DirExists(DataFolder()) then
   begin
-    LoadFont(ExpandConstant('{app}\zlm-ui.ttf'));
-    try
-      if not AskData() then Abort;
-    finally
-      RemoveFontResourceEx(ExpandConstant('{app}\zlm-ui.ttf'), $10, 0); // or the file could not be deleted
-    end;
+    if not AskData() then Abort;
     Log(Format('ZLM: remove all data = %d', [Ord(RemoveAll)]));
   end;
   // "Start with Windows" (Core\WindowsStart.cs) goes with the app, whatever happens to its data
