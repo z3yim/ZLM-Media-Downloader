@@ -20,6 +20,8 @@ function MdSetEvent(Event: NativeInt): BOOL; external 'SetEvent@kernel32.dll std
 function MdWait(Event: NativeInt; Ms: DWORD): DWORD; external 'WaitForSingleObject@kernel32.dll stdcall';
 function MdClose(Event: NativeInt): BOOL; external 'CloseHandle@kernel32.dll stdcall';
 function MdSetTimer(H: HWND; Id: UINT_PTR; Ms: UINT; F: NativeInt): UINT_PTR; external 'SetTimer@user32.dll stdcall';
+{ Inno's own Exec and ShellExec refuse to start the setup itself }
+function MdShell(H: HWND; Verb, FileName, Params, Dir: String; Show: Integer): NativeInt; external 'ShellExecuteW@shell32.dll stdcall';
 function MdWindows(InfoClass: DWORD; var Info: DWORD; Length: DWORD; var Returned: DWORD): LongInt; external 'NtQuerySystemInformation@ntdll.dll stdcall';
 
 function MdRuns: Boolean;
@@ -170,7 +172,7 @@ var Exe, Args: String; Code: Integer;
 begin
   if not MdReopen or MdRuns then Exit;
   { 1.1.12 could be installed for all users, and a silent setup does not move such a copy: the person, who asked for the update in the app, gets the window }
-  if (ZlmOther = 'user') and not ZlmBegun then begin ShellExec('open', ExpandConstant('{srcexe}'), '', '', SW_SHOWNORMAL, ewNoWait, Code); Exit; end;
+  if (ZlmOther = 'user') and not ZlmBegun then begin Log('The window of the setup opens for the move: ' + IntToStr(MdShell(0, 'open', ExpandConstant('{srcexe}'), '', '', SW_SHOWNORMAL))); Exit; end;
   Exe := ZlmDir + '\{#ZlmExe}'; if CompareText(ExpandConstant('{param:ZLMSTATE|}'), 'tray') = 0 then Args := '--tray' else Args := '';
   if FileExists(Exe) then ExecAsOriginalUser(Exe, Args, ZlmDir, SW_SHOW, ewNoWait, Code); Log('The app is open again: ' + IntToStr(Code));
 end;
