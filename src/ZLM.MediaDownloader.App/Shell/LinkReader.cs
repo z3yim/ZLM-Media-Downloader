@@ -19,7 +19,12 @@ public static class LinkReader
     {
 #if DEBUG
         // pictures of the window without the site: a reading of its own in the test folder
-        if (Environment.GetEnvironmentVariable("ZLM_TEST_READING") is { Length: > 0 } sample) return MediaInfo.Parse(await System.IO.File.ReadAllTextAsync(sample, ct));
+        if (Environment.GetEnvironmentVariable("ZLM_TEST_READING") is { Length: > 0 } sample)
+        {
+            var read = await System.IO.File.ReadAllTextAsync(sample, ct);
+            await Task.Delay(300, ct);
+            return read.Split('|') is ["fail", var code, var words] ? throw new AnalyzeException(Enum.Parse<ErrorCode>(code), words) : MediaInfo.Parse(read) with { Json = read };
+        }
 #endif
         if (browser is null && MediaCache.Get(url) is { } known) return known;
         var key = url + "|" + browser;

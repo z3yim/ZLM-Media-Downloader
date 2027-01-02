@@ -1,7 +1,7 @@
 # ZLM Media Downloader — Terms of Use
 
-Version 1.5 · Effective 2026-12-29
-Copyright © 2026 ZLM Software
+Version 1.6 · Effective 2027-01-02
+Copyright © 2026-2027 ZLM Software
 
 These Terms apply to your use of ZLM Media Downloader ("the app") for Windows, published by ZLM Software. The app asks you to accept them the first time you start it. If you do not accept them, the app closes without changing anything, and you should not use it.
 
@@ -9,7 +9,7 @@ These Terms apply to your use of ZLM Media Downloader ("the app") for Windows, p
 
 - The app is a desktop front end for the open-source programs yt-dlp, FFmpeg and Deno. When you paste a link and choose a format, these programs fetch the media from the website that published it and save it on your PC.
 - The app does not host, store, mirror, sell or provide any video, music, channel or other content. ZLM Software has no control over what websites publish.
-- The app is an independent project. It is not affiliated with, endorsed or sponsored by YouTube, Google, TikTok, ByteDance, Facebook, Instagram, Meta or any other platform. Their names and marks belong to their owners. The app shows only their names, as plain text next to icons drawn by ZLM Software, to say which sites it works with, and does not show their logos.
+- The app is an independent project. It is not affiliated with, endorsed or sponsored by YouTube, Google, TikTok, ByteDance, Facebook, Instagram, Meta or any other platform. Their names and marks belong to their owners. To say which sites it works with, the app shows only their names, as plain text next to icons drawn by ZLM Software, and not their logos. The marks under "Connect with me" in Settings are links to ZLM Software's own pages on YouTube, Instagram, TikTok and Telegram, and mean nothing more.
 
 ## 2. Licence
 
@@ -87,4 +87,4 @@ These Terms are governed by the laws of the United Arab Emirates, without affect
 
 Questions or concerns: open an issue at https://github.com/z3yim/ZLM-Media-Downloader/issues. Intellectual property reports: use the "Intellectual property report" form in the same place. Please do not post personal details in public issues.
 
-ZLM Media Downloader · Terms of Use · Version 1.5 · Copyright © 2026 ZLM Software
+ZLM Media Downloader · Terms of Use · Version 1.6 · Copyright © 2026-2027 ZLM Software

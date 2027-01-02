@@ -1,8 +1,8 @@
 {
   "standard": "ZLM-LEGAL-1",
   "app": "ZLM Media Downloader",
-  "terms_version": "1.5",
-  "effective_date": "2026-12-29",
+  "terms_version": "1.6",
+  "effective_date": "2027-01-02",
   "languages": ["en", "ar"],
   "consent_required": true,
   "distribution": "public",

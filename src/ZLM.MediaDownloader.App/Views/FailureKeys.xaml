@@ -3,30 +3,27 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:ZLM.MediaDownloader.App"
              Focusable="False">
-  <!-- What helps after a failure, the same in the window and in the popups (DataContext: a FailureHost). Retry first; signing in is never a condition. -->
+  <!-- What helps after a failure, the same in the window and in the popups (DataContext: a FailureHost). Retry first; signing in is never a condition.
+       The first that is shown is the lit one (FailureHost.MainHelp). -->
   <UserControl.Resources>
-    <Style x:Key="Name" TargetType="TextBlock">
-      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-      <Setter Property="VerticalAlignment" Value="Center"/>
-      <Setter Property="Margin" Value="9,0,0,0"/>
+    <Style x:Key="Help" TargetType="Button" BasedOn="{StaticResource Btn}">
+      <Setter Property="MinHeight" Value="42"/>
+      <Setter Property="Margin" Value="0,0,10,10"/>
+      <Style.Triggers>
+        <DataTrigger Value="True">
+          <DataTrigger.Binding><MultiBinding Converter="{l:Same}"><Binding Path="MainHelp"/><Binding Path="Tag" RelativeSource="{RelativeSource Self}"/></MultiBinding></DataTrigger.Binding>
+          <Setter Property="Background" Value="{DynamicResource Key}"/><Setter Property="BorderBrush" Value="{DynamicResource Key}"/><Setter Property="Foreground" Value="{DynamicResource OnKey}"/>
+        </DataTrigger>
+      </Style.Triggers>
     </Style>
   </UserControl.Resources>
-  <l:KeyRow x:Name="Row">
-    <Button Style="{StaticResource MainKey}" Command="{Binding RetryCommand}" Visibility="{Binding CanRetry, Converter={StaticResource Vis}}" AutomationProperties.Name="{l:T ui.retry}" AutomationProperties.AutomationId="RetryButton">
-      <DockPanel><l:LineIcon Width="20" Height="20" Data="{StaticResource Ico.retry}"/><TextBlock Style="{StaticResource Name}" Text="{l:T ui.retry}"/></DockPanel>
-    </Button>
-    <Button Style="{StaticResource QuietKey}" Command="{Binding SignInCommand}" Visibility="{Binding CanSignIn, Converter={StaticResource Vis}}" AutomationProperties.Name="{l:T signin.in}" AutomationProperties.AutomationId="SignInButton">
-      <DockPanel>
-        <l:LineIcon Width="20" Height="20" Data="{StaticResource Ico.person}"/>
-        <TextBlock x:Name="Optional" DockPanel.Dock="Right" Text="{l:T ui.optional}" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextSoft}" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="{Binding SignInOptional, Converter={StaticResource Vis}}"/>
-        <TextBlock Style="{StaticResource Name}" Text="{l:T signin.in}"/>
-      </DockPanel>
-    </Button>
-    <Button Style="{StaticResource QuietKey}" Command="{Binding RepairCommand}" Visibility="{Binding CanRepair, Converter={StaticResource Vis}}" AutomationProperties.Name="{l:T eng.repair}" AutomationProperties.AutomationId="RepairButton">
-      <DockPanel><l:LineIcon Width="20" Height="20" Data="{StaticResource Ico.chip}"/><TextBlock Style="{StaticResource Name}" Text="{l:T eng.repair}"/></DockPanel>
-    </Button>
-    <Button Style="{StaticResource QuietKey}" Command="{Binding OpenPageCommand}" Visibility="{Binding CanOpenPage, Converter={StaticResource Vis}}" AutomationProperties.Name="{l:T ui.openpage}" AutomationProperties.AutomationId="OpenPageButton">
-      <DockPanel><l:LineIcon Width="20" Height="20" Data="{StaticResource Ico.link}"/><TextBlock Style="{StaticResource Name}" Text="{l:T ui.openpage}"/></DockPanel>
-    </Button>
-  </l:KeyRow>
+  <WrapPanel x:Name="Row" Margin="0,0,-10,-10">
+    <Button Style="{StaticResource Help}" Tag="Retry" l:Look.Icon="{StaticResource Ico.retry}" Content="{l:T ui.retry}" Command="{Binding RetryCommand}" Visibility="{Binding RetryFirst, Converter={StaticResource Vis}}" AutomationProperties.AutomationId="RetryButton"/>
+    <Button Style="{StaticResource Help}" Tag="SignIn" l:Look.Icon="{StaticResource Ico.person}" Content="{Binding SignInText}" Command="{Binding SignInCommand}" Visibility="{Binding CanSignIn, Converter={StaticResource Vis}}" AutomationProperties.AutomationId="SignInButton"/>
+    <Button Style="{StaticResource Help}" Tag="Browser" l:Look.Icon="{StaticResource Ico.globe}" Content="{l:T ui.cookies}" Command="{Binding BrowserCommand}" Visibility="{Binding CanSignIn, Converter={StaticResource Vis}}" AutomationProperties.AutomationId="SignInBrowser"/>
+    <Button Style="{StaticResource Help}" Tag="RetryLast" l:Look.Icon="{StaticResource Ico.retry}" Content="{l:T ui.retry}" Command="{Binding RetryCommand}" Visibility="{Binding RetryLast, Converter={StaticResource Vis}}" AutomationProperties.AutomationId="RetryButton"/>
+    <Button Style="{StaticResource Help}" Tag="Folder" l:Look.Icon="{StaticResource Ico.sliders}" Content="{l:T ui.opensettings}" Command="{Binding ChooseFolderCommand}" Visibility="{Binding CanChooseFolder, Converter={StaticResource Vis}}" AutomationProperties.AutomationId="ChooseOther"/>
+    <Button Style="{StaticResource Help}" Tag="Repair" l:Look.Icon="{StaticResource Ico.chip}" Content="{l:T eng.repair}" Command="{Binding RepairCommand}" Visibility="{Binding CanRepair, Converter={StaticResource Vis}}" AutomationProperties.AutomationId="RepairButton"/>
+    <Button Style="{StaticResource Help}" Tag="Page" l:Look.Icon="{StaticResource Ico.external}" Content="{l:T ui.openpage}" Command="{Binding OpenPageCommand}" Visibility="{Binding CanOpenPage, Converter={StaticResource Vis}}" AutomationProperties.AutomationId="OpenPageButton"/>
+  </WrapPanel>
 </UserControl>

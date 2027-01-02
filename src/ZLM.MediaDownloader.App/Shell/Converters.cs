@@ -38,13 +38,6 @@ public sealed class Is : IValueConverter
     public object ConvertBack(object? value, Type t, object? p, CultureInfo c) => value is true ? p! : Binding.DoNothing;
 }
 
-/// <summary>0–100 → 0–1 (progress fills drawn with a ScaleTransform or a gradient stop).</summary>
-public sealed class Fraction : IValueConverter
-{
-    public object Convert(object? value, Type t, object? p, CultureInfo c) => value is double d ? Math.Clamp(d / 100, 0, 1) : 0.0;
-    public object ConvertBack(object? v, Type t, object? p, CultureInfo c) => throw new NotSupportedException();
-}
-
 /// <summary>A link → the supported site it belongs to ("youtube"), or null: shown while the link is typed, before it is read.</summary>
 public sealed class SiteOf : IValueConverter
 {
@@ -101,4 +94,20 @@ public sealed class AllOf : System.Windows.Markup.MarkupExtension, IMultiValueCo
     public override object ProvideValue(IServiceProvider sp) => this;
     public object Convert(object[] v, Type t, object? p, CultureInfo c) => v.All(x => x is true) ? Visibility.Visible : Visibility.Collapsed;
     public object[] ConvertBack(object v, Type[] t, object? p, CultureInfo c) => throw new NotSupportedException();
+}
+
+/// <summary>True when all the values are the same text.</summary>
+public sealed class Same : System.Windows.Markup.MarkupExtension, IMultiValueConverter
+{
+    public override object ProvideValue(IServiceProvider sp) => this;
+    public object Convert(object[] v, Type t, object? p, CultureInfo c) => v.Skip(1).All(x => Equals(x?.ToString(), v[0]?.ToString()));
+    public object[] ConvertBack(object v, Type[] t, object? p, CultureInfo c) => throw new NotSupportedException();
+}
+
+/// <summary>{l:OneOf yes, no}: the resource named first when the value is true, else the second.</summary>
+public sealed class OneOf(string yes, string no) : System.Windows.Markup.MarkupExtension, IValueConverter
+{
+    public override object ProvideValue(IServiceProvider sp) => this;
+    public object Convert(object? value, Type t, object? p, CultureInfo c) => Application.Current.FindResource(value is true ? yes : no);
+    public object ConvertBack(object? v, Type t, object? p, CultureInfo c) => throw new NotSupportedException();
 }

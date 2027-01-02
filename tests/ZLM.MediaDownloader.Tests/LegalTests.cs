@@ -48,7 +48,7 @@ public class LegalTests
                 var file = Path.Combine(SourceLegal, lang, name + ".md");
                 Assert.True(File.Exists(file), file);
                 var text = File.ReadAllText(file);
-                Assert.Contains("Copyright © 2026 ZLM Software", text);
+                Assert.Matches("Copyright © 2026(-2027)? ZLM Software", text);
                 Assert.Contains(AppInfo.Name, text);
                 Assert.Contains(info.TermsVersion, text);
                 Assert.DoesNotContain("{{", text);

@@ -12,29 +12,12 @@ namespace ZLM.MediaDownloader.App.Views;
 /// <summary>Explicit consent before any sign-in is made or read. ZLM never sees or keeps a password.</summary>
 public static class SignInDialog
 {
-    /// <returns>"" = the site's own sign-in page in the app; a browser's name = that browser's sign-in, for this link only; null = neither.</returns>
-    /// <param name="ownOnly">From Settings: there is no link to use another browser's sign-in for.</param>
-    public static string? Ask(string site, bool ownOnly = false)
+    /// <summary>True = open the site's own sign-in page in the app.</summary>
+    public static bool Ask(string site)
     {
         var name = Platform.ById(site).Name;
-        var w = DialogKit.Make(Loc.F("ui.signin", name), 500);
-        string? result = null;
-        var ok = DialogKit.Button(Loc.T("signin.open"), primary: true);
-        var no = DialogKit.Button(Loc.T("common.cancel"));
-        var other = DialogKit.Link(Loc.T("ui.cookies"));
-        ok.Click += (_, _) => { result = ""; w.DialogResult = true; };
-        no.IsCancel = true;
-        if (ownOnly) other.Visibility = Visibility.Collapsed;
-        other.Click += (_, _) => { if (CookiesDialog.Ask() is { } b) { result = b; w.DialogResult = true; } };
-        AutomationProperties.SetAutomationId(ok, "SignInOpen");
-        AutomationProperties.SetAutomationId(no, "SignInCancel");
-        AutomationProperties.SetAutomationId(other, "SignInBrowser");
-        w.Content = new StackPanel
-        {
-            Margin = new Thickness(20),
-            Children = { DialogKit.Text(Loc.F("signin.body", name)), DialogKit.Text(Loc.T("signin.note"), true), other, DialogKit.Buttons(no, ok) },
-        };
-        return w.ShowDialog() == true ? result : null;
+        return DialogKit.Show(DialogKit.Make(Loc.F("ui.signin", name), [DialogKit.Text(Loc.F("signin.body", name)), DialogKit.Text(Loc.T("signin.note"), true)],
+            DialogKit.Yes(Loc.T("signin.open"), "SignInOpen"), DialogKit.No(Loc.T("common.cancel"), "SignInCancel")));
     }
 }
 

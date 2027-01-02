@@ -20,6 +20,15 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (e.Args is ["--build-self-test", var report]) // the check of a finished build: nothing below, nothing of the user's
+        {
+            SetWindowsHookEx(5 /* WH_CBT, this thread only */, NeverActive, IntPtr.Zero, GetCurrentThreadId());
+            StartWithWindows = new WindowsStart(AppInfo.Name + ".selftest", ""); // only read
+            var code = SelfTest.Run(report);
+            Exiting = true;
+            Shutdown(code);
+            return;
+        }
         // a test copy with its own data folder (ZLM_DATA_DIR) runs beside an installed copy, and beside one with another folder
         var tag = Environment.GetEnvironmentVariable("ZLM_DATA_DIR") is { Length: > 0 } own ? "." + Path.GetFileName(Path.TrimEndingDirectorySeparator(own)) : "";
         _single = new Mutex(true, @"Local\ZLM.MediaDownloader.Single" + tag, out var first);
@@ -86,13 +95,12 @@ public partial class App : Application
         Dispatcher.BeginInvoke(DispatcherPriority.Background, () => vm.Engines.AutoAsync(later: atSignIn));
     }
 
-#if DEBUG
+    /// <summary>No window of this process becomes the active one: the keyboard stays with the program the user works in (tests only).</summary>
     private delegate IntPtr Cbt(int code, IntPtr w, IntPtr l);
     private static readonly Cbt NeverActive = (code, w, l) => code is 5 or 9 /* HCBT_ACTIVATE, HCBT_SETFOCUS */ ? 1 : CallNextHookEx(IntPtr.Zero, code, w, l);
     [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern IntPtr SetWindowsHookEx(int kind, Cbt call, IntPtr module, uint thread);
     [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern IntPtr CallNextHookEx(IntPtr hook, int code, IntPtr w, IntPtr l);
     [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
-#endif
 
     private string? _told;
 
@@ -126,7 +134,7 @@ public partial class App : Application
     public void ExitApp(bool ask = true)
     {
         if (Exiting) return;
-        if (ask && Services.Queue.ActiveCount > 0 && !Ui.Confirm(Loc.T("ui.confirmexit"))) return;
+        if (ask && Services.Queue.ActiveCount > 0 && !Ui.Confirm(Loc.T("ui.confirmexit"), bad: true)) return;
         Exiting = true;
         (MainWindow as MainWindow)?.KeepPlace();
         MainWindow?.Hide();

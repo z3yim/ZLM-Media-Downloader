@@ -1,7 +1,7 @@
 # ZLM Media Downloader — سياسة الخصوصية
 
-الإصدار 1.5 · تاريخ السريان 2026-12-29
-Copyright © 2026 ZLM Software
+الإصدار 1.6 · تاريخ السريان 2027-01-02
+Copyright © 2026-2027 ZLM Software
 
 توضح هذه السياسة ما يفعله تطبيق ZLM Media Downloader ("التطبيق") بالبيانات. وهي تصف ما تفعله شيفرة هذا الإصدار فعلًا، وقد رُوجعت على الشيفرة قبل الإصدار.
 
@@ -32,6 +32,9 @@ Copyright © 2026 ZLM Software
 - من يتلقى البيانات: موقع الرابط، مثل YouTube (Google) أو TikTok أو Facebook أو Instagram (Meta) أو أي موقع آخر يدعمه yt-dlp. ويرى ذلك الموقع عنوان IP الخاص بك والطلب، كما في المتصفح، وقد يطبّق تتبّعه وشروطه الخاصة.
 - متى: فقط للروابط التي تلصقها أو تفتحها بنفسك، أو روابط المواقع الأربعة المدعومة التي تنسخها ومراقبة الحافظة مفعّلة (انظر القسم 4).
 - سياسات الخصوصية: Google وYouTube https://policies.google.com/privacy · TikTok https://www.tiktok.com/legal/privacy-policy · Meta (Facebook) https://www.facebook.com/privacy/policy · Instagram https://privacycenter.instagram.com/policy · ولأي موقع آخر راجع سياسته الخاصة.
+
+**روابط صفحات ZLM Software**
+- يفتح «تواصل معي» في الإعدادات صفحة ZLM Software على YouTube أو Instagram أو TikTok أو Telegram في متصفحك الافتراضي، وفقط عند ضغط أحدها. ولا يُطلب شيء من هذه المواقع لأجلها قبل ذلك، فالتطبيق هو من يرسم العلامات.
 
 **الوكيل Proxy (اختياري)**
 إن أدخلت وكيلًا في الإعدادات، ضمن الخيارات المتقدمة، تمرّ عبره اتصالات yt-dlp وصور المعاينة وتنزيلات الصور، ويستطيع مشغّل الوكيل رؤيتها. ولا يُضبط أي وكيل افتراضيًا.
@@ -92,4 +95,4 @@ Copyright © 2026 ZLM Software
 
 لأسئلة الخصوصية: افتح بلاغًا (issue) في https://github.com/z3yim/ZLM-Media-Downloader/issues (البلاغات علنية، فلا تنشر فيها بيانات شخصية). ولمشكلات الأمان: اتبع سياسة الأمان في https://github.com/z3yim/.github/blob/main/SECURITY.md.
 
-ZLM Media Downloader · سياسة الخصوصية · الإصدار 1.5 · Copyright © 2026 ZLM Software
+ZLM Media Downloader · سياسة الخصوصية · الإصدار 1.6 · Copyright © 2026-2027 ZLM Software

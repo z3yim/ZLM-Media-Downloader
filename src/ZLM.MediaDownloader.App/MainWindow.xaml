@@ -8,9 +8,13 @@
   <!-- The window is as high as what it shows (MainWindow.Fit); the user chooses the width, so only its sides can be dragged.
        Windows draws the frame and the shadow; the app draws everything else (Views/HomeView.xaml). -->
   <WindowChrome.WindowChrome>
-    <WindowChrome CaptionHeight="38" GlassFrameThickness="-1" UseAeroCaptionButtons="False" ResizeBorderThickness="6,0" CornerRadius="0"/>
+    <WindowChrome CaptionHeight="44" GlassFrameThickness="-1" UseAeroCaptionButtons="False" ResizeBorderThickness="6,0" CornerRadius="0"/>
   </WindowChrome.WindowChrome>
+  <Grid>
   <StackPanel>
     <ContentControl x:Name="Host" Focusable="False" IsTabStop="False" SizeChanged="Fit" FlowDirection="{Binding FlowDirection, Source={x:Static l:LocSource.Instance}}"/>
   </StackPanel>
+  <!-- while a question stands over it -->
+  <Rectangle x:Name="Shade" Fill="{DynamicResource Over}" Visibility="Collapsed" WindowChrome.IsHitTestVisibleInChrome="True"/>
+  </Grid>
 </Window>

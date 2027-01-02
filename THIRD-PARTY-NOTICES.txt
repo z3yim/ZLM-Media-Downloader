@@ -34,15 +34,23 @@ Alexandria 5.100 (interface font, unmodified)
   Copyright 2022 The Alexandria Project Authors. SIL Open Font License 1.1
   (licenses\OFL-Alexandria.txt). https://github.com/Gue3bara/Alexandria
 
-Inno Setup 6.7.3 (setup and uninstall program)
+JetBrains Mono (numbers in the setup and uninstall window, unmodified)
+  Copyright 2020 The JetBrains Mono Project Authors. SIL Open Font License 1.1
+  (licenses\OFL-JetBrainsMono.txt). https://github.com/JetBrains/JetBrainsMono
+
+Simple Icons 16.42.0 (outlines of the marks on the links to ZLM Software's own pages)
+  CC0 1.0. The marks belong to their owners. https://github.com/simple-icons/simple-icons
+
+Inno Setup 7.1.1 (setup and uninstall program)
   Copyright (C) 1997-2026 Jordan Russell. All rights reserved.
   Portions Copyright (C) 2000-2026 Martijn Laan. All rights reserved.
   Inno Setup License. https://jrsoftware.org/  https://jrsoftware.org/files/is/license.txt
 
 Site names
   The app names YouTube, TikTok, Facebook and Instagram in plain text, only to say which
-  sites it works with. It does not include or show their logos: the icons next
-  to the names are original drawings by ZLM Software. The names are trademarks of their owners. ZLM Media Downloader is not affiliated with, endorsed or sponsored by them.
+  sites it works with, next to original icons by ZLM Software and not their logos. The marks of
+  YouTube, Instagram, TikTok and Telegram appear only on the links to ZLM Software's own pages
+  there. The names and marks are trademarks of their owners. ZLM Media Downloader is not affiliated with, endorsed or sponsored by them.
 
 Downloaded on first use, not included in the installer
 ------------------------------------------------------

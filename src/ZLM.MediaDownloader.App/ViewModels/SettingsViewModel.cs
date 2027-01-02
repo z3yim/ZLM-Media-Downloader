@@ -36,7 +36,7 @@ public sealed partial class SiteRow : ObservableObject
     private async Task SwitchAsync()
     {
         if (SiteSignIn.Has(Site)) SiteSignIn.SignOut(Site);
-        else if (Views.SignInDialog.Ask(Site, ownOnly: true) is not null) await Views.SignInWindow.SignInAsync(Site);
+        else if (Views.SignInDialog.Ask(Site)) await Views.SignInWindow.SignInAsync(Site);
     }
 }
 
@@ -49,7 +49,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         Load(Services.S);
         PropertyChanged += OnChanged;
-        SiteSignIn.Changed += TellNow;
         Loc.Changed += () =>
         {
             // new choice objects, so the closed combo box shows the label in the new language too
@@ -60,7 +59,6 @@ public sealed partial class SettingsViewModel : ObservableObject
             _loading = false;
             OnPropertyChanged(nameof(VersionText));
             OnPropertyChanged(nameof(LegalText));
-            TellNow();
         };
     }
 
@@ -79,7 +77,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] public partial bool Compatible { get; set; }
     [ObservableProperty] public partial string AudioFormat { get; set; } = "mp3";
     [ObservableProperty] public partial bool CleanAudio { get; set; }
-    [ObservableProperty] public partial bool ShowAdvanced { get; set; }
     [ObservableProperty] public partial bool Detect { get; set; }
     [ObservableProperty] public partial bool ToTray { get; set; }
 
@@ -96,7 +93,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         catch (Exception e) when (e is UnauthorizedAccessException or System.Security.SecurityException or IOException) { Ui.Error(Loc.F("err.startup", e.Message)); }
         TellStart();
         // switched off in Windows itself: only the user changes that, there
-        if (on && App.StartWithWindows.OffInWindows && Ui.Confirm(Loc.T("set.startup.off"))) Ui.Open("ms-settings:startupapps");
+        if (on && App.StartWithWindows.OffInWindows && Ui.Confirm(Loc.T("set.startup.off"), Loc.T("set.startup"))) Ui.Open("ms-settings:startupapps");
     }
 
     public void TellStart() => OnPropertyChanged(nameof(StartWithWindows));
@@ -116,22 +113,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public string VersionText => Loc.F("set.version", AppInfo.Version.ToString(3));
 
-    // what each line of Settings says while it is closed
-    public string GeneralNow => (Loc.IsRtl ? "العربية، " : "English, ") + Loc.T("set.theme." + ThemeMode);
-    public string NoticesNow => Loc.T(new[] { Detect, NotifyFound, NotifyDone, NotifyFailed }.Distinct().ToArray() is [var all] ? all ? "set.now.on" : "set.now.off" : "set.now.some");
-    public string SignInsNow => SignIns.Where(s => s.SignedIn).Select(s => s.Name).ToArray() is { Length: > 0 } sites ? string.Join(Loc.IsRtl ? "، " : ", ", sites) : Loc.T("signin.none");
-    public string AdvancedNow
-    {
-        get
-        {
-            var d = new AppSettings();
-            return Loc.T((Template, string.IsNullOrWhiteSpace(RateLimit), string.IsNullOrWhiteSpace(Proxy), EmbedMetadata, EmbedThumbnail, Nightly)
-                == (d.FileNameTemplate, true, true, d.EmbedMetadata, d.EmbedThumbnail, false) ? "set.now.default" : "set.now.custom");
-        }
-    }
     public string FolderName => Path.GetFileName(Path.TrimEndingDirectorySeparator(Folder)) is { Length: > 0 } n ? n : Folder;
-    public string HeightNow => Height.Label;
-    private void TellNow() { foreach (var p in new[] { nameof(GeneralNow), nameof(HeightNow), nameof(NoticesNow), nameof(SignInsNow), nameof(AdvancedNow), nameof(FolderName) }) OnPropertyChanged(p); }
 
     private static readonly LegalInfo? LegalInfo = Legal.Load(Legal.Folder);
     public string LegalText => LegalInfo is { } l ? Loc.F("legal.version", l.TermsVersion, l.EffectiveDate) : Loc.T("legal.missing");
@@ -157,9 +139,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     private void OnChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (_loading || e.PropertyName is nameof(UpdateText) or nameof(IsCheckingUpdate) or nameof(ShowAdvanced) or nameof(StartWithWindows)
-            or nameof(GeneralNow) or nameof(HeightNow) or nameof(NoticesNow) or nameof(SignInsNow) or nameof(AdvancedNow) or nameof(FolderName) or "" or null) return;
-        TellNow();
+        if (_loading || e.PropertyName is nameof(UpdateText) or nameof(IsCheckingUpdate) or nameof(StartWithWindows)
+            or nameof(FolderName) or "" or null) return;
+        OnPropertyChanged(nameof(FolderName));
         var proxy = string.IsNullOrWhiteSpace(Proxy) ? null : Proxy.Trim();
         if (proxy is not null && !Uri.TryCreate(proxy, UriKind.Absolute, out _)) return; // keep typing; saved once it is a valid address
         Services.Save(s => s with
@@ -188,14 +170,16 @@ public sealed partial class SettingsViewModel : ObservableObject
             var rel = await Services.Updates.CheckAsync(AppInfo.Version, CancellationToken.None);
             if (rel is null) { UpdateText = Loc.T("upd.latest"); return; }
             if (!Ui.Confirm(Loc.F("upd.available", rel.Tag))) return;
-            UpdateText = Loc.T("upd.downloading");
-            var file = await Services.Updates.DownloadAsync(rel, Path.Combine(Services.Paths.Temp, "updates"), null, CancellationToken.None);
+            if (Views.UpdateDialog.Download(rel) is not { } file) return;
             // closing for the update must not cancel a download or a conversion: the update waits for them
             while (Services.Queue.HasWork) { UpdateText = Loc.T("upd.waiting"); await Task.Delay(1000); }
             if (App.Exiting) return;
+#if DEBUG
+            if (Environment.GetEnvironmentVariable("ZLM_TEST_QUIET") is not null) { UpdateText = System.IO.Path.GetFileName(file); return; } // a test never runs a Setup
+#endif
             // ZLMSTATE: Setup opens the app again afterwards, next to the clock or with its window, as it is now
             var state = System.Windows.Application.Current.MainWindow is MainWindow { InTray: true } ? "tray" : "window";
-            Process.Start(new ProcessStartInfo(file) { UseShellExecute = false, ArgumentList = { "/SILENT", "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS", "/ZLMSTATE=" + state } });
+            Process.Start(new ProcessStartInfo(file) { UseShellExecute = false, ArgumentList = { "/SILENT", "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS", "/ZLMSTATE=" + state, "/ZLMLANG=" + Loc.Language } });
             ((App)System.Windows.Application.Current).ExitApp(ask: false);
         }
         catch (Exception e) when (e is HttpRequestException or InvalidDataException or IOException or TaskCanceledException)

@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Automation;
-using System.Windows.Controls;
 
 namespace ZLM.MediaDownloader.App.Views;
 
@@ -14,11 +13,15 @@ public partial class RunRow
         set
         {
             if (!value) return;
-            Row.Height = 36;
-            Stop.Width = 38;
-            Cross.Width = Cross.Height = 18;
-            Words.Margin = new Thickness(13, 0, 47, 0);
-            (Number.FontSize, Number.MinWidth, Stage.FontSize, Bytes.FontSize) = (15, 40, 12, 11);
+            Row.MinHeight = 42;
+            Row.Margin = default;
+            (Cancel.Width, Cancel.Height) = (34, 34);
+            Cross.Width = Cross.Height = 16;
+            (Number.FontSize, Number.MinWidth, Number.Margin) = (24, 58, new Thickness(0, 0, 12, 0));
+            // beside the stage there is no room for both sizes: they go before the speed and wrap
+            Top.Children.Remove(Bytes);
+            Facts.Children.Insert(0, Bytes);
+            Bytes.Margin = new Thickness(0, 0, 10, 0);
             Cancel.Focusable = false;
             AutomationProperties.SetAutomationId(Cancel, "PopupCancel");
         }

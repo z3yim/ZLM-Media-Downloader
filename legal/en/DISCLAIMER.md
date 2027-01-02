@@ -1,7 +1,7 @@
 # ZLM Media Downloader — Disclaimer
 
-Version 1.5 · Effective 2026-12-29
-Copyright © 2026 ZLM Software
+Version 1.6 · Effective 2027-01-02
+Copyright © 2026-2027 ZLM Software
 
 - **A tool, not a content service.** ZLM Media Downloader downloads what you ask for, straight from the website that publishes it to your own PC. It does not host, store, mirror or redistribute any content, and it provides no channels, playlists, accounts or subscriptions.
 - **Your responsibility.** You are responsible for how you use the app. That includes respecting copyright and other rights, each platform's terms of service, and the laws that apply where you live. Download only content you own or have permission to download. Some platforms do not allow downloading at all, even for personal use.
@@ -13,4 +13,4 @@ Copyright © 2026 ZLM Software
 - **Your legal rights.** To the maximum extent permitted by applicable law; nothing in this disclaimer limits rights that cannot be waived or excluded under applicable law, including the consumer protection laws of the United Arab Emirates, such as Federal Law No. 15 of 2020 on Consumer Protection. This disclaimer does not remove any responsibility that the law places on the developer, and it is not legal advice.
 - **Intellectual property reports.** If you believe this project infringes your rights, use the "Intellectual property report" form at https://github.com/z3yim/ZLM-Media-Downloader/issues.
 
-ZLM Media Downloader · Disclaimer · Version 1.5 · Copyright © 2026 ZLM Software
+ZLM Media Downloader · Disclaimer · Version 1.6 · Copyright © 2026-2027 ZLM Software

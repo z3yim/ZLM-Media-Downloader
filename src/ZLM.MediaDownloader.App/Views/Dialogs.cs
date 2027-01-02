@@ -1,49 +1,91 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
+using ZLM.MediaDownloader.Core;
 using ZLM.MediaDownloader.Localization;
 
 namespace ZLM.MediaDownloader.App.Views;
 
-/// <summary>Small windows built in code: they all follow the app language direction and theme brushes.</summary>
+/// <summary>The app's questions: a plate over the dimmed window with its name, its words and its keys side by side (Themes/Styles.xaml, Dialog).</summary>
 public static class DialogKit
 {
-    public static Window Make(string title, double width)
+    private const double Shadow = 28; // the transparent margin of the template
+
+    /// <param name="words">What stands between the name and the keys.</param>
+    public static Window Make(string title, IEnumerable<UIElement> words, params Button[] keys)
     {
+        var body = new StackPanel();
+        foreach (var x in words) body.Children.Add(x);
+        var head = Styled("Head", title);
+        head.SetResourceReference(TextBlock.FontSizeProperty, "FsHead");
+        head.SetResourceReference(TextBlock.LineHeightProperty, "LhHead");
+        head.Margin = new Thickness(0, 0, 0, body.Children.Count > 0 ? 6 : 0);
+        var row = new KeyRow { Margin = new Thickness(0, 16, 0, 0) };
+        foreach (var k in keys) row.Children.Add(k);
+        DockPanel.SetDock(head, Dock.Top);
+        DockPanel.SetDock(row, Dock.Bottom);
         var w = new Window
         {
-            Title = title, Width = width, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            FlowDirection = LocSource.Instance.FlowDirection, ShowInTaskbar = false, Style = (Style)Application.Current.FindResource("Dialog"),
+            Title = title, Width = 464 + 2 * Shadow, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, WindowStyle = WindowStyle.None, AllowsTransparency = true,
+            UseLayoutRounding = true, FlowDirection = LocSource.Instance.FlowDirection, ShowInTaskbar = false, Style = (Style)Application.Current.FindResource("Dialog"),
+            Content = new DockPanel { Margin = new Thickness(24), Children = { head, row, new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false, Content = body } } },
         };
-        w.SetResourceReference(Window.BackgroundProperty, "Surface");
         w.SetResourceReference(Window.ForegroundProperty, "Text");
         w.SetResourceReference(Window.FontFamilyProperty, "UiFont");
         w.SetResourceReference(Window.FontSizeProperty, "FsBody");
         if (Application.Current.MainWindow is { IsVisible: true } owner && owner != w) w.Owner = owner;
-        else w.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        w.WindowStartupLocation = w.Owner is null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner;
+        w.MaxHeight = WindowPlace.WorkArea(w.Owner ?? w).Height; // the words scroll on a small screen; the keys stay
+        w.MouseLeftButtonDown += (_, e) => { if (e.ButtonState == MouseButtonState.Pressed) w.DragMove(); };
+        w.Loaded += (_, _) => WindowPlace.MoveUpInto(w, w.ActualHeight);
         return w;
     }
 
+    /// <summary>Over the dimmed main window. True = the key that agrees was pressed.</summary>
+    public static bool Show(Window w)
+    {
+        var main = w.Owner as MainWindow;
+        main?.Dim(1);
+        try { return w.ShowDialog() == true; }
+        finally { main?.Dim(-1); }
+    }
+
+    private static TextBlock Styled(string style, string s) => new() { Text = s, Style = (Style)Application.Current.FindResource(style) };
+
     public static TextBlock Text(string s, bool muted = false)
     {
-        var t = new TextBlock { Text = s, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) };
-        t.SetResourceReference(TextBlock.LineHeightProperty, "LhBody");
-        if (muted) t.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
+        var t = muted ? Styled("MutedText", s) : new TextBlock { Text = s, TextWrapping = TextWrapping.Wrap };
+        t.Margin = new Thickness(0, 4, 0, 4);
+        if (!muted) t.SetResourceReference(TextBlock.LineHeightProperty, "LhText");
         return t;
     }
 
-    public static Button Link(string text) =>
-        new() { Content = text, Style = (Style)Application.Current.FindResource("LinkButton"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-6, 0, 0, 8) };
-
-    public static StackPanel Buttons(params Button[] buttons)
+    /// <summary>The key that agrees: it closes the dialog with true.</summary>
+    public static Button Yes(string text, string id, bool bad = false)
     {
-        var p = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) };
-        foreach (var b in buttons) { b.Margin = new Thickness(8, 0, 0, 0); b.MinWidth = 96; p.Children.Add(b); }
-        return p;
+        var b = Key(text, id, bad ? "BadButton" : "PrimaryButton");
+        b.IsDefault = !bad;
+        b.Click += (_, _) => Window.GetWindow(b)!.DialogResult = true;
+        return b;
     }
 
-    public static Button Button(string text, bool primary = false) =>
-        new() { Content = text, Style = (Style)Application.Current.FindResource(primary ? "PrimaryButton" : "Btn") };
+    /// <summary>The key that changes nothing; Esc and Alt+F4 mean the same. <paramref name="safe"/>: Enter too.</summary>
+    public static Button No(string text, string id, bool safe = false)
+    {
+        var b = Key(text, id, "Btn");
+        b.IsCancel = true;
+        b.IsDefault = safe;
+        return b;
+    }
+
+    private static Button Key(string text, string id, string style)
+    {
+        var b = new Button { Content = text, Style = (Style)Application.Current.FindResource(style), MinHeight = 42, MinWidth = 96 };
+        Look.SetCorner(b, new CornerRadius(12));
+        AutomationProperties.SetAutomationId(b, id);
+        return b;
+    }
 }
 
 /// <summary>Explicit, per-download consent before yt-dlp may read a browser's cookies. ZLM never stores them.</summary>
@@ -53,116 +95,124 @@ public static class CookiesDialog
 
     public static string? Ask()
     {
-        var w = DialogKit.Make(Loc.T("cookies.title"), 480);
-        var combo = new ComboBox { ItemsSource = Browsers, SelectedIndex = 0, Margin = new Thickness(0, 0, 0, 12) };
-        AutomationProperties(combo, "CookiesBrowser");
-        var ok = DialogKit.Button(Loc.T("cookies.allow"), primary: true);
-        var no = DialogKit.Button(Loc.T("common.cancel"));
-        string? result = null;
-        ok.Click += (_, _) => { result = (string)combo.SelectedItem; w.DialogResult = true; };
-        no.Click += (_, _) => w.DialogResult = false;
-        no.IsCancel = true;
-        w.Content = new StackPanel
+        var combo = new ComboBox { ItemsSource = Browsers.Select(b => new ViewModels.Choice<string>("", b, char.ToUpperInvariant(b[0]) + b[1..])).ToArray(), SelectedIndex = 0, Style = (Style)Application.Current.FindResource("Select"), MinWidth = 170 };
+        AutomationProperties.SetAutomationId(combo, "CookiesBrowser");
+        AutomationProperties.SetName(combo, Loc.T("cookies.browser"));
+        DockPanel.SetDock(combo, Dock.Right);
+        var name = DialogKit.Text(Loc.T("cookies.browser"));
+        name.VerticalAlignment = VerticalAlignment.Center;
+        var w = DialogKit.Make(Loc.T("cookies.title"),
+            [DialogKit.Text(Loc.T("cookies.body")), new DockPanel { MinHeight = 44, Children = { combo, name } }, DialogKit.Text(Loc.T("cookies.note"), true)],
+            DialogKit.Yes(Loc.T("cookies.allow"), "CookiesAllow"), DialogKit.No(Loc.T("common.cancel"), "CookiesCancel"));
+        return DialogKit.Show(w) ? ((ViewModels.Choice<string>)combo.SelectedItem).Value : null;
+    }
+}
+
+/// <summary>The app's own update on its way: how far it is, and the way out of it.</summary>
+public static class UpdateDialog
+{
+    /// <summary>The checked installer; null = the user cancelled, or gave up after a failure.</summary>
+    public static string? Download(Core.AppRelease rel)
+    {
+        while (true)
         {
-            Margin = new Thickness(16, 14, 16, 16),
-            Children = { DialogKit.Text(Loc.T("cookies.body")), DialogKit.Text(Loc.T("cookies.note"), true), combo, DialogKit.Buttons(no, ok) },
-        };
-        return w.ShowDialog() == true ? result : null;
+            var (file, error) = Run(rel);
+            if (error is null) return file;
+            FileLog.Error("Update not downloaded", error);
+            if (!DialogKit.Show(DialogKit.Make(Loc.F("upd.failed", error.Message), [], DialogKit.Yes(Loc.T("ui.retry"), "UpdateRetry"), DialogKit.No(Loc.T("ui.close"), "UpdateClose")))) return null;
+        }
     }
 
-    private static void AutomationProperties(FrameworkElement e, string id) => System.Windows.Automation.AutomationProperties.SetAutomationId(e, id);
+    private static (string? File, Exception? Error) Run(Core.AppRelease rel)
+    {
+        using var stop = new CancellationTokenSource();
+        var bar = new ProgressBar { Maximum = 1, Height = 8, Margin = new Thickness(0, 10, 0, 8), Style = (Style)Application.Current.FindResource("Bar") };
+        var figure = DialogKit.Text(" ", true);
+        var w = DialogKit.Make(Loc.T("upd.downloading"), [bar, figure], DialogKit.No(Loc.T("common.cancel"), "UpdateCancel"));
+        string? file = null;
+        Exception? error = null;
+        w.Loaded += async (_, _) =>
+        {
+            try
+            {
+                file = await Services.Updates.DownloadAsync(rel, Path.Combine(Services.Paths.Temp, "updates"),
+                    new Progress<double>(p => { bar.Value = p; figure.Text = Loc.F("ui.of", Fmt.Size((long)(p * rel.Size)), Fmt.Size(rel.Size)); }), stop.Token);
+            }
+            catch (OperationCanceledException) when (stop.IsCancellationRequested) { return; }
+            catch (Exception e) when (e is System.Net.Http.HttpRequestException or InvalidDataException or IOException or OperationCanceledException or UnauthorizedAccessException) { error = e; }
+            w.Close();
+        };
+        DialogKit.Show(w);
+        stop.Cancel();
+        return (file, error);
+    }
 }
 
 /// <summary>ZLM-LEGAL-1: the first-run consent and an offline viewer for the files in legal\ next to the app.</summary>
 public static class LegalDialogs
 {
-    private static readonly Dictionary<string, string> Keys = new()
-    {
-        ["TERMS_OF_USE"] = "legal.terms", ["PRIVACY_POLICY"] = "legal.privacy", ["DISCLAIMER"] = "legal.disclaimer", ["THIRD_PARTY_LICENSES"] = "legal.licenses",
-        ["CREDITS"] = "legal.credits",
-    };
+    public static readonly (string Doc, string Key)[] Docs =
+        [("TERMS_OF_USE", "legal.terms"), ("PRIVACY_POLICY", "legal.privacy"), ("DISCLAIMER", "legal.disclaimer"), ("THIRD_PARTY_LICENSES", "legal.licenses"), ("CREDITS", "legal.credits")];
 
     /// <summary>true = accepted. Declining, Esc and closing the window all mean "I do not agree".</summary>
     public static bool AskConsent(Core.LegalInfo info, bool detects)
     {
-        var w = DialogKit.Make(Core.AppInfo.Name, 520);
+        var links = new WrapPanel { Margin = new Thickness(0, 6, -8, -2) };
+        List<UIElement> words = [DialogKit.Text(Loc.T("consent.body")), links, DialogKit.Text(Loc.F("consent.note", info.TermsVersion, info.EffectiveDate), true)];
+        if (detects) words.Insert(1, DialogKit.Text(Loc.T("consent.clipboard"))); // not after an update where it is still off: that is asked by itself
+        var yes = DialogKit.Yes(Loc.T("consent.accept"), "ConsentAccept");
+        yes.IsDefault = false; // agreeing is a click or the space bar, never a stray Enter
+        var w = DialogKit.Make(Loc.T("consent.title"), words, yes, DialogKit.No(Loc.T("consent.decline"), "ConsentDecline"));
+        w.Title = Core.AppInfo.Name;
         w.ShowInTaskbar = true; // the first window of the app: it must be findable
-        var yes = DialogKit.Button(Loc.T("consent.accept"), primary: true);
-        var no = DialogKit.Button(Loc.T("consent.decline"));
-        yes.Click += (_, _) => w.DialogResult = true;
-        no.Click += (_, _) => w.DialogResult = false;
-        no.IsCancel = true;
-        System.Windows.Automation.AutomationProperties.SetAutomationId(yes, "ConsentAccept");
-        System.Windows.Automation.AutomationProperties.SetAutomationId(no, "ConsentDecline");
-        var title = DialogKit.Text(Loc.T("consent.title"));
-        title.SetResourceReference(TextBlock.FontSizeProperty, "FsTitle"); title.FontWeight = FontWeights.Bold;
-        w.Content = new StackPanel
+        foreach (var (doc, key) in Docs.Take(3)) // the documents to accept
         {
-            Margin = new Thickness(16, 14, 16, 16),
-            Children = { title, DialogKit.Text(Loc.T("consent.body")), Links(w), DialogKit.Text(Loc.F("consent.note", info.TermsVersion, info.EffectiveDate), true), DialogKit.Buttons(no, yes) },
-        };
-        if (detects) ((StackPanel)w.Content).Children.Insert(2, DialogKit.Text(Loc.T("consent.clipboard"))); // not after an update where it is still off: that is asked by itself
-        return w.ShowDialog() == true;
+            var b = new Button { Content = Loc.T(key), Style = (Style)Application.Current.FindResource("Btn"), Margin = new Thickness(0, 0, 8, 8) };
+            AutomationProperties.SetAutomationId(b, "Legal_" + doc);
+            b.Click += (_, _) => Show(doc, w);
+            links.Children.Add(b);
+        }
+        return DialogKit.Show(w);
     }
 
-    /// <summary>Asked once after an update: may the app look at what is copied? No answer is preselected; Esc and closing mean no.</summary>
+    /// <summary>Asked once after an update: may the app look at what is copied? Esc and closing mean no.</summary>
     public static bool AskDetect(Window owner)
     {
-        var w = DialogKit.Make(Core.AppInfo.Name, 520);
+        var yes = DialogKit.Yes(Loc.T("ask.detect.yes"), "DetectYes");
+        yes.IsDefault = false; // no answer is preselected
+        var w = DialogKit.Make(Loc.T("ask.detect.title"), [DialogKit.Text(Loc.T("ask.detect.body")), DialogKit.Text(Loc.T("ask.detect.privacy")), DialogKit.Text(Loc.T("ask.detect.note"), true)], yes, DialogKit.No(Loc.T("ask.detect.no"), "DetectNo"));
         w.Owner = owner;
-        var yes = DialogKit.Button(Loc.T("ask.detect.yes"), primary: true);
-        var no = DialogKit.Button(Loc.T("ask.detect.no"));
-        yes.Click += (_, _) => w.DialogResult = true;
-        no.IsCancel = true;
-        System.Windows.Automation.AutomationProperties.SetAutomationId(yes, "DetectYes");
-        System.Windows.Automation.AutomationProperties.SetAutomationId(no, "DetectNo");
-        var title = DialogKit.Text(Loc.T("ask.detect.title"));
-        title.SetResourceReference(TextBlock.FontSizeProperty, "FsTitle"); title.FontWeight = FontWeights.Bold;
-        w.Content = new StackPanel
-        {
-            Margin = new Thickness(16, 14, 16, 16),
-            Children = { title, DialogKit.Text(Loc.T("ask.detect.body")), DialogKit.Text(Loc.T("ask.detect.privacy")), DialogKit.Text(Loc.T("ask.detect.note"), true), DialogKit.Buttons(no, yes) },
-        };
-        return w.ShowDialog() == true;
-    }
-
-    /// <summary>The documents to accept as link buttons (consent dialog and Settings use the same names); Credits is informational, so only Settings lists it.</summary>
-    private static WrapPanel Links(Window owner)
-    {
-        var p = new WrapPanel { Margin = new Thickness(-6, 0, 0, 12) };
-        foreach (var (doc, key) in Keys.Where(k => k.Key != "CREDITS"))
-        {
-            var b = new Button { Content = Loc.T(key), Style = (Style)Application.Current.FindResource("LinkButton"), Margin = new Thickness(0, 0, 8, 4) };
-            System.Windows.Automation.AutomationProperties.SetAutomationId(b, "Legal_" + doc);
-            b.Click += (_, _) => Show(doc, owner);
-            p.Children.Add(b);
-        }
-        return p;
+        return DialogKit.Show(w);
     }
 
     public static void Show(string doc, Window? owner = null)
     {
-        var w = DialogKit.Make(Loc.T(Keys[doc]), 720);
-        if (owner is not null) w.Owner = owner;
-        w.SizeToContent = SizeToContent.Manual;
-        w.Height = Math.Min(680, SystemParameters.WorkArea.Height - 40);
-        w.ResizeMode = ResizeMode.CanResize;
-        w.MinWidth = 360; w.MinHeight = 300;
-        var close = DialogKit.Button(Loc.T("ui.close"), primary: true);
-        close.IsCancel = close.IsDefault = true;
-        close.Click += (_, _) => w.Close();
-        System.Windows.Automation.AutomationProperties.SetAutomationId(close, "LegalClose");
-        var buttons = DialogKit.Buttons(close);
-        buttons.Margin = new Thickness(16, 8, 16, 14);
-        DockPanel.SetDock(buttons, Dock.Bottom);
-        var file = Core.Legal.DocumentPath(Core.Legal.Folder, Loc.Language, doc);
-        string text;
-        try { text = File.ReadAllText(file); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { text = Loc.T("legal.missing"); }
-        var body = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Padding = new Thickness(18, 14, 18, 0), Content = Render(text), Focusable = true };
-        System.Windows.Automation.AutomationProperties.SetAutomationId(body, "LegalText");
-        w.Content = new DockPanel { Children = { buttons, body } };
-        w.ShowDialog();
+        var tabs = new WrapPanel { Margin = new Thickness(0, 2, 0, 8) };
+        var paper = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(14, 12, 14, 4), Focusable = true, Height = 300 };
+        AutomationProperties.SetAutomationId(paper, "LegalText");
+        var well = new Border { CornerRadius = new CornerRadius(10), Child = paper };
+        well.SetResourceReference(Border.BackgroundProperty, "Well");
+        var ok = DialogKit.No(Loc.T("common.ok"), "LegalClose", safe: true);
+        ok.Style = (Style)Application.Current.FindResource("PrimaryButton");
+        var w = DialogKit.Make(Loc.T(Docs.First(d => d.Doc == doc).Key), [tabs, well], ok);
+        if (owner is not null) { w.Owner = owner; w.WindowStartupLocation = WindowStartupLocation.CenterOwner; }
+        foreach (var (d, key) in Docs)
+        {
+            var t = new RadioButton { Content = Loc.T(key), Style = (Style)Application.Current.FindResource("Tab") };
+            AutomationProperties.SetAutomationId(t, "Tab_" + d);
+            t.Checked += (_, _) => { Head(w).Text = w.Title = Loc.T(key); paper.Content = Render(Read(d)); paper.ScrollToTop(); };
+            tabs.Children.Add(t);
+            if (d == doc) t.IsChecked = true;
+        }
+        DialogKit.Show(w);
+    }
+
+    private static TextBlock Head(Window w) => (TextBlock)((DockPanel)w.Content).Children[0];
+
+    private static string Read(string doc)
+    {
+        try { return File.ReadAllText(Core.Legal.DocumentPath(Core.Legal.Folder, Loc.Language, doc)); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return Loc.T("legal.missing"); }
     }
 
     /// <summary>
@@ -183,7 +233,7 @@ public static class LegalDialogs
             var t = new TextBlock
             {
                 TextWrapping = TextWrapping.Wrap,
-                FontSize = level switch { 1 => 20, 2 => 16, _ => 14 } + (Loc.IsRtl ? 1 : 0),
+                FontSize = level switch { 1 => 16, 2 => 14.5, _ => 13.5 } + (Loc.IsRtl ? 0.5 : 0), LineHeight = level == 1 ? 26 : 23.5,
                 FontWeight = level > 0 ? FontWeights.Bold : FontWeights.Normal,
                 Margin = level switch { 1 => new Thickness(0, 0, 0, 8), 2 => new Thickness(0, 14, 0, 6), 3 => new Thickness(0, 10, 0, 4), _ => bullet ? new Thickness(14, 0, 0, 6) : new Thickness(0, 0, 0, 8) },
             };

@@ -1,6 +1,6 @@
 # الشكر والتقدير — ZLM Media Downloader
 
-ZLM Media Downloader · إصدار الشروط 1.5 · Copyright © 2026 ZLM Software
+ZLM Media Downloader · إصدار الشروط 1.6 · Copyright © 2026 ZLM Software
 
 ZLM Media Downloader مجاني: بلا سعر، وبلا إعلانات، وبلا اشتراكات، وبلا ميزات مدفوعة.
 
@@ -65,10 +65,10 @@ ZLM Media Downloader مجاني: بلا سعر، وبلا إعلانات، وب�
 - المشروع: ‎<https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4370.26>‎
 - في هذا التطبيق: مضمَّن في المثبِّت
 
-### Inno Setup setup and uninstall runtime (inside ZLM-Media-Downloader-<ver>-setup.exe) 6.7.3 (Inno Setup 6 on the build PC, 2026-12-15)‎
+### Inno Setup setup and uninstall runtime (inside ZLM-Media-Downloader-<ver>-setup.exe) 7.1.1 (Inno Setup 7 x64 on the build PC, 2027-01-02)‎
 - المؤلفون: Jordan Russell and Martijn Laan‎
 - حقوق الملكية: Copyright (C) 1997-2026 Jordan Russell. All rights reserved. Portions Copyright (C) 2000-2026 Martijn Laan. All rights reserved.‎
-- الترخيص: Inno Setup License‎ — ‎<https://github.com/jrsoftware/issrc/blob/is-6_7_3/license.txt>‎
+- الترخيص: Inno Setup License‎ — ‎<https://jrsoftware.org/files/is/license.txt>‎
 - المشروع: ‎<https://jrsoftware.org/files/is/license.txt>‎
 - في هذا التطبيق: مضمَّن في المثبِّت
 
@@ -88,8 +88,21 @@ ZLM Media Downloader مجاني: بلا سعر، وبلا إعلانات، وب�
 - المشروع: ‎<https://github.com/google/fonts>‎
 - في هذا التطبيق: مضمَّن في المثبِّت
 
-### Platform logos of YouTube, TikTok, Facebook and Instagram (removed 2026-12-15; the app shows the site names with ZLM Software's own icons) none shipped‎
+### Platform logos of YouTube, TikTok, Facebook and Instagram (removed 2026-12-15; the supported sites are named with ZLM Software's own icons) none shipped‎
 - المؤلفون: Their trademark owners: YouTube (Google), TikTok, Meta (Facebook, Instagram)‎
 - الترخيص: Trademarks of their owners; their brand guidelines do not grant this app a licence to show the logos‎ — ‎<https://developers.google.com/youtube/terms/branding-guidelines>‎
 - المشروع: ‎<https://developers.google.com/youtube/terms/branding-guidelines>‎
 - في هذا التطبيق: لا توزّعه ZLM Software
+
+### JetBrains Mono (numbers in the setup and uninstall window, variable TTF) as in the ZLM setup system 1.2.0‎
+- المؤلفون: The JetBrains Mono Project Authors‎
+- حقوق الملكية: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)‎
+- الترخيص: OFL-1.1‎ — ‎<https://openfontlicense.org/open-font-license-official-text/>‎
+- المشروع: ‎<https://github.com/JetBrains/JetBrainsMono>‎
+- في هذا التطبيق: مضمَّن في المثبِّت
+
+### Simple Icons outlines of YouTube, Instagram, TikTok and Telegram on the links to ZLM Software's own pages 16.42.0‎
+- المؤلفون: Simple Icons contributors‎
+- الترخيص: CC0-1.0‎ — ‎<https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md>‎
+- المشروع: ‎<https://github.com/simple-icons/simple-icons>‎
+- في هذا التطبيق: مضمَّن في المثبِّت

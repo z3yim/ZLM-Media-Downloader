@@ -16,31 +16,29 @@ public static class Theme
     private static ResourceDictionary? _tokens;
     private const string FluentPack = "pack://application:,,,/PresentationFramework.Fluent;component/Themes/";
 
-    // One petrol hue and its neutrals; coral only for a failure. Petrol is on the main key, the progress and the accents, in both looks.
-    // "a|b" runs from a, at the top, to b. The glass is painted: light that falls on a petrol ground, and panels that let it through.
-    // Nothing behind the window is read or blurred, so it costs nothing while it stands still.
+    // The stage (design «المسرح»): the window has no colour of its own. The picture's light fills the room (Shell/Room.cs), and everything on it is
+    // white or ink. "a|b" runs from a, at the top, to b. Nothing behind the window is read or blurred, so it costs nothing while it stands still.
     private static readonly (string Key, string Light, string Dark)[] Colours =
     [
-        ("GroundLight", "#EEF5F6|#DCE8EA", "#1A272C|#0A1114"), ("GlowA", "#387CCBD3", "#2E3A9AA6"), ("GlowB", "#2E4FB3BD", "#331F7A86"),
-        ("Glass", "#CCFFFFFF|#8FFFFFFF", "#15DCF3F5|#0BDCF3F5"), ("Rim", "#FFFFFFFF|#2E1D5660", "#57E6FBFC|#17E6FBFC"),
-        ("Surface", "#F7FBFB", "#142024"), ("Text", "#0D2327", "#EDF4F4"), ("Muted", "#415558", "#B6C5C8"), ("BorderBrush", "#24123C44", "#21D8F0F2"),
-        ("Head", "#EEF5F6", "#1A272C"), ("OnHead", "#0D2327", "#EDF4F4"), ("OnHeadMuted", "#415558", "#B6C5C8"), ("HeadHover", "#1A0C4049", "#1FFFFFFF"), ("Slot", "#E6FFFFFF|#BFFFFFFF", "#1ADCF3F5|#10DCF3F5"), ("Lip", "#64797D", "#889DA1"),
-        ("Key", "#177A84|#0E535D", "#1A7F89|#0F5862"), ("KeyHover", "#197F8A|#136873", "#1B818B|#166F79"), ("KeyRim", "#80FFFFFF|#1AFFFFFF", "#8CC9F8FB|#26C9F8FB"), ("KeyBase", "#0C4049", "#0E434C"), ("OnKey", "#FFFFFF", "#FFFFFF"), ("Fill", "#177A84", "#1A7F89"),
-        ("Quiet", "#120C4049|#1C0C4049", "#1CDCF3F5|#12DCF3F5"), ("QuietHover", "#200C4049|#2B0C4049", "#2EDCF3F5|#1FDCF3F5"), ("QuietRim", "#B3FFFFFF|#2E0C4049", "#4DE6FBFC|#14E6FBFC"), ("Off", "#7C9195", "#6E8286"),
-        ("Accent", "#146E78", "#6ED0D9"), ("Danger", "#A5331E", "#FFAA94"),
-        ("Scrim", "#A8081417", "#A8081417"), // under white signs on a picture
+        ("Surface", "#ECEEF2", "#0B0C10"), ("Menu", "#FFFFFF", "#23242D"), ("Plate", "#FAFBFD", "#1E1F27"), ("BorderBrush", "#2E141822", "#21FFFFFF"),
+        ("Text", "#15171D", "#F4F4F7"), ("Muted", "#4C515D", "#B6B8C3"), ("HeadMuted", "#3F4653", "#DADBE3"),
+        ("Hover", "#14141822", "#1AFFFFFF"), ("Press", "#24141822", "#0DFFFFFF"), ("Focus", "#15171D", "#FFFFFF"),
+        ("Key", "#1D2029", "#ECEBF4"), ("KeyHover", "#2C303D", "#FFFFFF"), ("KeyPress", "#12141A", "#D6D5E0"), ("OnKey", "#FFFFFF", "#15151C"),
+        ("Quiet", "#B8FFFFFF", "#1AFFFFFF"), ("QuietHover", "#F2FFFFFF", "#29FFFFFF"), ("QuietPress", "#80FFFFFF", "#12FFFFFF"), ("QuietRim", "#1F141822", "#33FFFFFF|#0FFFFFFF"),
+        ("Well", "#1A141822", "#57000000"), ("WellRim", "#29141822|#0A141822", "#6B000000|#14FFFFFF"), ("SegOn", "#FFFFFF", "#EBFFFFFF"), ("OnSeg", "#15171D", "#15151C"),
+        ("Knob", "#FFFFFF", "#C9CAD4"), ("KnobOn", "#FFFFFF", "#15151C"),
+        ("Accent", "#1D2029", "#ECEBF4"), ("Ok", "#07593A", "#8FE3B4"), ("Bad", "#C02A37", "#CA3843"), ("Danger", "#A3202C", "#FF9A9A"),
+        ("Unlit", "#29141822", "#6B000000"), ("Scrim", "#B30A0B10", "#B30A0B10"), ("ScrimHover", "#DB0A0B10", "#DB0A0B10"), ("Over", "#99050609", "#99050609"),
     ];
-    // the keys WPF Fluent's stock lists, tooltips and menus read, which would otherwise be Windows' neutral grays
+    // the keys WPF Fluent's stock controls read, which would otherwise be Windows' neutral grays
     private static readonly (string Key, string From)[] Stock =
     [
-        ("ComboBoxDropDownBackground", "Surface"), ("ComboBoxDropDownBorderBrush", "BorderBrush"), ("ComboBoxDropDownForeground", "Text"),
-        ("ComboBoxItemForeground", "Text"), ("ComboBoxItemForegroundSelected", "Text"), ("ComboBoxItemBackgroundSelected", "Quiet"),
-        ("ComboBoxBackgroundPointerOver", "QuietHover"), ("ComboBoxBackgroundPressed", "QuietHover"), ("ComboBoxForegroundPointerOver", "Text"), ("ComboBoxForegroundPressed", "Text"),
-        ("ToolTipBackground", "Surface"), ("ToolTipBackgroundBrush", "Surface"), ("ToolTipForeground", "Text"), ("ToolTipForegroundBrush", "Text"), ("ToolTipBorderBrush", "BorderBrush"),
-        ("ContextMenuBackground", "Surface"), ("ContextMenuForeground", "Text"), ("ContextMenuBorderBrush", "BorderBrush"),
+        ("ToolTipBackground", "Menu"), ("ToolTipBackgroundBrush", "Menu"), ("ToolTipForeground", "Text"), ("ToolTipForegroundBrush", "Text"), ("ToolTipBorderBrush", "BorderBrush"),
+        ("ContextMenuBackground", "Menu"), ("ContextMenuForeground", "Text"), ("ContextMenuBorderBrush", "BorderBrush"),
     ];
-    // ZLM-SHARED-1 §1.3; Arabic letters are drawn 1 px larger. Latin-only values (numbers, names) keep their fixed sizes in the XAML.
-    private static readonly (string Key, double Size)[] Sizes = [("FsCaption", 12), ("FsSmall", 13), ("FsBody", 14), ("FsTitle", 18), ("FsDisplay", 23), ("LhSmall", 20), ("LhBody", 22)];
+    // ZLM-SHARED-1 §1.3: Arabic letters are drawn a little larger. Latin-only values (numbers, names) keep their fixed sizes in the XAML.
+    private static readonly (string Key, double En, double Ar)[] Sizes = [("FsBody", 13.5, 14), ("FsNote", 12.5, 13), ("FsTag", 12, 12.5), ("FsKey", 12.5, 13.5), ("FsTitle", 18, 19), ("FsHead", 17.5, 18.5),
+        ("LhBody", 20.5, 21), ("LhText", 23.5, 24.5), ("LhNote", 20, 21), ("LhTitle", 26, 27.5), ("LhHead", 25.5, 27)];
 
     /// <param name="settings">Only for the first-run consent, which runs before <see cref="Services.Init"/>.</param>
     public static void Apply(Core.AppSettings? settings = null)
@@ -49,15 +47,29 @@ public static class Theme
         var r = new ResourceDictionary();
         foreach (var (key, light, dark) in Colours)
             r[key] = (IsDark ? dark : light).Split('|') is [var top, var foot] ? Gradient(new Point(0, 1), (C(top), 0), (C(foot), 1)) : Frozen(C(IsDark ? dark : light));
-        r["LightAbove"] = Glow((SolidColorBrush)r["GlowA"], new Point(0.88, 0), 0.75, 0.6);
-        r["LightBelow"] = Glow((SolidColorBrush)r["GlowB"], new Point(0.06, 1), 0.8, 0.7);
-        Color accent = ((SolidColorBrush)r["Accent"]).Color, none = accent with { A = 0 };
-        r["ScanLight"] = Gradient(new Point(1, 0), (none, 0), (accent, 0.5), (none, 1));
-        // the small tags on the keys: a colour of their own, because text under an opacity is drawn without ClearType
-        foreach (var on in new[] { "Text", "OnKey" }) r[on + "Soft"] = Frozen(((SolidColorBrush)r[on]).Color with { A = 0xCC });
+        // the light that lies over the picture's own, so that words stay readable on any picture
+        r["Veil"] = IsDark ? Gradient(new Point(0, 1), (C("#6B090A0E"), 0), (C("#94090A0E"), 0.55), (C("#CC090A0E"), 1))
+            : Gradient(new Point(0, 1), (C("#BDF0F2F6"), 0), (C("#B3F0F2F6"), 0.3), (C("#C2F0F2F6"), 0.55), (C("#E6F2F4F8"), 1));
+        // without a picture: the four colours of the app's icon, from under the floor
+        r["OwnGround"] = Frozen(C(IsDark ? "#101220" : "#EEF0F6"));
+        r["OwnBlue"] = Glow(C(IsDark ? "#D9485CE8" : "#995F7CFF"), new Point(0.5, 1.12), 0.9 * 0.72, 1.1 * 0.72);
+        r["OwnTeal"] = Glow(C(IsDark ? "#D90FA492" : "#B33BD9BC"), new Point(0.84, 1.08), 0.44, 0.62);
+        r["OwnAmber"] = Glow(C(IsDark ? "#CCF78F1E" : "#BFFFC04F"), new Point(0.16, 1.08), 0.44, 0.62);
+        r["OwnCoral"] = Glow(C(IsDark ? "#D9F0405F" : "#B3FF7D72"), new Point(0.5, 1.06), 0.46, 0.52);
+        r["OwnVeil"] = IsDark ? Gradient(new Point(0, 1), (C("#99090A0E"), 0), (C("#57090A0E"), 0.7), (C("#1F090A0E"), 1)) : Gradient(new Point(0, 1), (C("#80FFFFFF"), 0), (C("#26FFFFFF"), 1));
+        Color sheet = C(IsDark ? "#B80E0F16" : "#C7F6F7FA");
+        var paper = new LinearGradientBrush(sheet with { A = 0 }, sheet, default, new Point(0, 40)) { MappingMode = BrushMappingMode.Absolute };
+        paper.Freeze();
+        r["Sheet"] = paper;
+        var lit = ((SolidColorBrush)r["Key"]).Color;
+        r["RunLight"] = Gradient(new Point(1, 0), (lit with { A = 0 }, 0.25), (lit, 0.5), (lit with { A = 0 }, 0.75));
+        r["ShadowOpacity"] = IsDark ? 1.0 : 0.5;
+        r["IsDark"] = IsDark;
+        // a colour of its own, because text under an opacity is drawn without ClearType
+        r["OnKeySoft"] = Frozen(((SolidColorBrush)r["OnKey"]).Color with { A = 0xC7 });
         foreach (var (key, from) in Stock) r[key] = r[from];
-        foreach (var (key, size) in Sizes) r[key] = size + (Localization.Loc.IsRtl ? 1 : 0);
-        ApplyAccent(r, ((SolidColorBrush)r["Accent"]).Color, IsDark ? C("#05191C") : Colors.White);
+        foreach (var (key, en, ar) in Sizes) r[key] = Localization.Loc.IsRtl ? ar : en;
+        ApplyAccent(r, ((SolidColorBrush)r["Accent"]).Color, ((SolidColorBrush)r["OnKey"]).Color);
         var dicts = Application.Current.Resources.MergedDictionaries;
         var at = _tokens is null ? -1 : dicts.IndexOf(_tokens);
         if (at >= 0) dicts[at] = r; else dicts.Insert(1, r);
@@ -77,9 +89,9 @@ public static class Theme
         b.Freeze();
         return b;
     }
-    private static RadialGradientBrush Glow(SolidColorBrush light, Point at, double width, double height)
+    private static RadialGradientBrush Glow(Color light, Point at, double width, double height)
     {
-        var b = new RadialGradientBrush(light.Color, light.Color with { A = 0 }) { Center = at, GradientOrigin = at, RadiusX = width, RadiusY = height };
+        var b = new RadialGradientBrush(light, light with { A = 0 }) { Center = at, GradientOrigin = at, RadiusX = width, RadiusY = height };
         b.Freeze();
         return b;
     }
@@ -126,7 +138,7 @@ public static class Theme
         var dark = IsDark ? 1 : 0;
         _ = DwmSetWindowAttribute(h, 20, ref dark, sizeof(int));
         if (System.Windows.Shell.WindowChrome.GetWindowChrome(w) is not null) return; // the main window draws its own
-        int head = Bgr("Head"), text = Bgr("OnHead");
+        int head = Bgr("Surface"), text = Bgr("Text");
         _ = DwmSetWindowAttribute(h, 35, ref head, sizeof(int));
         _ = DwmSetWindowAttribute(h, 36, ref text, sizeof(int));
 

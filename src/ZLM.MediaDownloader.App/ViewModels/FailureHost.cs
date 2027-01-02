@@ -31,23 +31,34 @@ public abstract partial class FailureHost : ObservableObject
     public bool SignInOptional => Failure is { Code: ErrorCode.BotCheck };
     public string? FailTitle => Failure is not { } f ? null : f.Code == ErrorCode.Cancelled ? Loc.T("ui.cancelled")
         : f.Code == ErrorCode.BotCheck ? Loc.F("fail.BotCheck", Platform.ById(Site).Name) : Loc.T("fail." + f.Stage);
-    public string? FailText => Failure is { } f ? PartOfSet ?? TextOf(f) : null;
+    public string? FailText => Failure is { } f ? PartOfSet ?? WordsOf(f) : null;
+    /// <summary>The engine's own words, only where ours cannot name the cause.</summary>
+    public string? FailRaw => Failure is { } f && PartOfSet is null ? RawOf(f) : null;
+    public string? SignInText => CanSignIn ? Loc.F("ui.signin", Platform.ById(Site).Name) + (SignInOptional ? $" ({Loc.T("ui.optional")})" : "") : null;
+    /// <summary>The key that is lit: the first that helps.</summary>
+    public string MainHelp => MustSignIn ? "SignIn" : CanRetry ? "Retry" : CanRepair ? "Repair" : "Page";
+    /// <summary>Trying again comes second where the site shows nothing without a sign-in.</summary>
+    public bool MustSignIn => CanSignIn && !SignInOptional;
+    public bool RetryFirst => CanRetry && !MustSignIn;
+    public bool RetryLast => CanRetry && MustSignIn;
+    /// <summary>The folder is the cause, and it is chosen in the settings.</summary>
+    public bool CanChooseFolder => Failure is { Code: ErrorCode.SaveDenied or ErrorCode.DiskFull };
 
-    public static string TextOf(Failure f)
-    {
-        if (f.Code == ErrorCode.Cancelled) return Loc.T("fail.cancelled");
-        var text = Loc.T(f is { Stage: FailStage.Thumbnail, Code: ErrorCode.Unavailable } ? "err.nopicture" : "err." + (f.Code == ErrorCode.None ? ErrorCode.Unknown : f.Code));
-        // the engine's own words help only where ours cannot name the cause
-        return f.Detail is { Length: > 0 } d && f.Code is ErrorCode.Unknown or ErrorCode.EngineBroken or ErrorCode.ProcessingFailed or ErrorCode.SaveDenied
-            ? text + "\n\u202A" + (d.Length > 220 ? d[..220] + "…" : d) + "\u202C" : text; // its own direction, also in Arabic
-    }
+    private static string WordsOf(Failure f) => f.Code == ErrorCode.Cancelled ? Loc.T("fail.cancelled")
+        : Loc.T(f is { Stage: FailStage.Thumbnail, Code: ErrorCode.Unavailable } ? "err.nopicture" : "err." + (f.Code == ErrorCode.None ? ErrorCode.Unknown : f.Code));
+
+    private static string? RawOf(Failure f) =>
+        f is { Detail: { Length: > 0 } d, Code: ErrorCode.Unknown or ErrorCode.EngineBroken or ErrorCode.ProcessingFailed or ErrorCode.SaveDenied } ? d.Length > 220 ? d[..220] + "…" : d : null;
+
+    /// <summary>Both in one text.</summary>
+    protected static string TextOf(Failure f) => RawOf(f) is { } raw ? WordsOf(f) + "\n\u202A" + raw + "\u202C" : WordsOf(f); // its own direction, also in Arabic
 
     partial void OnFailureChanged(Failure? value) => Reword();
 
     /// <summary>After a new failure or a language change.</summary>
     protected void Reword()
     {
-        foreach (var p in new[] { nameof(CanRetry), nameof(CanSignIn), nameof(CanRepair), nameof(CanOpenPage), nameof(SignInOptional), nameof(FailTitle), nameof(FailText) }) OnPropertyChanged(p);
+        OnPropertyChanged("");
     }
 
     [RelayCommand] private Task RetryAsync() => CanRetry ? AgainAsync(null) : Task.CompletedTask;
@@ -57,11 +68,7 @@ public abstract partial class FailureHost : ObservableObject
     {
         if (!CanSignIn) return;
         var site = Site;
-        switch (Views.SignInDialog.Ask(site))
-        {
-            case "": if (await Views.SignInWindow.SignInAsync(site)) await AgainAsync(null); break;
-            case { } browser: await AgainAsync(browser); break; // this link only
-        }
+        if (Views.SignInDialog.Ask(site) && await Views.SignInWindow.SignInAsync(site)) await AgainAsync(null);
     }
 
     [RelayCommand]
@@ -70,6 +77,12 @@ public abstract partial class FailureHost : ObservableObject
         await EngineCare.Current.RepairCommand.ExecuteAsync(null);
         if (EngineCare.Ready && CanRepair) await AgainAsync(null);
     }
+
+    /// <summary>A browser's own sign-in, for this link only.</summary>
+    [RelayCommand] private Task BrowserAsync() => CanSignIn && Views.CookiesDialog.Ask() is { } browser ? AgainAsync(browser) : Task.CompletedTask;
+
+    [RelayCommand] private void ChooseFolder() => (System.Windows.Application.Current.MainWindow as MainWindow)?.OpenSettings("downloads");
+    [RelayCommand] private void CopyRaw() { if (FailRaw is { } raw) Ui.Copy(raw); }
 
     [RelayCommand] private void OpenPage() { if (FailedUrl is { } u) Ui.Open(YtDlpArguments.RequireHttpUrl(u).AbsoluteUri); }
 }

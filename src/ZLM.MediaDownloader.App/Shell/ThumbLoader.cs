@@ -22,11 +22,16 @@ public static class ThumbLoader
     public static string? GetUrl(DependencyObject o) => (string?)o.GetValue(UrlProperty);
     public static void SetUrl(DependencyObject o, string? v) => o.SetValue(UrlProperty, v);
 
+    /// <summary>The picture is on its way.</summary>
+    public static readonly DependencyProperty LoadingProperty = DependencyProperty.RegisterAttached("Loading", typeof(bool), typeof(ThumbLoader));
+    public static bool GetLoading(DependencyObject o) => (bool)o.GetValue(LoadingProperty);
+
     private static async void OnUrlChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not Image img) return;
         img.Source = null;
-        if (e.NewValue is not string url || !Uri.TryCreate(url, UriKind.Absolute, out var u) || u.Scheme is not ("http" or "https")) return;
+        if (e.NewValue is not string url || !Uri.TryCreate(url, UriKind.Absolute, out var u) || u.Scheme is not ("http" or "https")) { img.SetValue(LoadingProperty, false); return; }
+        img.SetValue(LoadingProperty, true);
         try
         {
             var src = await LoadAsync(u);
@@ -36,6 +41,7 @@ public static class ThumbLoader
         {
             FileLog.Info($"Thumbnail not shown ({u.Host}): {ex.Message}"); // the row keeps its placeholder
         }
+        if (GetUrl(img) == url) img.SetValue(LoadingProperty, false);
     }
 
     private static bool Expected(Exception e) => e is HttpRequestException or IOException or NotSupportedException or OperationCanceledException

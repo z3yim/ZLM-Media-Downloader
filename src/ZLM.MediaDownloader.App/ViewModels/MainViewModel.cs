@@ -11,6 +11,8 @@ public sealed partial class MainViewModel : ObservableObject
     public EngineCare Engines { get; } = new();
 
     [ObservableProperty] public partial bool ShowSettings { get; set; }
+    /// <summary>The section of the settings that is open.</summary>
+    [ObservableProperty] public partial string Section { get; set; } = "general";
 
     /// <summary>The engines are being set up for the first time (or repaired after going missing): the screen waits.</summary>
     public bool ShowSetup => !EngineCare.Ready;

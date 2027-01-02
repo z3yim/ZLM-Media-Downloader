@@ -1,7 +1,7 @@
 # ZLM Media Downloader — Privacy Policy
 
-Version 1.5 · Effective 2026-12-29
-Copyright © 2026 ZLM Software
+Version 1.6 · Effective 2027-01-02
+Copyright © 2026-2027 ZLM Software
 
 This policy explains what ZLM Media Downloader ("the app") does with data. It describes what the app's code does in this version. It was checked against the code before release.
 
@@ -32,6 +32,9 @@ Each connection below sends your IP address and normal web request details (such
 - Who receives it: the website of the link, for example YouTube (Google), TikTok, Facebook or Instagram (Meta), or another site supported by yt-dlp. That website sees your IP address and the request, as it would in a browser, and may apply its own tracking and terms.
 - When: only for links you paste or open yourself, or links to the four supported sites that you copy while the clipboard watch is on (see section 4).
 - Privacy policies: Google and YouTube https://policies.google.com/privacy · TikTok https://www.tiktok.com/legal/privacy-policy · Meta (Facebook) https://www.facebook.com/privacy/policy · Instagram https://privacycenter.instagram.com/policy · for any other site, see that site's own policy.
+
+**Links to ZLM Software's pages**
+- "Connect with me" in Settings opens ZLM Software's page on YouTube, Instagram, TikTok or Telegram in your default browser, only when you press one. Until then nothing is requested from these sites for it; the marks are drawn by the app.
 
 **Proxy (optional)**
 If you enter a proxy in Settings, Advanced, yt-dlp, preview pictures and photo downloads go through that proxy, and the proxy operator can see that traffic. No proxy is set by default.
@@ -92,4 +95,4 @@ When the app's data handling changes, this policy is updated with a new version 
 
 Questions about privacy: open an issue at https://github.com/z3yim/ZLM-Media-Downloader/issues (issues are public, so do not post personal details). Security problems: follow the security policy at https://github.com/z3yim/.github/blob/main/SECURITY.md.
 
-ZLM Media Downloader · Privacy Policy · Version 1.5 · Copyright © 2026 ZLM Software
+ZLM Media Downloader · Privacy Policy · Version 1.6 · Copyright © 2026-2027 ZLM Software

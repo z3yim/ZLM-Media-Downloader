@@ -13,6 +13,9 @@ public partial class HomeView
         Loaded += (_, _) => Window.GetWindow(this)!.PreviewKeyDown += Keys;
     }
 
+    /// <summary>The height the whole window may have: the picture leaves room for the words and the keys.</summary>
+    public double Room { set => Stage.Tallest = Math.Max(200, value - 320); }
+
     /// <summary>← and → go through a set, wherever the keyboard is except in a text field.</summary>
     private void Keys(object sender, KeyEventArgs e)
     {
@@ -24,7 +27,4 @@ public partial class HomeView
 
     private void CloseWindow(object sender, RoutedEventArgs e) => Window.GetWindow(this)?.Close();
     private void MinimizeWindow(object sender, RoutedEventArgs e) { if (Window.GetWindow(this) is { } w) w.WindowState = WindowState.Minimized; }
-
-    /// <summary>The progress grows out of the key that was pressed.</summary>
-    private void Pressed(object sender, RoutedEventArgs e) => Run.SetValue(Motion.FromEndProperty, sender == AudioKey || sender == SetKey);
 }

@@ -84,30 +84,36 @@ public static class Services
 
 public static class Ui
 {
-    public static bool Confirm(string text) => Message(text, ask: true);
+    /// <param name="title">The question's name; without one the question itself is.</param>
+    /// <param name="bad">Agreeing ends something that does not come back: Enter and Esc both mean no.</param>
+    public static bool Confirm(string text, string? title = null, bool bad = false)
+    {
+        var yes = Views.DialogKit.Yes(Loc.T("common.yes"), "MsgOk", bad);
+        var no = Views.DialogKit.No(Loc.T("common.no"), "MsgNo", safe: bad);
+        return Message(text, title, bad ? [no, yes] : [yes, no]);
+    }
 
-    public static void Info(string text) => Message(text, ask: false);
+    public static void Error(string text) => Message(text, null, [Ok()]);
 
-    public static void Error(string text) => Message(text, ask: false);
+    private static System.Windows.Controls.Button Ok()
+    {
+        var ok = Views.DialogKit.Yes(Loc.T("common.ok"), "MsgOk");
+        ok.IsCancel = true;
+        return ok;
+    }
 
     // Our own window instead of MessageBox: it follows the theme and language direction (MessageBox stays light, always takes focus)
-    private static bool Message(string text, bool ask)
+    private static bool Message(string text, string? title, System.Windows.Controls.Button[] keys)
     {
-        var w = Views.DialogKit.Make(AppInfo.Name, 440);
-        var ok = Views.DialogKit.Button(Loc.T(ask ? "common.yes" : "common.ok"), primary: true);
-        ok.Click += (_, _) => w.DialogResult = true;
-        System.Windows.Automation.AutomationProperties.SetAutomationId(ok, "MsgOk");
-        var buttons = new List<System.Windows.Controls.Button> { ok };
-        if (ask)
-        {
-            var no = Views.DialogKit.Button(Loc.T("common.no"));
-            no.IsCancel = no.IsDefault = true; // like the old MessageBox: Enter and Esc mean No
-            System.Windows.Automation.AutomationProperties.SetAutomationId(no, "MsgNo");
-            buttons.Insert(0, no);
-        }
-        else ok.IsCancel = ok.IsDefault = true;
-        w.Content = new System.Windows.Controls.StackPanel { Margin = new Thickness(16, 14, 16, 16), Children = { Views.DialogKit.Text(text), Views.DialogKit.Buttons([.. buttons]) } };
-        return w.ShowDialog() == true && ask;
+        if (title is null && text.Length > 140) title = AppInfo.Name; // too long to be a heading
+        return Views.DialogKit.Show(Views.DialogKit.Make(title ?? text, title is null ? [] : [Views.DialogKit.Text(text)], keys));
+    }
+
+    /// <summary>Onto the clipboard, when the user asked for it.</summary>
+    public static void Copy(string text)
+    {
+        try { Clipboard.SetDataObject(text, copy: true); }
+        catch (ExternalException e) { FileLog.Error("Clipboard", e); } // another program holds it
     }
 
     public static void Open(string path)

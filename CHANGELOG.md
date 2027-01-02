@@ -2,6 +2,24 @@
 
 All notable changes to ZLM Media Downloader. Format: Keep a Changelog; versions: SemVer.
 
+## [1.2.0] - 2027-01-02
+
+### Changed
+- A new design, The Stage. What you copied fills the window: the whole picture, never cropped, with its own light around it, and
+  its title, facts and keys on the floor below. Videos, upright videos, photos and sets, the download, its end and every failure happen
+  in this one place, in light and dark, in Arabic and English.
+- Settings have a list of sections on the side and show one section at a time. About has links to ZLM Software's own pages.
+- The popup, the messages and the first start in the same design.
+- Setup, update, repair and uninstall in a window of their own that matches the app, in Arabic and English with a switch in the window.
+  Setup is now made with the 64-bit Inno Setup 7. If an update cannot be finished, the version before it is put back.
+- Setup installs for your own Windows account. A copy of 1.1.12 or earlier that was installed for all users is moved there by the setup
+  window; Windows asks for an administrator once for that.
+- Setup does not put an older version over a newer one.
+- While a download runs, its row also says how much of the file is there.
+
+### Kept
+- Every function of 1.1.12, the download engines and how they are used, your settings, sign-ins, downloads and the signed updates.
+
 ## [1.1.12] - 2026-12-30
 
 ### Added

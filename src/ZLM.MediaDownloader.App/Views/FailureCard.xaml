@@ -3,15 +3,18 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:ZLM.MediaDownloader.App"
              Focusable="False" AutomationProperties.AutomationId="FailureCard">
-  <!-- What failed and why. DataContext: a FailureHost. The words wrap in any language; the keys that help (FailureKeys) are
-       outside the part that scrolls, so Retry is always in view. -->
-  <Border Style="{StaticResource Panel}">
-  <StackPanel Margin="16,13,16,14">
+  <!-- What failed and why, and the engine's own words where ours cannot name the cause. DataContext: a FailureHost. The keys that help: FailureKeys. -->
+  <StackPanel>
     <DockPanel>
-      <l:LineIcon Width="20" Height="20" Margin="0,1,9,0" VerticalAlignment="Top" Data="{StaticResource Ico.alert}" Foreground="{DynamicResource Danger}"/>
-      <TextBlock Text="{Binding FailTitle}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.AutomationId="ErrorTitle" AutomationProperties.LiveSetting="Assertive"/>
+      <l:LineIcon Width="30" Height="30" Margin="0,0,14,0" VerticalAlignment="Top" Data="{StaticResource Ico.alert}" Foreground="{DynamicResource Danger}"/>
+      <TextBlock Text="{Binding FailTitle}" Style="{StaticResource Head}" VerticalAlignment="Center" AutomationProperties.AutomationId="ErrorTitle" AutomationProperties.LiveSetting="Assertive"/>
     </DockPanel>
-    <TextBlock Text="{Binding FailText}" Style="{StaticResource MutedText}" FontSize="13.5" LineHeight="23.6" Margin="0,6,0,0" AutomationProperties.AutomationId="ErrorText"/>
+    <TextBlock Text="{Binding FailText}" TextWrapping="Wrap" LineHeight="{DynamicResource LhText}" Margin="0,8,0,0" AutomationProperties.AutomationId="ErrorText"/>
+    <DockPanel Margin="0,10,0,0" Visibility="{Binding FailRaw, Converter={StaticResource Vis}}">
+      <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Width="36" Padding="0" Margin="8,0,0,0" VerticalAlignment="Top" Command="{Binding CopyRawCommand}" ToolTip="{l:T ui.copy}" AutomationProperties.Name="{l:T ui.copy}" AutomationProperties.AutomationId="CopyError"><l:LineIcon Width="18" Height="18" Data="{StaticResource Ico.copy}"/></Button>
+      <Border CornerRadius="10" Padding="11,8" Background="{DynamicResource Well}" BorderBrush="{DynamicResource WellRim}" BorderThickness="1">
+        <TextBlock Text="{Binding FailRaw}" FlowDirection="LeftToRight" FontFamily="Cascadia Mono, Consolas" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.AutomationId="ErrorRaw"/>
+      </Border>
+    </DockPanel>
   </StackPanel>
-  </Border>
 </UserControl>

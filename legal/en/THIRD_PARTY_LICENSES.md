@@ -1,7 +1,7 @@
 # ZLM Media Downloader — Third-Party Licenses
 
-Version 1.5 · Effective 2026-12-29
-Copyright © 2026 ZLM Software
+Version 1.6 · Effective 2027-01-02
+Copyright © 2026-2027 ZLM Software
 
 ZLM Media Downloader is free software under the MIT License (the LICENSE file in the app folder). It uses the components below. Each one stays under its own licence, and nothing in the app's Terms of Use limits the rights those licences give you. The full notices are in THIRD-PARTY-NOTICES.txt and the licenses folder, both in the app's installation folder.
 
@@ -14,11 +14,13 @@ ZLM Media Downloader is free software under the MIT License (the LICENSE file in
 - **CommunityToolkit.Mvvm 8.4.2** — Copyright (c) .NET Foundation and Contributors. MIT License. https://github.com/CommunityToolkit/dotnet
 - **Microsoft.Web.WebView2 1.0.4370.26** (shows a site's own sign-in page) — Copyright (C) Microsoft Corporation. All rights reserved. BSD 3-Clause licence (licenses\WEBVIEW2-LICENSE.txt, notices in licenses\WEBVIEW2-NOTICE.txt). https://www.nuget.org/packages/Microsoft.Web.WebView2
 - **Alexandria 5.100** (interface font) — Copyright 2022 The Alexandria Project Authors. SIL Open Font License 1.1 (licenses\OFL-Alexandria.txt). Included unmodified. https://github.com/Gue3bara/Alexandria
-- **Inno Setup 6.7.3** (the setup and uninstall program) — Copyright (C) 1997-2026 Jordan Russell. Portions Copyright (C) 2000-2026 Martijn Laan. Inno Setup License. https://jrsoftware.org/files/is/license.txt
+- **JetBrains Mono** (numbers in the setup and uninstall window only) — Copyright 2020 The JetBrains Mono Project Authors. SIL Open Font License 1.1 (licenses\OFL-JetBrainsMono.txt). Included unmodified. https://github.com/JetBrains/JetBrainsMono
+- **Simple Icons 16.42.0** (the outlines of the marks on the links to ZLM Software's own pages) — CC0 1.0. The marks themselves belong to their owners. https://github.com/simple-icons/simple-icons
+- **Inno Setup 7.1.1** (the setup and uninstall program) — Copyright (C) 1997-2026 Jordan Russell. Portions Copyright (C) 2000-2026 Martijn Laan. Inno Setup License. https://jrsoftware.org/files/is/license.txt
 
 ## Site names
 
-The app names YouTube, TikTok, Facebook and Instagram in plain text, only to say which sites it works with. It does not include or show their logos: the icons next to the names are original drawings by ZLM Software. These names are trademarks of their owners.
+The app names YouTube, TikTok, Facebook and Instagram in plain text, only to say which sites it works with, next to original icons by ZLM Software and not their logos. The marks of YouTube, Instagram, TikTok and Telegram appear only on the links to ZLM Software's own pages there (Settings, "Connect with me"). The names and marks are trademarks of their owners.
 
 ## Downloaded by the app on first use (not in the installer)
 
@@ -36,4 +38,4 @@ The app downloads these programs directly from their official GitHub releases, c
 
 - **Microsoft.Data.Sqlite** (storage project and tests) — Copyright (c) .NET Foundation and Contributors. MIT License. https://github.com/dotnet/efcore
 
-ZLM Media Downloader · Third-Party Licenses · Version 1.5 · Copyright © 2026 ZLM Software
+ZLM Media Downloader · Third-Party Licenses · Version 1.6 · Copyright © 2026-2027 ZLM Software

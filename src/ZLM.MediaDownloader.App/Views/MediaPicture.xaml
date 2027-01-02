@@ -3,9 +3,22 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:ZLM.MediaDownloader.App"
              x:Name="Me" FlowDirection="LeftToRight" Focusable="False" IsHitTestVisible="False">
-  <!-- The whole picture in its own colours and proportions; until it is there, the site's pictogram. -->
-  <Grid Background="{DynamicResource Quiet}" l:Look.Round="14">
-    <l:SiteIcon Width="32" Height="32" TextElement.Foreground="{DynamicResource Muted}" Site="{Binding Site, ElementName=Me}" Visibility="{Binding Source, ElementName=Picture, Converter={StaticResource VisNot}}"/>
-    <Image x:Name="Picture" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" l:ThumbLoader.Url="{Binding Url, ElementName=Me}"/>
+  <!-- The whole picture in its own colours and proportions. Until it is there, an unlit frame that a beam crosses; when it cannot be had, the site's pictogram. -->
+  <Grid>
+    <Grid l:Look.Round="10">
+      <Rectangle Fill="{DynamicResource Unlit}"/>
+      <Border FlowDirection="{Binding FlowDirection, Source={x:Static l:LocSource.Instance}}" Visibility="{Binding (l:ThumbLoader.Loading), ElementName=Picture, Converter={StaticResource Vis}}"><Rectangle Fill="{StaticResource Beam}" l:Motion.Beam="True"/></Border>
+      <l:SiteIcon Width="32" Height="32" TextElement.Foreground="{DynamicResource Muted}" Site="{Binding Site, ElementName=Me}">
+        <l:SiteIcon.Style>
+          <Style TargetType="l:SiteIcon">
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Source, ElementName=Picture}" Value="{x:Null}"/><Condition Binding="{Binding (l:ThumbLoader.Loading), ElementName=Picture}" Value="False"/></MultiDataTrigger.Conditions><Setter Property="Visibility" Value="Visible"/></MultiDataTrigger></Style.Triggers>
+          </Style>
+        </l:SiteIcon.Style>
+      </l:SiteIcon>
+      <Image x:Name="Picture" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" l:ThumbLoader.Url="{Binding Url, ElementName=Me}"/>
+      <l:StageLight Light="{Binding Light, ElementName=Me}" At="{Binding At, ElementName=Me}" FromRight="{Binding FromRight, ElementName=Me}"/>
+    </Grid>
+    <Border CornerRadius="10" BorderThickness="1" BorderBrush="#24FFFFFF"/>
   </Grid>
 </UserControl>

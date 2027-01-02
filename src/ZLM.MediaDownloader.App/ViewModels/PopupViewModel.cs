@@ -50,7 +50,7 @@ public sealed partial class PopupViewModel : FailureHost
     [ObservableProperty] public partial string Title { get; set; }
     [ObservableProperty] public partial string? ThumbnailUrl { get; set; }
     [ObservableProperty] public partial double Shape { get; set; } = 1;
-    [ObservableProperty] public partial IReadOnlyList<string> Facts { get; set; }
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(FactsText))] public partial IReadOnlyList<string> Facts { get; set; }
 
     public event Action? CloseRequested;
     public event Action<PopupViewModel>? OpenRequested;
@@ -63,8 +63,10 @@ public sealed partial class PopupViewModel : FailureHost
     [ObservableProperty] public partial double Percent { get; set; }
     [ObservableProperty] public partial string? PercentText { get; set; }
     [ObservableProperty] public partial string? StageText { get; set; }
+    [ObservableProperty] public partial bool HasFigure { get; set; }
     [ObservableProperty] public partial string? BytesText { get; set; }
-    [ObservableProperty] public partial IReadOnlyList<string> Details { get; set; } = [];
+    [ObservableProperty] public partial string? SpeedText { get; set; }
+    [ObservableProperty] public partial string? EtaText { get; set; }
     [ObservableProperty] public partial string? SavedName { get; set; }
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(VideoCommand))] public partial bool HasVideo { get; set; } = true;
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(AudioCommand))] public partial bool HasAudio { get; set; } = true;
@@ -76,24 +78,21 @@ public sealed partial class PopupViewModel : FailureHost
     [ObservableProperty] public partial string? SetCount { get; set; }
     [ObservableProperty] public partial string? OpenText { get; set; }
 
-    // YouTube: the picture under the two keys, and beside a running or finished download the other two
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(PictureSize))] public partial string? PictureTag { get; set; }
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(PictureSize))] public partial bool MoreVideo { get; set; }
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(PictureSize))] public partial bool MoreAudio { get; set; }
-    /// <summary>The size stands on the key only while it has the row to itself.</summary>
-    public string? PictureSize => MoreVideo || MoreAudio ? null : PictureTag;
+    // YouTube: the picture beside the two keys, and after a download the ones that were not pressed
+    [ObservableProperty] public partial bool MoreVideo { get; set; }
+    [ObservableProperty] public partial bool MoreAudio { get; set; }
     [ObservableProperty] public partial bool MorePicture { get; set; }
-    [ObservableProperty] public partial bool HasMore { get; set; }
+    [ObservableProperty] public partial bool HasLow { get; set; }
+    /// <summary>There is something to show: the link was read, or its download runs.</summary>
+    public bool HasStage => State != PopupState.Reading && (_info is not null || Job is not null);
+    /// <summary>Quality, length and size, for the one who rests the mouse on the picture.</summary>
+    public string? FactsText => Facts.Count == 0 ? null : string.Join('\n', Facts);
 
     private void UpdateMore()
     {
         (MoreVideo, MoreAudio, MorePicture) = State == PopupState.Reading ? default : ScreenViewModel.More(_info ?? _picture, Url, State is PopupState.Found or PopupState.Failed, Job?.Request.Kind);
-        HasMore = MoreVideo || MoreAudio || MorePicture;
-    }
-
-    private async Task TagPictureAsync(MediaInfo info)
-    {
-        if (ScreenViewModel.PictureId(info, Url) is { } id) PictureTag = ScreenViewModel.TagOf(await ThumbLoader.PicturesAsync(id, info.Json));
+        HasLow = State is PopupState.Done or PopupState.Failed && (MoreVideo || MoreAudio || MorePicture);
+        OnPropertyChanged(nameof(HasStage));
     }
 
     public MediaInfo? Info => _info;
@@ -132,7 +131,6 @@ public sealed partial class PopupViewModel : FailureHost
             }
             Note = m.HasVideo && m.HasAudio ? m.CompatNote : m.Note;
             State = PopupState.Found;
-            _ = TagPictureAsync(_info);
         }
         catch (OperationCanceledException) { return; }
         catch (AnalyzeException e) { Fail(new Failure(FailStage.Read, e.Code, e.Message)); }
@@ -141,7 +139,6 @@ public sealed partial class PopupViewModel : FailureHost
         {
             _picture = picture;
             UpdateMore();
-            _ = TagPictureAsync(picture);
         }
     }
 
@@ -194,8 +191,7 @@ public sealed partial class PopupViewModel : FailureHost
         Percent = p.Percent;
         PercentText = p.PercentText;
         StageText = p.StageText;
-        BytesText = p.BytesText;
-        Details = Parts(p.SpeedText, p.EtaText);
+        HasFigure = p.HasFigure; BytesText = p.BytesText; SpeedText = p.SpeedText; EtaText = p.EtaText;
         switch (j.Status)
         {
             case JobStatus.Completed or JobStatus.Skipped:

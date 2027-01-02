@@ -59,7 +59,8 @@ public partial class MainWindow : Window
         if (work == _screen || WindowState == WindowState.Minimized) return;
         _screen = work;
         Host.MaxHeight = work.Height;
-        MaxWidth = Math.Clamp((work.Height - 250) * 16 / 9, MinWidth, 900);
+        MaxWidth = Math.Clamp((work.Height - 330) * 16 / 9, MinWidth, 900);
+        if (Host.Content is HomeView v) v.Room = work.Height;
     }
 
     /// <summary>While a side is dragged: the height that belongs to the new width.</summary>
@@ -72,7 +73,7 @@ public partial class MainWindow : Window
     private MainViewModel Vm => (MainViewModel)DataContext;
 
     /// <summary>The screen's view, built when the window is there to show it. Downloads and the screen's state live in the view model, so nothing stops without it.</summary>
-    private void ShowView() { if (!_inTray) Host.Content ??= new HomeView(); }
+    private void ShowView() { if (!_inTray) Host.Content ??= new HomeView { Room = _screen.Height > 0 ? _screen.Height : double.PositiveInfinity }; }
 
     private void ShowProgress()
     {
@@ -117,6 +118,13 @@ public partial class MainWindow : Window
         Activate();
         AskDetectOnce();
     }
+
+    /// <summary>The settings, at one of their sections.</summary>
+    public void OpenSettings(string section) { Vm.Section = section; Vm.ShowSettings = true; Bring(); }
+
+    private int _dimmed;
+    /// <summary>+1: a dialog stands over the window; -1: it is gone.</summary>
+    public void Dim(int by) => Shade.Visibility = (_dimmed += by) > 0 ? Visibility.Visible : Visibility.Collapsed;
 
     private bool _asking;
 

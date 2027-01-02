@@ -19,7 +19,7 @@ Copy a link, see what it holds, choose video, audio or photos. Free, with no ads
 <img src="https://img.shields.io/badge/Facebook-0866FF?style=flat-square" alt="Facebook">
 <img src="https://img.shields.io/badge/Instagram-E4405F?style=flat-square" alt="Instagram">
 
-[![Download for Windows](https://img.shields.io/badge/%E2%AC%87_Download_for_Windows-1.1.12-0A5C63?style=for-the-badge&logo=windows&logoColor=white&labelColor=0E7C86)](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.12/ZLM-Media-Downloader-1.1.12-setup.exe)
+[![Download for Windows](https://img.shields.io/badge/%E2%AC%87_Download_for_Windows-1.2.0-0A5C63?style=for-the-badge&logo=windows&logoColor=white&labelColor=0E7C86)](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.2.0/ZLM-Media-Downloader-1.2.0-setup.exe)
 
 [English](#english) · [العربية](#arabic) · [Legal disclaimer](#legal-disclaimer) · [Security](#security)
 
@@ -34,9 +34,9 @@ Copy a link, see what it holds, choose video, audio or photos. Free, with no ads
 ## English
 
 > [!IMPORTANT]
-> **New in 1.1.12:** **Download Thumbnail** for YouTube, at the largest size YouTube has and exactly as the site sends it. A new icon,
-> one set of icons inside the app, and Setup and Uninstall in the app's glass look, light and dark, in Arabic and English.
-> If your copy says the public release channel is not set up, install 1.1.12 once from the button above; later updates
+> **New in 1.2.0:** a new design, **The Stage**: what you copied fills the window, whole and in its own light, with its title and keys
+> on the floor below. The popup, Settings and the messages follow it, and so does a new Setup in a window of its own. Everything 1.1.12 does is still there.
+> If your copy says the public release channel is not set up, install 1.2.0 once from the button above; later updates
 > then install from inside the app. Updates stay signed and checked with SHA-256.
 
 ### What it does
@@ -48,7 +48,7 @@ approximate size. Then one click downloads the video or the audio, with the prog
 
 | Feature | What it does |
 |---|---|
-| **One screen** | The link box, the video's details and two buttons, **Download video** and **Download audio**. Progress and **Cancel** show in place, then **Open file** and **Open folder**. |
+| **One screen** | The whole picture on the stage, never cropped, and below it the details and two buttons, **Download video** and **Download audio**. During a download the picture lights up as far as the file has come, with the progress and **Cancel** below, then **Open file** and **Open folder**. |
 | **Four platforms** | YouTube, TikTok, Facebook and Instagram. |
 | **Instagram photos** | One photo, a whole set, or a mixed post of photos and videos, shown in the same window with arrows and a counter. Download the item you see or all of them, in order, in one folder. Photos are saved as Instagram sends them, and Try again fetches only what is missing. |
 | **YouTube thumbnails** | **Download Thumbnail** saves the largest picture YouTube has for the video, as the site sends it: not converted, resized or marked. The button shows its real size. It is there even when YouTube refuses the video itself, unless the video is private, removed or limited to some viewers. |
@@ -72,10 +72,10 @@ approximate size. Then one click downloads the video or the audio, with the prog
 | The picture, channel, title, quality, frame rate, length and size, once the link is read. | The same screen in Arabic, laid out right to left. |
 | **Downloading** | **Finished** |
 | ![Download in progress, Arabic](docs/screenshots/downloading-light-ar.png) | ![Finished download](docs/screenshots/done-dark-en.png) |
-| The key you pressed shows the progress. | Open the file or its folder. |
+| The picture lights up as far as the file has come. | Open the file or its folder. |
 | **When something fails** | **Settings** |
 | ![A failed download with Try again](docs/screenshots/retry-dark-en.png) | ![Settings, English](docs/screenshots/settings-en.png) |
-| The step that failed, the reason, and Try again. | Seven lines that say what is chosen and open in place. |
+| The step that failed, the reason, and Try again. | Seven sections, one at a time. |
 | **Instagram photos** | **The same in Arabic** |
 | ![The second photo of an Instagram post with three](docs/screenshots/photos-dark-en.png) | ![The same post, light, Arabic](docs/screenshots/photos-light-ar.png) |
 | The arrows show each photo or video of the post. Download the one you see, or all of them into one folder. | Laid out right to left; the next photo is on the left. |
@@ -92,15 +92,20 @@ approximate size. Then one click downloads the video or the audio, with the prog
 | **A failure in the popup** | **The same in Arabic** |
 | ![Popup with Try again](docs/screenshots/popup-retry-en.png) | ![Popup with Try again, Arabic](docs/screenshots/popup-retry-ar.png) |
 
-<sub>The video in the screenshots is <i>What's Up: July 2023 Skywatching Tips from NASA</i>, and the photos are from a post by
-<i>NASA Webb Telescope</i>. Source: NASA. NASA does not endorse this app. The YouTube pictures show <i>Big Buck Bunny</i>,
-© 2008 Blender Foundation, www.bigbuckbunny.org, under CC BY 3.0; they were taken with a saved reading of the video.</sub>
+**Setup**
+
+| English | Arabic |
+|---|---|
+| ![Setup, English](docs/screenshots/setup-en.png) | ![Setup, Arabic](docs/screenshots/setup-ar.png) |
+
+<sub>The pictures are from the real app, reading saved examples. The landscapes were drawn for them by ZLM Software, and their titles and accounts
+are made up. The YouTube pictures show <i>Big Buck Bunny</i>, © 2008 Blender Foundation, www.bigbuckbunny.org, under CC BY 3.0.</sub>
 
 ### ⬇️ Install (new users)
-1. Download [`ZLM-Media-Downloader-1.1.12-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.12/ZLM-Media-Downloader-1.1.12-setup.exe)
+1. Download [`ZLM-Media-Downloader-1.2.0-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.2.0/ZLM-Media-Downloader-1.2.0-setup.exe)
    with the button above, or from the [latest release](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
 2. Optional: check its SHA-256 (see [Security](#security)).
-3. Run it. It installs for your Windows account only and needs no administrator rights.
+3. Run it. It installs for your Windows account only and needs no administrator rights. Setup is in Arabic and English; the switch is in its window.
 4. On the first start the app downloads its engines (yt-dlp, FFmpeg/FFprobe and Deno) and checks each one with SHA-256.
 
 > [!NOTE]
@@ -108,8 +113,9 @@ approximate size. Then one click downloads the video or the audio, with the prog
 > **More info › Run anyway**, after checking the SHA-256 if you like.
 
 ### 🔄 Update (existing users)
-- Use **Settings › Check for updates**, or run the new installer. Either way the app is closed, updated and opened again for
-  you; your settings, engines and files stay. A download or conversion is never stopped: the update waits until it finishes.
+- Use **Settings › About › Check for updates**: the app closes, updates and opens again for you. Or run the new installer, and press
+  **Open** at its end. A download or conversion is never stopped: the update waits until it finishes.
+- If you once installed the app for all users, run the new installer: it moves the app to your account, and Windows asks for an administrator once.
 - Your settings, engines and downloads are kept. No uninstall is needed.
 
 ### How to use
@@ -234,16 +240,17 @@ checks. The failure card then offers **Try again** and, as an option, **Sign in*
   [GitHub's DMCA process](https://docs.github.com/site-policy/content-removal-policies/dmca-takedown-policy).
 
 ### Build from source
-- **You need:** the .NET 10 SDK; Inno Setup 6 for the installer.
+- **You need:** the .NET 10 SDK.
 - **Build and test:** run `dotnet build` and `dotnet test` in the repository folder.
-- **Installer:**
+- **The app as it is released:**
   ```powershell
   dotnet publish src/ZLM.MediaDownloader.App -c Release -r win-x64 --self-contained -o artifacts/publish/win-x64
-  ISCC installer/ZLM_Media_Downloader.iss
   ```
+- **Installer:** the scripts in `installer/` show what Setup does with this app. They are built with Inno Setup 7 and ZLM Software's own
+  setup system, which all its apps share and which is not in this repository.
 
 ### ⚖️ Licence and credits
-- **ZLM Media Downloader:** © 2026 ZLM Software, released under the [MIT licence](LICENSE). It is free, with no ads and no
+- **ZLM Media Downloader:** © 2026-2027 ZLM Software, released under the [MIT licence](LICENSE). It is free, with no ads and no
   subscription.
 - **Engines:**
   - The app downloads them on first start from their official release pages and checks each one with SHA-256.
@@ -266,6 +273,7 @@ checks. The failure card then offers **Try again** and, as an option, **Sign in*
     [licence information](https://github.com/dotnet/core/blob/main/license-information-windows.md);
   - [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet): MIT;
   - the [Inno Setup](https://jrsoftware.org/) setup and uninstall program: Inno Setup License;
+  - the font [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), for the numbers in the setup window: SIL Open Font License 1.1;
   - [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2), which shows a site's own sign-in page:
     BSD 3-Clause;
   - the font Alexandria: SIL Open Font License 1.1. Its licence text is installed in the
@@ -277,6 +285,8 @@ checks. The failure card then offers **Try again** and, as an option, **Sign in*
   - The app and this README name YouTube, TikTok, Facebook and Instagram to say which sites the app works with. They do
     not show those sites' logos: next to each name the app draws its own ZLM icon (a screen, a phone, people, a photo) in
     ZLM colours. The README badges are served by [shields.io](https://shields.io).
+  - Under "Connect with me" in Settings, the marks of YouTube, Instagram, TikTok and Telegram (outlines from
+    [Simple Icons](https://github.com/simple-icons/simple-icons), CC0) are links to ZLM Software's own pages there, and nothing more.
   - The names remain trademarks of their owners.
 - **ZLM Software name and logo:** they identify the official project. Please don't use them to suggest that a modified
   version is official or endorsed.
@@ -291,7 +301,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 ## العربية
 
 > [!IMPORTANT]
-> **الجديد في 1.1.12:** زر **تنزيل الصورة المصغرة** لمقاطع YouTube بأكبر مقاس يتيحه الموقع وكما يرسلها تمامًا. وأيقونة جديدة، وأيقونات موحدة داخل التطبيق، ومظهر زجاجي للمثبّت وإزالة التثبيت في الوضعين الفاتح والداكن وبالعربية والإنجليزية. إذا ظهرت في نسختك رسالة أن قناة الإصدارات العامة غير معدّة، فثبّت 1.1.12 مرة واحدة من الزر أعلاه، وبعدها تصل التحديثات من داخل التطبيق. تبقى التحديثات موقّعة ومُتحقَّقًا منها ببصمة SHA-256.
+> **الجديد في 1.2.0:** تصميم جديد باسم **المسرح**: يملأ ما نسخته النافذة كاملًا وبضوئه، وعنوانه وأزراره على الأرضية تحته. وتتبعه النافذة المنبثقة والإعدادات والرسائل، ومثبّت جديد في نافذة خاصة به. وتبقى كل وظائف 1.1.12 كما هي. إذا ظهرت في نسختك رسالة أن قناة الإصدارات العامة غير معدّة، فثبّت 1.2.0 مرة واحدة من الزر أعلاه، وبعدها تصل التحديثات من داخل التطبيق. تبقى التحديثات موقّعة ومُتحقَّقًا منها ببصمة SHA-256.
 
 <div dir="rtl" lang="ar">
 
@@ -307,7 +317,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 
 | الميزة | ما تقدمه |
 |---|---|
-| **واجهة واحدة** | خانة الرابط وتفاصيل الفيديو وزرّان: **تنزيل فيديو** و**تنزيل صوت**. يظهر التقدّم وزر **إلغاء** في المكان نفسه، ثم **فتح الملف** و**فتح المجلد**. |
+| **واجهة واحدة** | الصورة كاملة على المسرح دون قص، وتحتها التفاصيل وزرّان: **تنزيل فيديو** و**تنزيل صوت**. وأثناء التنزيل تُضاء الصورة بقدر ما وصل من الملف، ويظهر تحتها التقدّم وزر **إلغاء**، ثم **فتح الملف** و**فتح المجلد**. |
 | **أربع منصات** | YouTube وTikTok وFacebook وInstagram. |
 | **صور Instagram** | صورة واحدة أو مجموعة كاملة أو منشور يجمع الصور والفيديو، في النافذة نفسها بأسهم وعدّاد. نزّل العنصر المعروض أو المجموعة كلها بترتيبها في مجلد واحد. تُحفظ الصور كما يرسلها Instagram، وتعيد **إعادة المحاولة** ما نقص فقط. |
 | **الصورة المصغرة من YouTube** | يحفظ زر **تنزيل الصورة المصغرة** أكبر صورة لدى YouTube للمقطع كما يرسلها الموقع، دون تحويل أو تغيير مقاس أو علامة مائية، ويعرض الزر مقاسها الحقيقي. ويبقى متاحًا حتى إذا رفض YouTube المقطع نفسه، ما لم يكن خاصًا أو محذوفًا أو مقيّدًا لبعض المشاهدين. |
@@ -331,9 +341,10 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 - شريط التقدّم أثناء التنزيل؛
 - بطاقة الفشل وزر إعادة المحاولة؛
 - الإعدادات؛
-- النافذة المنبثقة وهي تعرض الفيديو ثم أثناء التنزيل.
+- النافذة المنبثقة وهي تعرض الفيديو ثم أثناء التنزيل؛
+- المثبّت.
 
-الفيديو الظاهر فيها هو What's Up: July 2023 Skywatching Tips from NASA، والصور من منشور لحساب NASA Webb Telescope. المصدر: NASA، وهي لا تعتمد هذا التطبيق ولا ترعاه. وفي صورة YouTube فيلم Big Buck Bunny، © 2008 Blender Foundation، www.bigbuckbunny.org، بترخيص CC BY 3.0، والتُقطت بقراءة محفوظة للمقطع.
+التُقطت الصور بقراءات محفوظة. المناظر الطبيعية فيها من رسم ZLM Software، وعناوينها وحساباتها للتوضيح فقط. وفي صورة YouTube فيلم Big Buck Bunny، © 2008 Blender Foundation، www.bigbuckbunny.org، بترخيص CC BY 3.0.
 
 | فيديو جاهز للتنزيل | عند الفشل |
 |---|---|
@@ -342,13 +353,13 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 | ![الإعدادات](docs/screenshots/settings-ar.png) | ![النافذة المنبثقة](docs/screenshots/popup-ar.png) |
 | **صور Instagram** | **أثناء التنزيل** |
 | ![الصورة الثانية من منشور فيه ثلاث صور](docs/screenshots/photos-light-ar.png) | ![تنزيل فيديو](docs/screenshots/downloading-light-ar.png) |
-| **الصورة المصغرة من YouTube** | |
-| ![مقطع YouTube وزر تنزيل الصورة المصغرة](docs/screenshots/thumbnail-dark-ar.png) | |
+| **الصورة المصغرة من YouTube** | **المثبّت** |
+| ![مقطع YouTube وزر تنزيل الصورة المصغرة](docs/screenshots/thumbnail-dark-ar.png) | ![المثبّت](docs/screenshots/setup-ar.png) |
 
 ### ⬇️ التثبيت للمستخدم الجديد
-1. نزّل الملف [`ZLM-Media-Downloader-1.1.12-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.1.12/ZLM-Media-Downloader-1.1.12-setup.exe) من زر التنزيل أعلاه، أو من [أحدث إصدار](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
+1. نزّل الملف [`ZLM-Media-Downloader-1.2.0-setup.exe`](https://github.com/z3yim/ZLM-Media-Downloader/releases/download/v1.2.0/ZLM-Media-Downloader-1.2.0-setup.exe) من زر التنزيل أعلاه، أو من [أحدث إصدار](https://github.com/z3yim/ZLM-Media-Downloader/releases/latest).
 2. اختياري: طابق بصمته كما في [قسم الأمان](#security).
-3. شغّله. يُثبَّت لحسابك في ويندوز فقط، ولا يحتاج صلاحيات المسؤول.
+3. شغّله. يُثبَّت لحسابك في ويندوز فقط، ولا يحتاج صلاحيات المسؤول. والمثبّت بالعربية والإنجليزية، وزر اللغة في نافذته.
 4. عند أول تشغيل ينزّل التطبيق محركاته (yt-dlp وFFmpeg/FFprobe وDeno)، ويتحقق من كل منها ببصمة SHA-256.
 
 </div>
@@ -359,7 +370,8 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 <div dir="rtl" lang="ar">
 
 ### 🔄 التحديث للمستخدم الحالي
-- اختر **الإعدادات ‹ التحقق من التحديثات**، أو شغّل المثبت الجديد. في الحالتين يُغلق التطبيق ويُحدَّث ويُفتح من جديد تلقائيًا، وتبقى إعداداتك ومحركاتك وملفاتك. لا يوقف التحديث أي تنزيل أو تحويل، بل ينتظر حتى ينتهي.
+- اختر **الإعدادات ‹ حول التطبيق ‹ التحقق من التحديثات**، فيُغلق التطبيق ويُحدَّث ويُفتح من جديد تلقائيًا. أو شغّل المثبت الجديد، ثم اضغط **فتح** في نهايته. لا يوقف التحديث أي تنزيل أو تحويل، بل ينتظر حتى ينتهي.
+- إذا كنت قد ثبّتّ التطبيق لجميع المستخدمين، فشغّل المثبت الجديد: ينقل التطبيق إلى حسابك، ويطلب Windows صلاحيات المسؤول مرة واحدة.
 - تبقى إعداداتك ومحركاتك وتنزيلاتك كما هي، ولا حاجة لإلغاء التثبيت.
 
 ### طريقة الاستخدام
@@ -462,7 +474,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
   - للمحتوى المستضاف على GitHub نفسه يمكنك أيضًا استخدام [إجراء DMCA الخاص بـ GitHub](https://docs.github.com/site-policy/content-removal-policies/dmca-takedown-policy).
 
 ### ⚖️ الحقوق والتراخيص
-- **تطبيق ZLM Media Downloader:** © 2026 ZLM Software، بترخيص [MIT](LICENSE)، مجاني بالكامل بلا إعلانات ولا اشتراكات.
+- **تطبيق ZLM Media Downloader:** © 2026-2027 ZLM Software، بترخيص [MIT](LICENSE)، مجاني بالكامل بلا إعلانات ولا اشتراكات.
 - **المحركات:**
   - ينزّلها التطبيق عند أول تشغيل من صفحات إصداراتها الرسمية، ويتحقق من كل منها ببصمة SHA-256.
   - تعمل كبرامج منفصلة، وليست جزءًا من هذا المستودع ولا من مثبت ZLM، وتسري عليها تراخيصها الخاصة.
@@ -479,12 +491,14 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
   - بيئة .NET وWPF بترخيص MIT، عدا coreclr.dll وأربعة ملفات أصلية أخرى (ترخيص مكتبة Microsoft .NET) والملف D3DCompiler_47_cor3.dll (ترخيص Windows SDK)، حسب [قائمة Microsoft](https://github.com/dotnet/core/blob/main/license-information-windows.md).
   - مكتبة CommunityToolkit.Mvvm بترخيص MIT.
   - برنامج التثبيت والإزالة [Inno Setup](https://jrsoftware.org/) بترخيص Inno Setup License.
+  - خط [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) للأرقام في نافذة المثبّت، بترخيص SIL OFL 1.1.
   - مكتبة Microsoft.Web.WebView2 التي تعرض صفحة الدخول الخاصة بالموقع، بترخيص BSD 3-Clause.
   - خط Alexandria بترخيص SIL OFL 1.1، ونص ترخيصه في مجلد `licenses` داخل التطبيق.
   - خط Segoe UI من Windows نفسه، ولا يتضمنه المثبت.
 - **في الكود المصدري فقط:** مشروع التخزين والاختبارات يستخدم Microsoft.Data.Sqlite بترخيص MIT، ولا يدخل في المثبت.
 - **أسماء المواقع:**
   - يذكر التطبيق وهذا الملف أسماء YouTube وTikTok وFacebook وInstagram لبيان المواقع المدعومة، ولا يعرضان شعاراتها: يرسم التطبيق بجانب كل اسم أيقونة خاصة بـ ZLM (شاشة، هاتف، أشخاص، صورة) بألوان ZLM. وشارات README تُعرض من خدمة shields.io.
+  - تحت «تواصل معي» في الإعدادات، علامات YouTube وInstagram وTikTok وTelegram (رسومها من Simple Icons بترخيص CC0) روابط إلى صفحات ZLM Software نفسها هناك، ولا تعني أكثر من ذلك.
   - تبقى هذه الأسماء علامات تجارية لأصحابها.
 - **اسم ZLM Software وشعارها:** يدلّان على المشروع الرسمي، فلا تستخدمهما للإيحاء بأن نسخة معدّلة رسمية أو معتمدة.
 - **النصوص الكاملة:** في [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
@@ -502,7 +516,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history.
 - **Engines** (yt-dlp, FFmpeg, Deno) are accepted only from their official GitHub release pages, checked with SHA-256.
 - **Check a download yourself:** compare the result with the `.sha256` file attached to the release.
   ```powershell
-  Get-FileHash .\ZLM-Media-Downloader-1.1.12-setup.exe -Algorithm SHA256
+  Get-FileHash .\ZLM-Media-Downloader-1.2.0-setup.exe -Algorithm SHA256
   ```
 - **Report a vulnerability privately:** see the [security policy](https://github.com/z3yim/.github/blob/main/SECURITY.md).
 

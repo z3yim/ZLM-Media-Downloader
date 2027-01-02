@@ -1,0 +1,4 @@
+{ "name": "ZLM Media Downloader", "version": "0.0.0", "app_id": "{8F3C2A71-5D4E-4B9A-9C61-2E7A0D4B6F13}", "exe": "ZLMMediaDownloader.exe",
+  "accent": "#5B6CFF", "icon": "..\\assets\\brand\\zlm-256.png", "files": "..\\artifacts\\publish\\win-x64", "legal": "..\\legal", "look": "look",
+  "data": ["{localappdata}\\ZLM Media Downloader\\engines", "{localappdata}\\ZLM Media Downloader\\signin", "{localappdata}\\ZLM Media Downloader\\logs",
+           "{localappdata}\\ZLM Media Downloader\\cache", "{localappdata}\\ZLM Media Downloader\\temp"] }

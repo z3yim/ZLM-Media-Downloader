@@ -34,3 +34,5 @@ TestResults/
 *.pem
 *.dpapi
 .env*
+# built from installer/look by the setup system
+/installer/look/dist/
