@@ -45,7 +45,7 @@ public partial class MainWindow : Window
     /// <summary>The window is as high as what it shows. Near the lower edge of the screen it moves up, so the keys stay in view.</summary>
     private void Fit(object sender, SizeChangedEventArgs? e)
     {
-        if (Host.Content is null || Host.ActualHeight < 1 || WindowState != WindowState.Normal) return;
+        if (!_settled || Host.Content is null || Host.ActualHeight < 1 || WindowState != WindowState.Normal) return;
         Height = Host.ActualHeight;
         if (IsVisible) WindowPlace.MoveUpInto(this, Height);
     }
@@ -73,7 +73,16 @@ public partial class MainWindow : Window
     private MainViewModel Vm => (MainViewModel)DataContext;
 
     /// <summary>The screen's view, built when the window is there to show it. Downloads and the screen's state live in the view model, so nothing stops without it.</summary>
-    private void ShowView() { if (!_inTray) Host.Content ??= new HomeView { Room = _screen.Height > 0 ? _screen.Height : double.PositiveInfinity }; }
+    private void ShowView()
+    {
+        if (_inTray || Host.Content is not null) return;
+        _settled = false;
+        Host.Content = new HomeView { Room = _screen.Height > 0 ? _screen.Height : double.PositiveInfinity };
+        Dispatcher.BeginInvoke(() => { _settled = true; Fit(this, null); }, System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    /// <summary>A new view is first measured before its bindings have their values, with every part showing at once: that height is not the window's.</summary>
+    private bool _settled;
 
     private void ShowProgress()
     {

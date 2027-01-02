@@ -10,7 +10,13 @@ public partial class HomeView
     public HomeView()
     {
         InitializeComponent();
-        Loaded += (_, _) => Window.GetWindow(this)!.PreviewKeyDown += Keys;
+        Loaded += (_, _) =>
+        {
+            var window = Window.GetWindow(this)!;
+            window.PreviewKeyDown += Keys;
+            Unloaded += Left;
+            void Left(object o, RoutedEventArgs e) { Unloaded -= Left; window.PreviewKeyDown -= Keys; } // next to the clock: the window must not hold the view that is gone
+        };
     }
 
     /// <summary>The height the whole window may have: the picture leaves room for the words and the keys.</summary>

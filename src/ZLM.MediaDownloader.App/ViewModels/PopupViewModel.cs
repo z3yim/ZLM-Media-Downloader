@@ -165,7 +165,7 @@ public sealed partial class PopupViewModel : FailureHost
     partial void OnJobChanged(DownloadJob? oldValue, DownloadJob? newValue)
     {
         if (oldValue is not null) oldValue.PropertyChanged -= OnJobProperty;
-        if (newValue is not null) newValue.PropertyChanged += OnJobProperty;
+        if (newValue is not null) { newValue.PropertyChanged += OnJobProperty; ThumbnailUrl ??= newValue.ThumbnailUrl; } // the picture of a video that could not be read
         Describe();
     }
 

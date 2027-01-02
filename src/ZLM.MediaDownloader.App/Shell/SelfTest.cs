@@ -37,6 +37,8 @@ internal static class SelfTest
             if (w is not (MainWindow or Popup)) w.Dispatcher.BeginInvoke(w.Close, DispatcherPriority.ContextIdle); // a question: drawn, then closed as with Esc
         }));
         var failed = 0;
+        var tops = new HashSet<double>();
+        void Steady() { if (tops.Count > 1) throw new InvalidOperationException("the window moved up or down by itself: " + string.Join(", ", tops)); }
         void Room(string name, Action open)
         {
             Say("room " + name);
@@ -67,7 +69,10 @@ internal static class SelfTest
             {
                 vm = new MainViewModel();
                 Application.Current.MainWindow = win = new MainWindow { DataContext = vm, ShowInTaskbar = false, ShowActivated = false };
+                win.LocationChanged += (_, _) => tops.Add(win.Top);
                 win.Show();
+                Draw();
+                Steady();
             });
             Room("the same with its engines there", () =>
             {
@@ -80,6 +85,19 @@ internal static class SelfTest
                 vm.Engines.Busy = true;
                 vm.Engines.Busy = false;
                 if (vm.ShowSetup) throw new InvalidOperationException("the engines are not seen");
+            });
+            Room("the window minimized next to the clock, and back", () =>
+            {
+                Services.Save(s => s with { MinimizeToTray = true });
+                win.Top = 200;
+                Draw();
+                win.WindowState = WindowState.Minimized;
+                Draw();
+                tops.Clear();
+                win.Bring();
+                Draw();
+                tops.Add(200);
+                Steady();
             });
             foreach (var (lang, theme) in new[] { ("ar", "dark"), ("en", "light"), ("ar", "light"), ("en", "dark") })
             {
