@@ -56,7 +56,7 @@ $check = Join-Path $OutDir 'packaged-check.json'
 $source = $repo.Replace('\', '/')
 @{ name = 'ZLM Media Downloader'; package = $publish.Replace('\', '/'); exe = 'ZLMMediaDownloader.exe'; out = (Join-Path $OutDir 'packaged-check').Replace('\', '/')
    files = @(@{ from = "$source/legal"; to = 'legal' }, @{ from = "$source/LICENSE"; to = 'LICENSE' }, @{ from = "$source/THIRD-PARTY-NOTICES.txt"; to = 'THIRD-PARTY-NOTICES.txt' })
-   setup_only = @{ 'zlm-pocket.ico' = 'the icon of the shortcuts, in a file of its own so that Windows shows a new one' }
+   setup_only = @{ 'zlm.ico' = 'installed as zlm-pocket.ico: the icon of the shortcuts, in a file of its own so that Windows shows a new one' }
    self_test = @('--build-self-test', '{report}'); timeout = 180
    installed_exe = '%LOCALAPPDATA%\Programs\ZLM Media Downloader\ZLMMediaDownloader.exe' } | ConvertTo-Json -Depth 5 | Set-Content -Encoding ASCII $check
 Step 'the check of the build' { & python -I (Join-Path $system 'tools\zlm-packaged-check.py') check $check }
