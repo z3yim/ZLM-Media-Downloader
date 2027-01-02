@@ -104,6 +104,14 @@ internal static class SelfTest
                 var how = $" ({lang}, {theme})";
                 Room("the start" + how, () => { Loc.SetLanguage(lang); Services.Save(s => s with { Language = lang, Theme = theme }); Theme.Apply(); vm.ShowSettings = false; vm.Screen.Url = ""; });
                 Room("a video" + how, () => vm.Screen.Show(Site, Media("Facebook", video: true)));
+                Room("a tip" + how, () =>
+                {
+                    var tip = new ToolTip { Content = "@name", PlacementTarget = win, FlowDirection = FlowDirection.RightToLeft, IsOpen = true };
+                    Draw();
+                    var dir = tip.FlowDirection;
+                    tip.IsOpen = false;
+                    if (dir != FlowDirection.LeftToRight) throw new InvalidOperationException("the @ is parted from its name");
+                });
                 Room("a photo" + how, () => vm.Screen.Show(Site, Media("Instagram", video: false)));
                 Room("a set" + how, () => vm.Screen.Show(Site, Media("Instagram", video: false) with { Items = [Media("Instagram", false), Media("Instagram", true)] }));
                 Room("a failure" + how, () => { vm.Screen.ShowFailure(Site, new Failure(FailStage.Read, ErrorCode.LoginRequired, "x")); });

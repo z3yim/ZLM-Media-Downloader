@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Data;
 using ZLM.MediaDownloader.Localization;
 
@@ -59,6 +60,9 @@ public static class TextDir
     public static readonly DependencyProperty OfProperty = DependencyProperty.RegisterAttached("Of", typeof(string), typeof(TextDir), new PropertyMetadata(null, OnText));
     public static void SetOf(FrameworkElement e, string? text) => e.SetValue(OfProperty, text);
     public static string? GetOf(FrameworkElement e) => (string?)e.GetValue(OfProperty);
+
+    // a tip takes the app's direction by itself: its text has one of its own, as the line it belongs to
+    static TextDir() => EventManager.RegisterClassHandler(typeof(ToolTip), ToolTip.OpenedEvent, new RoutedEventHandler((o, _) => { if (o is ToolTip { Content: string text } tip) SetOf(tip, text); }));
 
     private static void OnText(DependencyObject d, DependencyPropertyChangedEventArgs a)
     {
